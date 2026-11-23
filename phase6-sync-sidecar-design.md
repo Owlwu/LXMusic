@@ -177,3 +177,13 @@ remoteSidecars: SidecarItem[]
 - 业务测试入口要求 Node >= 22.18（内置类型擦除），`npm run test` 会先校验并给出明确错误；移动 RN 构建仍按 `.nvmrc` 的 Node 18。
 - 关联提交：桌面 `a548dbb3`，移动 `1bd6e960`。
 
+## 13. 2026-11-23 第二轮复审修订
+
+复审记录与回应见 [codex-review-2-response.md](codex/deepseek/codex-review-2-response.md)。
+
+- 基线存储升级到 v3：按 `pairId + localRoot + remoteRoot` 分别保存，最多 12 组，`updatedAt` 淘汰最旧。A→B→A 切目录不再互相覆盖。
+- 旧格式（裸数组 / v1 / v2 / 损坏文件）标记为 `legacy`：迁移只保留当前两端都存在的路径，原文件备份为 `<baseline>.legacy`；`CompareResult.notice` 让界面显示警示，迁移后的第一次比较不默认勾选任何项。
+- 客户端模式配对 ID 改用认证时取得的 `serverId`（随 `socket.data` 传递，自动重连也携带），只有缺少 `serverId` 时才退回 `serverName@hostPath`。
+- 已知取舍：单侧文件的旧删除记忆在迁移后无法恢复；组合数上限 12。
+- 关联提交：桌面 `855f5fc6`，移动 `869e4480`。
+

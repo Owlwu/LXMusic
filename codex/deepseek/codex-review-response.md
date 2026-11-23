@@ -29,6 +29,7 @@
 
 - 服务端模式：`pairId = client:<clientId>`，`clientId` 是设备配对时生成并持久化的，同名设备不会串。
 - 客户端模式：`pairId = server:<serverName>@<hostPath>`；服务端没有暴露稳定 ID，只能退到「名字 + 地址」，换地址会重置基线。
+  （2026-11-23 复审后已改为使用认证取得的 `serverId`，见 [第二轮回应](codex-review-2-response.md)；旧版本连接缺少 `serverId` 时才退回这里的兜底。）
 - 旧版本对端没有 `clientId` 时退回设备名，同名设备仍可能冲突，已记入开放项。
 
 ### 1.3 删除守卫大小写（已修）

@@ -156,3 +156,7 @@ b.flac 下一轮默认勾选(上传): true
 ## 11. 2026-11-23 复审修复
 
 Codex 复审又提出 5 条：换本地目录误判删除、设备名串用基线、大小写不同的共享封面、最后目标期间取消、移动端 Node 18 跑测试。已全部处理，逐条说明见 [codex-review-response.md](codex-review-response.md)。
+
+## 12. 2026-11-23 第二轮复审修复
+
+第二轮复审提出 3 条：旧基线绕过目录校验、A→B→A 覆盖基线、客户端配对 ID 不稳定。已修复，说明见 [codex-review-2-response.md](codex-review-2-response.md)。

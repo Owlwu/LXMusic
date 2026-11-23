@@ -60,7 +60,7 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/<name>.test.ts
 | i18n | 通过 |
 | 两端 `diff.ts` | SHA-256 一致，算法未分叉（2026-11-23 后仍保持逐字节一致） |
 
-2026-11-23 本文档建立时的抽查：`check-i18n.mjs` 通过；桌面 `batch-match` 163 通过、移动 `music-sidecar` 20 通过。同日完成 P1/P2 与 Codex 复审修复后已重跑：桌面 `lint` / `build` 与 9 套脚本（合计 721 assertions）全过，移动 `lint` / `tsc` 与 5 套脚本（608 assertions）全过；`sync-sidecar-probe.mjs` 21 通过。完整套件与构建的重跑记录以这一行为准。
+2026-11-23 本文档建立时的抽查：`check-i18n.mjs` 通过；桌面 `batch-match` 163 通过、移动 `music-sidecar` 20 通过。同日完成 P1/P2 与两轮 Codex 复审修复后已重跑：桌面 `lint` / `build` 与 9 套脚本（合计 729 assertions）全过，移动 `lint` / `tsc` 与 5 套脚本（608 assertions）全过；`sync-sidecar-probe.mjs` 21 通过。完整套件与构建的重跑记录以这一行为准。
 
 ## 5. 构建与打包
 
