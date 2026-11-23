@@ -139,6 +139,7 @@ b.flac 下一轮默认勾选(上传): true
 - 取消：新增 `executor.ts`（无运行时依赖），`runActions` 在每个动作、每个目标前检查取消；service 只做接线。
 - 测试：新增 `tests/music-file-baseline.test.ts`（31 assertions），覆盖跳过删除保留、成功删除移除、失败上传不入基线、scope 剪枝、键控、取消时序与失败继续。
 - 门禁：桌面 `npm run lint`、`npm run build` 通过；9 套业务脚本合计 710 assertions 全过（原 679 + 新增 31）。移动 `npm run lint`、`npm run tsc` 通过（`diff.ts` 镜像同步，行为未变）。
-- 提交：桌面 `3b5b4123`，移动 `b1959752`。
+- 兼容：旧版裸数组基线原样沿用一次，下一次保存升级为带键格式，避免升级首轮把删除误判成新增。
+- 提交：桌面 `3b5b4123`、`cab0d2d3`；移动 `b1959752`、`f19460a1`。
 - 未做：PC↔Android 真机取消与断点手测；取消留下的不完整分片仍未清理。
 - 下一批（P2）：删除伴生文件补齐 jpg+png 与同 stem 共享保护；两端 `npm run test`。

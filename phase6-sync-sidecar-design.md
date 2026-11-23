@@ -151,9 +151,9 @@ remoteSidecars: SidecarItem[]
 
 - 基线更新改为增量：`computeNextBaseline(prev, executed, finalLocal, finalRemote, scope)` 只把「本轮结束时两端都存在」的文件补进基线、把执行成功的删除移出；未勾选 / 失败 / 未执行的条目保留原状态。
 - 取消时用 `applyExecutedToBaseline(prev, executed)` 只写已完成动作，再做中断，避免取消本身制造下一轮误判。
-- 基线绑定 `deviceName + remoteRoot`，由 `parseBaseline` 校验；换设备或换目录按首次同步处理。旧版裸数组会按空基线处理一次，两端已一致的音频因签名相同会被跳过，不会重复传输。
+- 基线绑定 `deviceName + remoteRoot`，由 `parseBaseline` 校验；换设备或换目录按首次同步处理。旧版裸数组会原样沿用一次（避免升级首轮把删除当新增），下一次保存升级成带键格式。
 - 取消语义：每个动作、每个目标（音频 / 伴生文件）前都检查 `cancelled`；命中后不再开始新动作，已完成结果保留。
 - 动作编排抽到 `executor.ts`（无运行时依赖，便于用 node 直接测试）；`diff.ts` 与移动端保持逐字节一致。
 - 验收：桌面 `lint` / `build` 通过，9 套测试全过（新增 `tests/music-file-baseline.test.ts`，31 assertions）；移动 `lint` / `tsc` 通过。
-- 关联提交：桌面 `3b5b4123`，移动 `b1959752`（`diff.ts` 镜像）。
+- 关联提交：桌面 `3b5b4123`（基线/取消）、`cab0d2d3`（旧版基线迁移兼容）；移动 `b1959752`、`f19460a1`（`diff.ts` 镜像）。
 
