@@ -167,3 +167,13 @@ remoteSidecars: SidecarItem[]
 - 测试：`music-file-sync` 增加 5 条断言（113 总计）；桌面 9 套脚本合计 715 assertions。两端新增 `tests/run-all.mjs` 与 `npm run test`。
 - 关联提交：桌面 `2baf5970`，移动 `8c684f93`。
 
+## 12. 2026-11-23 复审修订（Codex 复审后）
+
+复审记录见 [codex-review.md](codex/deepseek/codex-review.md)，逐条回应见 [codex-review-response.md](codex/deepseek/codex-review-response.md)。
+
+- 基线键从 `deviceName + remoteRoot` 扩展为 `pairId + localRoot + remoteRoot`：`pairId` 取自实际执行 RPC 的连接（服务端模式用客户端 `clientId`），本地根目录参与匹配，换到空目录不会再被旧基线误判成「删除对端」。格式版本升到 2；旧版裸数组仍沿用一次。
+- 删除守卫按**不区分大小写**的 stem 分组：Windows/macOS 上 `Song.jpg` 与 `song.jpg` 是同一个文件，避免删除一个音频时连带删掉另一个音频仍能读到的伴生文件。代价是大小写敏感系统上可能多留孤儿文件。
+- 最后一个目标执行期间点的取消，动作完成后补一次检查，按取消收尾并保留该动作的基线记录。
+- 业务测试入口要求 Node >= 22.18（内置类型擦除），`npm run test` 会先校验并给出明确错误；移动 RN 构建仍按 `.nvmrc` 的 Node 18。
+- 关联提交：桌面 `a548dbb3`，移动 `1bd6e960`。
+

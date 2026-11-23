@@ -13,6 +13,8 @@
 
 ## 2. 两端业务脚本
 
+业务脚本需要 Node >= 22.18（或 >= 23.6）：测试直接导入 `.ts` 源码，依赖 Node 内置的 TypeScript 类型擦除。移动 RN 构建仍按 `.nvmrc` 的 Node 18，两者不是同一个环境。`tests/run-all.mjs` 会先校验版本并给出明确错误。
+
 推荐在仓库内一行跑全部（任一脚本失败即退出非 0）：
 
 ```bash
@@ -58,7 +60,7 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/<name>.test.ts
 | i18n | 通过 |
 | 两端 `diff.ts` | SHA-256 一致，算法未分叉（2026-11-23 后仍保持逐字节一致） |
 
-2026-11-23 本文档建立时的抽查：`check-i18n.mjs` 通过；桌面 `batch-match` 163 通过、移动 `music-sidecar` 20 通过。同日完成 P1/P2 后已重跑：桌面 `lint` / `build` 与 9 套脚本（合计 715 assertions）全过，移动 `lint` / `tsc` 与 5 套脚本（608 assertions）全过；`sync-sidecar-probe.mjs` 21 通过。完整套件与构建的重跑记录以这一行为准。
+2026-11-23 本文档建立时的抽查：`check-i18n.mjs` 通过；桌面 `batch-match` 163 通过、移动 `music-sidecar` 20 通过。同日完成 P1/P2 与 Codex 复审修复后已重跑：桌面 `lint` / `build` 与 9 套脚本（合计 721 assertions）全过，移动 `lint` / `tsc` 与 5 套脚本（608 assertions）全过；`sync-sidecar-probe.mjs` 21 通过。完整套件与构建的重跑记录以这一行为准。
 
 ## 5. 构建与打包
 

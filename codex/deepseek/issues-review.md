@@ -152,3 +152,7 @@ b.flac 下一轮默认勾选(上传): true
 - 门禁：桌面 `lint` / `build` 通过，9 套 715 assertions；移动 `lint` / `tsc` 通过，5 套 608 assertions；`sync-sidecar-probe` 21 通过；两端 `diff.ts` SHA256 一致。
 - 提交：桌面 `2baf5970`，移动 `8c684f93`。
 - 未做：CI 接入（取决于是否走 PR）、真机手测、`browserslist` 目标确认。
+
+## 11. 2026-11-23 复审修复
+
+Codex 复审又提出 5 条：换本地目录误判删除、设备名串用基线、大小写不同的共享封面、最后目标期间取消、移动端 Node 18 跑测试。已全部处理，逐条说明见 [codex-review-response.md](codex-review-response.md)。
