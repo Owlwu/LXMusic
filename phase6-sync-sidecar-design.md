@@ -145,3 +145,15 @@ remoteSidecars: SidecarItem[]
   目标只缺歌词时只补歌词、旧对端跳过封面、删除连带删除歌词+封面、两端 `diff.ts` 字节镜像。
 - 未做：真实 PC↔Android socket/RPC 联调、真机文件系统（NFD/长名/SAF）验证、UI 视觉截图。
 
+## 10. 2026-11-23 修订：基线与取消语义
+
+复核发现「收尾时用两端交集整体替换基线」会把用户跳过的删除项在下一轮变成默认勾选的上传；取消按钮也拦不住后续删除动作。详见 `codex/deepseek/issues-review.md`。
+
+- 基线更新改为增量：`computeNextBaseline(prev, executed, finalLocal, finalRemote, scope)` 只把「本轮结束时两端都存在」的文件补进基线、把执行成功的删除移出；未勾选 / 失败 / 未执行的条目保留原状态。
+- 取消时用 `applyExecutedToBaseline(prev, executed)` 只写已完成动作，再做中断，避免取消本身制造下一轮误判。
+- 基线绑定 `deviceName + remoteRoot`，由 `parseBaseline` 校验；换设备或换目录按首次同步处理。旧版裸数组会按空基线处理一次，两端已一致的音频因签名相同会被跳过，不会重复传输。
+- 取消语义：每个动作、每个目标（音频 / 伴生文件）前都检查 `cancelled`；命中后不再开始新动作，已完成结果保留。
+- 动作编排抽到 `executor.ts`（无运行时依赖，便于用 node 直接测试）；`diff.ts` 与移动端保持逐字节一致。
+- 验收：桌面 `lint` / `build` 通过，9 套测试全过（新增 `tests/music-file-baseline.test.ts`，31 assertions）；移动 `lint` / `tsc` 通过。
+- 关联提交：桌面 `3b5b4123`，移动 `b1959752`（`diff.ts` 镜像）。
+

@@ -20,7 +20,7 @@ cd lx-music-desktop
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/<name>.test.ts
 ```
 
-8 个脚本：`batch-match`、`cover-match`、`local-music-remove`、`lyrics-translation`、`media-match`、`music-file-fs`、`music-file-sync`、`word-sync`。
+9 个脚本：`batch-match`、`cover-match`、`local-music-remove`、`lyrics-translation`、`media-match`、`music-file-fs`、`music-file-sync`、`music-file-baseline`、`word-sync`。
 
 移动在仓库内直接跑：
 
@@ -57,7 +57,7 @@ node tests/<name>.test.mjs
 | i18n | 通过 |
 | 两端 `diff.ts` | SHA-256 一致，算法未分叉 |
 
-2026-11-23 本文档建立时的抽查：`check-i18n.mjs` 通过；桌面 `batch-match` 163 通过、移动 `music-sidecar` 20 通过。未重跑完整套件、lint 和构建。
+2026-11-23 本文档建立时的抽查：`check-i18n.mjs` 通过；桌面 `batch-match` 163 通过、移动 `music-sidecar` 20 通过。同日 P1 修复后已重跑：桌面 `lint` / `build` 与 9 套脚本（合计 710 assertions）全过，移动 `lint` / `tsc` 通过。完整套件与构建的重跑记录以这一行为准。
 
 ## 5. 构建与打包
 
