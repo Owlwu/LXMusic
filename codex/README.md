@@ -7,6 +7,7 @@
 | [项目结构与关键数据流](architecture.md) | 定位功能入口，理解两端边界及同步契约 |
 | [现状与 DeepSeek 成果复核](review.md) | 查看快照、复跑结果和实机验收缺口 |
 | [问题与待确认事项](issues.md) | 查看初查发现、优化顺序和仍需决定的行为 |
+| [DeepSeek 接手索引](deepseek/README.md) | 查看 DeepSeek 侧的文档地图、当前基线快照和复跑手册 |
 
 ## 工作区
 
