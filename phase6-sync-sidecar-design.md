@@ -187,3 +187,14 @@ remoteSidecars: SidecarItem[]
 - 已知取舍：单侧文件的旧删除记忆在迁移后无法恢复；组合数上限 12。
 - 关联提交：桌面 `855f5fc6`，移动 `869e4480`。
 
+## 14. 2026-11-23 第三轮复审修订
+
+复审记录与回应见 [codex-review-3-response.md](codex/deepseek/codex-review-3-response.md)。
+
+- 迁移提示现在能真正显示：`noticeText` 已加入组件 `setup()` 的返回值。
+- 迁移待确认状态随组合持久化：v3 条目带 `pendingMigration`，重复比较仍提示且不默认勾选，执行同步（含空清单确认）后才清除；取消同步保留。
+- 基线读取区分 `missing` / `ok` / `legacy` / `corrupt`：零字节、JSON 损坏、缺 `entries`、当前条目损坏都按 `corrupt` 走备份 + 迁移 + 提示；「文件不存在」和「当前组合不存在」仍按正常首次同步处理。
+- 备份失败会抛错并阻止覆盖，错误显示在界面；原文件不动。
+- 已知取舍：`<baseline>.legacy` 备份只保留最近一次。
+- 关联提交：桌面 `b3bd4b26`，移动 `92b7d2a0`。
+

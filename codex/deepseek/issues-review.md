@@ -160,3 +160,7 @@ Codex 复审又提出 5 条：换本地目录误判删除、设备名串用基�
 ## 12. 2026-11-23 第二轮复审修复
 
 第二轮复审提出 3 条：旧基线绕过目录校验、A→B→A 覆盖基线、客户端配对 ID 不稳定。已修复，说明见 [codex-review-2-response.md](codex-review-2-response.md)。
+
+## 13. 2026-11-23 第三轮复审修复
+
+第三轮复审提出 4 条：迁移提示不显示、二次比较恢复默认勾选、部分损坏静默当空、备份失败仍覆盖。已修复，说明见 [codex-review-3-response.md](codex-review-3-response.md)。
