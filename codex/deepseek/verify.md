@@ -13,25 +13,26 @@
 
 ## 2. 两端业务脚本
 
-桌面在仓库内逐个跑，需要带 Node 的取模块类型警告开关：
+推荐在仓库内一行跑全部（任一脚本失败即退出非 0）：
 
 ```bash
 cd lx-music-desktop
+npm run test
+```
+
+需要单跑某个脚本时，桌面要带 Node 的取模块类型警告开关：
+
+```bash
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/<name>.test.ts
 ```
 
 9 个脚本：`batch-match`、`cover-match`、`local-music-remove`、`lyrics-translation`、`media-match`、`music-file-fs`、`music-file-sync`、`music-file-baseline`、`word-sync`。
 
-移动在仓库内直接跑：
-
-```bash
-cd lx-music-mobile
-node tests/<name>.test.mjs
-```
+移动同样用 `npm run test`，单跑时直接 `node tests/<name>.test.mjs`。
 
 5 个脚本：`batch-match`、`cover-match`、`lyrics-translation`、`music-file-sync`、`music-sidecar`。
 
-脚本输出末尾一行是各自的断言数，例如 `result: 163 passed, 0 failed`；比对总数时用这一行，不要数 `ok` 的个数。
+`npm run test` 最后一行是按文件汇总的 `PASSED: 9/9`（或 `FAILED: x/9`）。每个脚本自己打印断言数，例如 `result: 163 passed, 0 failed`；统计断言总数时用这一行，不要数 `ok` 的个数。
 
 ## 3. 文档侧检查与探针（工作区根目录）
 
@@ -52,12 +53,12 @@ node tests/<name>.test.mjs
 | --- | --- |
 | 桌面 lint | exit 0 |
 | 移动 lint、tsc | 均 exit 0 |
-| 桌面 8 套脚本 | 合计 679 通过，0 失败 |
+| 桌面 8 套脚本（旧） | 合计 679 通过，0 失败 |
 | 移动 5 套脚本 | 合计 608 通过，0 失败 |
 | i18n | 通过 |
-| 两端 `diff.ts` | SHA-256 一致，算法未分叉 |
+| 两端 `diff.ts` | SHA-256 一致，算法未分叉（2026-11-23 后仍保持逐字节一致） |
 
-2026-11-23 本文档建立时的抽查：`check-i18n.mjs` 通过；桌面 `batch-match` 163 通过、移动 `music-sidecar` 20 通过。同日 P1 修复后已重跑：桌面 `lint` / `build` 与 9 套脚本（合计 710 assertions）全过，移动 `lint` / `tsc` 通过。完整套件与构建的重跑记录以这一行为准。
+2026-11-23 本文档建立时的抽查：`check-i18n.mjs` 通过；桌面 `batch-match` 163 通过、移动 `music-sidecar` 20 通过。同日完成 P1/P2 后已重跑：桌面 `lint` / `build` 与 9 套脚本（合计 715 assertions）全过，移动 `lint` / `tsc` 与 5 套脚本（608 assertions）全过；`sync-sidecar-probe.mjs` 21 通过。完整套件与构建的重跑记录以这一行为准。
 
 ## 5. 构建与打包
 
@@ -68,5 +69,7 @@ node tests/<name>.test.mjs
 ## 6. 未覆盖的范围
 
 - 未做 GUI 手测、真机联调、在线源长时间压测。
+- CI 未接入 `npm run test`：两份 `build-test.yml` 仍只跑 lint + 构建，且只监听目标为 `dev` 的 PR。
+- 桌面 `browserslist` 仍是 `Electron 22.3.0`，实际依赖 42.11.6；是否保留旧目标待定。
 - 实机验收范围是本机 Windows 11 和小米 Android 17；其他设备留到有需求时再评估。
 - 音乐同步的验收条件是音频文件完整到达接收端；歌词和封面是可选的伴生文件，漏传可以接受，接收端有离线匹配需求时再评估补传。

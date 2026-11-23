@@ -157,3 +157,13 @@ remoteSidecars: SidecarItem[]
 - 验收：桌面 `lint` / `build` 通过，9 套测试全过（新增 `tests/music-file-baseline.test.ts`，31 assertions）；移动 `lint` / `tsc` 通过。
 - 关联提交：桌面 `3b5b4123`（基线/取消）、`cab0d2d3`（旧版基线迁移兼容）；移动 `b1959752`、`f19460a1`（`diff.ts` 镜像）。
 
+## 11. 2026-11-23 修订：删除伴生文件的完整性
+
+- `buildIndex` 的 `FileItem` 增加 `covers`：同 stem 的 jpg 与 png 都保留；`cover` 仍是 jpg 优先的单值，供传输时判断「对端已有封面」。
+- `delete_local` / `delete_remote` 的 sidecars 改为「歌词 + 该侧全部封面」。原实现只带一个封面，jpg/png 并存会留下另一张，只有 png 时则一张都不删。
+- 同 stem 还有其他音频时，删除动作只删音频、保留共享的歌词/封面，避免误删另一个音频正在使用的文件。
+- 旧索引没有 `covers` 字段时退回 `cover` 单值；旧对端仍受 `coverSupport` 限制，不删除对端封面。
+- 已知取舍：同 stem 的多个音频都被删除时，伴生文件会留下（宁可留孤儿也不误删）。`.krc` 仍不纳入。
+- 测试：`music-file-sync` 增加 5 条断言（113 总计）；桌面 9 套脚本合计 715 assertions。两端新增 `tests/run-all.mjs` 与 `npm run test`。
+- 关联提交：桌面 `2baf5970`，移动 `8c684f93`。
+
