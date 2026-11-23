@@ -1,0 +1,17 @@
+{
+  "_note": "CAA /front-500 重定向到 archive.org；本机直连 archive.org 超时（2026-11-12 实测）",
+  "request": {
+    "url": "https://coverartarchive.org/release/61d03a4b-be0c-452d-8344-7c473ad7bfe8/front-500",
+    "status": 307,
+    "contentType": "text/plain; charset=utf-8",
+    "ms": 248
+  },
+  "location": "https://archive.org/download/mbid-61d03a4b-be0c-452d-8344-7c473ad7bfe8/mbid-61d03a4b-be0c-452d-8344-7c473ad7bfe8-37079348870_thumb500.jpg",
+  "directFetch": {
+    "status": 0,
+    "error": "TIMEOUT",
+    "contentType": "",
+    "bytes": 0,
+    "ms": 10004
+  }
+}

@@ -1,0 +1,176 @@
+# Phase4 A6/A7 静态/回归 独立验证 
+
+== A6-1 桌面 i18n（4 语 3 个新 key + 来源标签） ==
+  ok   桌面：zh-cn.json 可解析
+  ok   桌面：zh-tw.json 可解析
+  ok   桌面：en-us.json 可解析
+  ok   桌面：ko-kr.json 可解析
+  ok   桌面 zh-cn：lyrics_match__source_netease 存在且非空
+  ok   桌面 zh-tw：lyrics_match__source_netease 存在且非空
+  ok   桌面 en-us：lyrics_match__source_netease 存在且非空
+  ok   桌面 ko-kr：lyrics_match__source_netease 存在且非空
+  ok   桌面 zh-cn：lyrics_match__translation_available 存在且非空
+  ok   桌面 zh-tw：lyrics_match__translation_available 存在且非空
+  ok   桌面 en-us：lyrics_match__translation_available 存在且非空
+  ok   桌面 ko-kr：lyrics_match__translation_available 存在且非空
+  ok   桌面 zh-cn：lyrics_match__roma_available 存在且非空
+  ok   桌面 zh-tw：lyrics_match__roma_available 存在且非空
+  ok   桌面 en-us：lyrics_match__roma_available 存在且非空
+  ok   桌面 ko-kr：lyrics_match__roma_available 存在且非空
+  ok   桌面 zh-cn 来源标签
+  ok   桌面 en-us 来源标签
+  ok   桌面 zh-tw 来源标签含「網易」
+  ok   桌面 ko-kr 来源标签非空且非中文
+  ok   桌面 en-us 三个新 key 均为英文（无 CJK）
+  ok   桌面动态来源 key zh-cn: lyrics_match__source_lrclib 存在
+  ok   桌面动态来源 key zh-tw: lyrics_match__source_lrclib 存在
+  ok   桌面动态来源 key en-us: lyrics_match__source_lrclib 存在
+  ok   桌面动态来源 key ko-kr: lyrics_match__source_lrclib 存在
+  ok   桌面动态来源 key zh-cn: lyrics_match__source_qq 存在
+  ok   桌面动态来源 key zh-tw: lyrics_match__source_qq 存在
+  ok   桌面动态来源 key en-us: lyrics_match__source_qq 存在
+  ok   桌面动态来源 key ko-kr: lyrics_match__source_qq 存在
+  ok   桌面动态来源 key zh-cn: lyrics_match__source_netease 存在
+  ok   桌面动态来源 key zh-tw: lyrics_match__source_netease 存在
+  ok   桌面动态来源 key en-us: lyrics_match__source_netease 存在
+  ok   桌面动态来源 key ko-kr: lyrics_match__source_netease 存在
+  ok   桌面：预览使用纯函数 getLyricPreviewEntries
+  ok   桌面：preview 数据含 tlyric/rlyric
+  ok   桌面：含翻译标签绑定新 key
+  ok   桌面：含罗马音标签绑定新 key
+  ok   桌面：来源标签走动态拼接 lyrics_match__source_
+  ok   桌面：hasTranslation/hasRoma 由预览数据驱动
+  ok   桌面：扩展行弱色小字样式存在
+  ok   桌面：预览渲染 type 区分扩展行
+  ok   桌面：逐字标签对非 QQ 仍为「仅行级」
+  ok   桌面：toPlainCandidate 不新增翻译字段
+
+== A6-2 移动 i18n（3 语 3 个新 key + 来源标签） ==
+  ok   移动：zh-cn.json 可解析
+  ok   移动：zh-tw.json 可解析
+  ok   移动：en-us.json 可解析
+  ok   移动 zh-cn：lyrics_match_source_netease 存在且非空
+  ok   移动 zh-tw：lyrics_match_source_netease 存在且非空
+  ok   移动 en-us：lyrics_match_source_netease 存在且非空
+  ok   移动 zh-cn：lyrics_match_translation_available 存在且非空
+  ok   移动 zh-tw：lyrics_match_translation_available 存在且非空
+  ok   移动 en-us：lyrics_match_translation_available 存在且非空
+  ok   移动 zh-cn：lyrics_match_roma_available 存在且非空
+  ok   移动 zh-tw：lyrics_match_roma_available 存在且非空
+  ok   移动 en-us：lyrics_match_roma_available 存在且非空
+  ok   移动 zh-cn 来源标签
+  ok   移动 en-us 来源标签
+  ok   移动 zh-tw 来源标签含「網易」
+  ok   移动 en-us 三个新 key 均为英文（无 CJK）
+  ok   移动来源 key zh-cn: lyrics_match_source_lrclib 存在
+  ok   移动来源 key zh-tw: lyrics_match_source_lrclib 存在
+  ok   移动来源 key en-us: lyrics_match_source_lrclib 存在
+  ok   移动来源 key zh-cn: lyrics_match_source_qq 存在
+  ok   移动来源 key zh-tw: lyrics_match_source_qq 存在
+  ok   移动来源 key en-us: lyrics_match_source_qq 存在
+  ok   移动来源 key zh-cn: lyrics_match_source_netease 存在
+  ok   移动来源 key zh-tw: lyrics_match_source_netease 存在
+  ok   移动来源 key en-us: lyrics_match_source_netease 存在
+  ok   移动：候选来源标签识别 netease
+  ok   移动：预览使用纯函数 getLyricPreviewEntries
+  ok   移动：FetchedLyric 含 tlyric/rlyric
+  ok   移动：取词结果透传 tlyric/rlyric
+  ok   移动：含翻译/含罗马音标签绑定新 key
+  ok   移动：标签只在数据非空时显示
+  ok   移动：扩展行 size=11 / 主行 12
+  ok   移动：应用时把已取词结果（含 tlyric/rlyric）传给 applyLrcToMusic
+  ok   移动：applyLrcToMusic 把 tlyric/rlyric 传给 buildLrcText
+  ok   移动：编排 provider 顺序 lrclib → qq → netease
+  ok   移动：整体超时 20s
+  ok   移动：getCandidateLyric 返回 LyricResult | null
+
+== A6-3 i18n 检查脚本覆盖 ==
+  ok   check-i18n.mjs 前缀含 lyrics_match
+  ok   check-i18n.mjs 动态 key 列表含 source_lrclib/source_qq
+  NOTE check-i18n 动态 key 列表未显式列出 netease（代码为动态拼接），netease key 的完整性由本脚本覆盖
+
+== A7-1 静态接线与契约一致性 ==
+  ok   桌面：matcher provider 顺序 lrclib → qq → netease
+  ok   桌面：单源失败 allSettled 静默降级
+  ok   桌面：assertCandidate 允许 netease
+  ok   桌面：普通路径 buildExtendedLrcText 拼 tlrc/rlrc
+  ok   桌面：ApplyResult 返回 hasTranslation/hasRomaji
+  ok   桌面：QQ 逐字路径不合并翻译/罗马音（已知取舍）
+  ok   桌面：IPC 错误转普通 Error + 错误码前缀
+  ok   桌面：IPC 返回普通对象（无类实例跨 IPC）
+  ok   移动：netease 搜索失败被 catch 后降级（不冒泡到 UI）
+  ok   移动：netease 取词失败静默返回 null
+
+== A7-1 两端 netease provider 静态契约 ==
+  ok   桌面：搜索/取词域名正确
+  ok   桌面：桌面 UA + Referer
+  ok   桌面：串行间隔 >= 300ms
+  ok   桌面：单请求超时 10s
+  ok   桌面：响应体上限 4MB
+  ok   桌面：关键词变体上限 2
+  ok   桌面：取词参数 lv/kv/tv/rv = -1
+  ok   桌面：处理 nolyric / uncollected
+  ok   桌面：romalrc 为空回退 yromalrc
+  ok   桌面：扩展行用 sanitizeExtendedLyric 清洗
+  ok   桌面：不发送 Cookie（无 cookie 请求头赋值）
+  ok   桌面：无 console.log 泄漏
+  ok   桌面：日志不插值歌词正文
+  ok   移动：搜索/取词域名正确
+  ok   移动：桌面 UA + Referer
+  ok   移动：串行间隔 >= 300ms
+  ok   移动：单请求超时 10s
+  ok   移动：响应体上限 4MB
+  ok   移动：关键词变体上限 2
+  ok   移动：取词参数 lv/kv/tv/rv = -1
+  ok   移动：处理 nolyric / uncollected
+  ok   移动：romalrc 为空回退 yromalrc
+  ok   移动：扩展行用 sanitizeExtendedLyric 清洗
+  ok   移动：不发送 Cookie（无 cookie 请求头赋值）
+  ok   移动：无 console.log 泄漏
+  ok   移动：日志不插值歌词正文
+
+== A7-2 无音频写入（写盘目标只含同名 .lrc/.bak/.tmp） ==
+  ok   桌面 lrcFile：存在写盘调用
+  ok   桌面 lrcFile：写盘目标全部是 lrc 派生临时/回退文件
+  ok   桌面 lrcFile：没有以音频路径直接作为写盘目标
+  ok   移动 lrcFile：存在写盘调用
+  ok   移动 lrcFile：写盘目标全部是 lrc 派生临时/回退文件
+  ok   移动 lrcFile：没有以音频路径直接作为写盘目标
+  ok   桌面：lrc/备份/tmp 均由音频路径同目录派生
+  ok   移动：lrc/备份/tmp 均由音频路径同目录派生
+  ok   桌面：netease provider 不写文件（无 fs/writeFile）
+  ok   移动：netease provider 不写文件
+  ok   桌面：rendererEvent 不直接写文件（只经 lrcFile/checkPath）
+  ok   移动：core/mediaMatch 不直接写文件（只经 writeLrcFile）
+
+== A7-3 回归检查 ==
+  ok   桌面：worker parseLyric 文件与 HEAD 无 diff
+  ok   移动：core/music/local.ts（含 parseLyric）与 HEAD 无 diff
+  ok   两端：封面匹配文件无 diff
+  ok   两端：package.json 无 diff（无新依赖）
+  ok   两端：lockfile 无 diff
+  ok   桌面 HEAD 基线
+  ok   移动 HEAD 基线
+
+== A7-3 git status：只含预期 Phase 4 改动 ==
+  ok   桌面：git status 无额外改动/新文件/构建产物
+  ok   移动：git status 无额外改动/新文件/构建产物
+  ok   移动：build-test 产物已清理（根 index.android.bundle 不存在）
+  ok   移动：build-test 产物已清理（根 res/ 不存在）
+  ok   桌面：无未跟踪的临时脚本（status 已核）
+  ok   移动：无未跟踪的临时脚本（status 已核）
+
+== 残余风险提示（记录） ==
+  NOTE tlrc 时间标签若全部为 [mm:ss]（无小数），两端 parseLyric 的 verifylrc 会拒绝整个 tlrc 段（既有解析行为，非 Phase 4 改动）
+  NOTE 移动 netease 取词成功日志只含 source/cost，未记录 count/code（契约 §2.1 允许字段的子集；桌面记录了 count/code）
+  NOTE 移动 netease 搜索不丢弃空歌名候选（桌面丢弃）；netease 正常数据不会出现空歌名
+  NOTE 移动网络层 requestOnce 的 4MB 判断基于字符串长度（UTF-16 code unit），非字节数；对歌词 JSON 场景余量足够
+
+result: 143 passed, 0 failed, 5 notes
+notes:
+- check-i18n 动态 key 列表未显式列出 netease（代码为动态拼接），netease key 的完整性由本脚本覆盖
+- tlrc 时间标签若全部为 [mm:ss]（无小数），两端 parseLyric 的 verifylrc 会拒绝整个 tlrc 段（既有解析行为，非 Phase 4 改动）
+- 移动 netease 取词成功日志只含 source/cost，未记录 count/code（契约 §2.1 允许字段的子集；桌面记录了 count/code）
+- 移动 netease 搜索不丢弃空歌名候选（桌面丢弃）；netease 正常数据不会出现空歌名
+- 移动网络层 requestOnce 的 4MB 判断基于字符串长度（UTF-16 code unit），非字节数；对歌词 JSON 场景余量足够
+[static exit code: 0]

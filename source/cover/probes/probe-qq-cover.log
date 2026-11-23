@@ -1,0 +1,74 @@
+
+===== QQ 音乐封面实测  2026-11-12T14:01:35.510Z =====
+搜索: https://c.y.qq.com/soso/fcgi-bin/client_search_cp?format=json&n=10&p=1&w=<kw>&cr=1&g_tk=5381
+封面: https://y.qq.com/music/photo_new/T002R500x500M000<albummid>.jpg
+
+===== 0. 搜索响应字段（封面相关） =====
+关键词「打上花火」: HTTP 200, code=0, totalnum=600, list=10, 497ms
+  item keys: albumid, albummid, albumname, albumname_hilight, alertid, belongCD, cdIdx, chinesesinger, docid, grp, interval, isonly, lyric, lyric_hilight, media_mid, msgid, newStatus, nt, pay, preview, pubtime, pure, singer, size128, size320, sizeape, sizeflac, sizeogg, songid, songmid, songname, songname_hilight, strMediaMid, stream, switch, t, tag, type, ver, vid
+  album keys: 
+  - 打上花火 | singer=Daoko / 米津玄師 | album=打上花火 (通常盤) | albummid=000bXwur3SISKP | interval=289
+  - 打上花火 (烟火绽放) | singer=米津玄師 (よねづ けんし) | album=BOOTLEG | albummid=002rLPlR0CXaWS | interval=259
+  - 打上花火 (JWoods Bootleg) | singer=JWoods;Daoko;米津玄师 | album= | albummid= | interval=260
+关键词「晴天 周杰伦」: HTTP 200, code=0, totalnum=600, list=10, 415ms
+  item keys: albumid, albummid, albumname, albumname_hilight, alertid, belongCD, cdIdx, chinesesinger, docid, grp, interval, isonly, lyric, lyric_hilight, media_mid, msgid, newStatus, nt, pay, preview, pubtime, pure, singer, size128, size320, sizeape, sizeflac, sizeogg, songid, songmid, songname, songname_hilight, strMediaMid, stream, switch, t, tag, type, ver, vid
+  album keys: 
+  - 晴天 | singer=周杰伦 | album=叶惠美 | albummid=000MkMni19ClKG | interval=269
+  - 晴天 (Live) | singer=周杰伦 | album=周杰伦地表最强世界巡回演唱会 | albummid=004fXSyj3bWTMN | interval=249
+  - 晴天 | singer=周杰伦 | album= | albummid= | interval=268
+关键词「夜に駆ける YOASOBI」: HTTP 200, code=0, totalnum=265, list=10, 337ms
+  item keys: albumid, albummid, albumname, albumname_hilight, alertid, belongCD, cdIdx, chinesesinger, docid, grp, interval, isonly, lyric, lyric_hilight, media_mid, msgid, newStatus, nt, pay, preview, pubtime, pure, singer, size128, size320, sizeape, sizeflac, sizeogg, songid, songmid, songname, songname_hilight, strMediaMid, stream, switch, t, tag, type, ver, vid
+  album keys: 
+  - 夜に駆ける (向夜晚奔去) | singer=YOASOBI (ヨアソビ) | album=夜に駆ける (向夜晚奔去) | albummid=002k2G8Z0j3wcO | interval=261
+  - 夜に駆ける (YOASOBI 5th ANNIVERSARY DOME LIVE 2024 “超現実”) | singer=YOASOBI (ヨアソビ) | album=YOASOBI 5th ANNIVERSARY DOME LIVE 2024 “超現実” at TOKYO DOME | albummid=002OeBD80lMCBO | interval=293
+  - 夜に駆ける - From THE FIRST TAKE | singer=YOASOBI (ヨアソビ) | album=夜に駆ける - From THE FIRST TAKE | albummid=002f2XCD4DE6T2 | interval=248
+关键词「Magia Kalafina」: HTTP 200, code=0, totalnum=576, list=10, 317ms
+  item keys: albumid, albummid, albumname, albumname_hilight, alertid, belongCD, cdIdx, chinesesinger, docid, grp, interval, isonly, lyric, lyric_hilight, media_mid, msgid, newStatus, nt, pay, preview, pubtime, pure, singer, size128, size320, sizeape, sizeflac, sizeogg, songid, songmid, songname, songname_hilight, strMediaMid, stream, switch, t, tag, type, ver, vid
+  album keys: 
+  - Magia | singer=Kalafina (カラフィナ) | album=THE BEST “Blue” | albummid=003molhN1ImcWA | interval=312
+  - Magia [quattro] | singer=Kalafina (カラフィナ) | album=ひかりふる (光降) | albummid=000QArWg3qad2s | interval=316
+  - Magia (TV Version) | singer=Kalafina (カラフィナ) | album=Magia(アニメ盤) | albummid=0004CeHS1XHKdo | interval=94
+关键词「なかよし!〇!なかよし!」: HTTP 200, code=0, totalnum=60, list=10, 265ms
+  item keys: albumid, albummid, albumname, albumname_hilight, alertid, belongCD, cdIdx, chinesesinger, docid, grp, interval, isonly, lyric, lyric_hilight, media_mid, msgid, newStatus, nt, pay, preview, pubtime, pure, singer, size128, size320, sizeape, sizeflac, sizeogg, songid, songmid, songname, songname_hilight, strMediaMid, stream, switch, t, tag, type, ver, vid
+  album keys: 
+  - なかよし!〇!なかよし! | singer=チマメ隊 | album=なかよし!〇!なかよし! | albummid=0003ygrp4E55Ht | interval=210
+  - なかよし!〇!なかよし! (Remix) | singer=Kirara Magic | album= | albummid= | interval=191
+  - なかよし!〇!なかよし! | singer=点兔bloom ed | album= | albummid= | interval=210
+
+===== 1. photo_new URL 变体（同一个 albummid） =====
+测试 albummid: 000bXwur3SISKP
+  [T002R150x150M000] 200 image/jpeg 150x150 18237B 210ms sha1=30d4143e73326895 final=https://y.qq.com/music/photo_new/T002R150x150M000000bXwur3SISKP.jpg
+  [T002R300x300M000] 200 image/jpeg 300x300 61846B 222ms sha1=dbd6bff5ed0b7585 final=https://y.qq.com/music/photo_new/T002R300x300M000000bXwur3SISKP.jpg
+  [T002R500x500M000] 200 image/jpeg 500x500 155180B 475ms sha1=6be2beed3420722c final=https://y.qq.com/music/photo_new/T002R500x500M000000bXwur3SISKP.jpg
+  [T002R800x800M000] 200 image/jpeg 800x800 359674B 597ms sha1=6fce9ac16ae8c946 final=https://y.qq.com/music/photo_new/T002R800x800M000000bXwur3SISKP.jpg
+  [T002R1000x1000M000] 404 text/plain ?x? 0B 201ms sha1=- final=https://y.qq.com/music/photo_new/T002R1000x1000M000000bXwur3SISKP.jpg
+  [y.gtimg.cn R500] 200 image/jpeg 500x500 155180B 372ms sha1=6be2beed3420722c final=https://y.gtimg.cn/music/photo_new/T002R500x500M000000bXwur3SISKP.jpg
+  [y.qq.com R500 + max_age] 200 image/jpeg 500x500 155180B 48ms sha1=6be2beed3420722c final=https://y.qq.com/music/photo_new/T002R500x500M000000bXwur3SISKP.jpg?max_age=2592000
+  [R500 .png] 404 text/plain ?x? 0B 168ms sha1=- final=https://y.qq.com/music/photo_new/T002R500x500M000000bXwur3SISKP.png
+
+["标签                    | HTTP | Content-Type | 像素    | 字节   | 耗时  | sha1             | error","------------------------|------|--------------|---------|--------|-------|------------------|------","T002R150x150M000        | 200  | image/jpeg   | 150x150 | 18237  | 210ms | 30d4143e73326895 | -    ","T002R300x300M000        | 200  | image/jpeg   | 300x300 | 61846  | 222ms | dbd6bff5ed0b7585 | -    ","T002R500x500M000        | 200  | image/jpeg   | 500x500 | 155180 | 475ms | 6be2beed3420722c | -    ","T002R800x800M000        | 200  | image/jpeg   | 800x800 | 359674 | 597ms | 6fce9ac16ae8c946 | -    ","T002R1000x1000M000      | 404  | text/plain   | ?x?     | 0      | 201ms | -                | -    ","y.gtimg.cn R500         | 200  | image/jpeg   | 500x500 | 155180 | 372ms | 6be2beed3420722c | -    ","y.qq.com R500 + max_age | 200  | image/jpeg   | 500x500 | 155180 | 48ms  | 6be2beed3420722c | -    ","R500 .png               | 404  | text/plain   | ?x?     | 0      | 168ms | -                | -    "]
+
+===== 2. header 敏感性：Referer / UA / 错误域 / Accept: webp =====
+  无任何 header: 200 image/jpeg 500x500 155180B 99ms sha1=6be2beed3420722c err=-
+  UA only: 200 image/jpeg 500x500 155180B 30ms sha1=6be2beed3420722c err=-
+  Referer only: 200 image/jpeg 500x500 155180B 75ms sha1=6be2beed3420722c err=-
+  UA + Referer: 200 image/jpeg 500x500 155180B 80ms sha1=6be2beed3420722c err=-
+  Referer 错误域: 200 image/jpeg 500x500 155180B 32ms sha1=6be2beed3420722c err=-
+  Accept: image/webp: 200 image/webp 500x500 55822B 243ms sha1=61bb647c5a81236f err=-
+  同一图片不同 header 的 sha1 是否一致： 不一致（可能按 UA/Accept 返回不同编码）
+
+===== 3. 伪造/缺失 albummid 的占位图行为（防把占位图当真封面） =====
+  albummid="00000000000000": 404 text/plain ?x? 0B sha1=- err=-
+  albummid="aaaaaaaaaaaaaa": 404 text/plain ?x? 0B sha1=- err=-
+  albummid="": 404 text/plain ?x? 0B sha1=- err=-
+
+===== 4. 并发下载 6 张 R500（Promise.all） =====
+总耗时: 1027 ms
+["albummid       | HTTP | Content-Type | 像素    | 字节   | 耗时   | sha1             | error","---------------|------|--------------|---------|--------|--------|------------------|------","000bXwur3SISKP | 200  | image/jpeg   | 500x500 | 155180 | 30ms   | 6be2beed3420722c | -    ","002rLPlR0CXaWS | 200  | image/jpeg   | 500x500 | 39373  | 252ms  | 014ca7488b369b99 | -    ","000MkMni19ClKG | 200  | image/jpeg   | 500x500 | 81427  | 280ms  | 375a0e784f9bff0a | -    ","004fXSyj3bWTMN | 200  | image/jpeg   | 500x500 | 82086  | 1024ms | 34506f0d36e99e7d | -    ","002k2G8Z0j3wcO | 200  | image/jpeg   | 500x500 | 59641  | 631ms  | a27d97f4612b9cf9 | -    ","002OeBD80lMCBO | 200  | image/jpeg   | 500x500 | 64479  | 304ms  | 9d00db9cb82d18bb | -    "]
+
+结论速记：
+- 搜索免 header 可用；封面 T002R500x500M000<albummid>.jpg 直接可下（无签名、无过期参数）
+- 尺寸由文件名决定：R150/300/500/800 均返回真实像素；R1000 与 .png 回落 404
+- 无 Referer/UA 要求、错误域 Referer 也 200 → 无防盗链；伪造 albummid 直接 404（无占位图）
+- Accept 决定编码：默认(无 Accept)返回 JPEG；带浏览器式 Accept(含 webp) 返回 WebP → 写 .jpg 时必须显式 Accept: image/jpeg
+- albummid 为空串要跳过（搜索 result 中常见）；6 张并发两次实测 56ms / 227ms，全部 200

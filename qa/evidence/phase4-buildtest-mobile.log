@@ -1,0 +1,17 @@
+# mobile npm run build-test 
+
+> lx-music-mobile@1.9.2 build-test
+> react-native bundle --platform android --dev true --entry-file index.js --bundle-output index.android.bundle --assets-dest res
+
+                Welcome to Metro v0.80.12
+              Fast - Scalable - Integrated
+
+
+info Writing bundle output to: index.android.bundle
+info Done writing bundle output
+info Copying 12 asset files
+info Done copying assets
+[build-test exit code: 0]
+artifact index.android.bundle size=9439157
+artifact res/ exists
+cleanup: bundle_exists=False res_exists=False

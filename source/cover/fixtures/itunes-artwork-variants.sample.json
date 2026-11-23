@@ -1,0 +1,34 @@
+{
+  "_note": "artworkUrl100 替换 \"100x100bb\" 后的实际响应（未保存图片；tempPath 略）",
+  "sourceArtworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/100x100bb.jpg",
+  "variants": [
+    {
+      "spec": "600x600bb",
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/600x600bb.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 84235,
+      "format": "jpeg",
+      "width": 600,
+      "height": 600,
+      "sha1": "6b7c2d6c038bb6e0",
+      "ms": 115,
+      "error": null,
+      "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/600x600bb.jpg"
+    },
+    {
+      "spec": "1200x1200bb",
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/1200x1200bb.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 319445,
+      "format": "jpeg",
+      "width": 1200,
+      "height": 1200,
+      "sha1": "faf5e154472e981d",
+      "ms": 70,
+      "error": null,
+      "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/1200x1200bb.jpg"
+    }
+  ]
+}

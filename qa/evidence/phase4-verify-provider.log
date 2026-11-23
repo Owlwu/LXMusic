@@ -1,0 +1,114 @@
+# Phase4 A1 provider 独立验证 
+
+== A1-1 搜索字段映射（桌面 + 移动） ==
+  ok   桌面：有效候选数（丢弃空 id / 空歌名 + 同 id 去重）
+  ok   桌面：候选 1 完整字段
+  ok   桌面：候选 2 空歌手/专辑/无效时长 + 纯音乐标记
+  ok   桌面：只请求首个关键词即返回
+  ok   桌面：搜索 URL
+  ok   桌面：搜索参数 limit/type/offset/csrf_token
+  ok   桌面：超时 10s + needRaw + 关闭内建重试
+  ok   桌面：请求头 UA/Referer/Accept 且无 Cookie
+  ok   移动：候选数（移动端保留空歌名，记录既有差异）
+  ok   移动：候选 1 完整字段
+  ok   移动：候选 2 空歌手/专辑/无效时长 + 纯音乐标记
+  ok   移动：空歌名候选（既有差异：桌面丢弃 / 移动保留）
+  ok   移动：搜索 URL 路径与参数
+  ok   移动：超时 10s
+  ok   移动：请求头 UA/Referer/Accept 且无 Cookie
+
+== A1-2 关键词变体上限 2 / 0 条回退 ==
+  ok   桌面：首个变体 0 条后使用第二个变体
+  ok   桌面：回退请求次数
+  ok   桌面：第二次请求关键词
+  ok   桌面：变体最多请求 2 个（第三个变体不请求）
+  ok   桌面：成功但 0 条返回 []
+  ok   移动：首个变体 0 条后使用第二个变体
+  ok   移动：回退请求次数
+  ok   移动：变体最多请求 2 个
+  ok   移动：成功但 0 条返回 []
+
+== A1-3 失败与降级语义 ==
+  ok   桌面：全部 code!=200 抛错（交 allSettled 降级）
+  ok   桌面：首个变体 code!=200 后降级到第二个变体
+  ok   桌面：全部网络异常抛错
+  ok   桌面：HTTP 非 200 视为失败并抛错
+  ok   桌面：响应体 > 4MB 视为失败
+  ok   桌面：4MB 场景仍受 2 变体上限约束
+  ok   桌面：非 JSON body 视为失败
+  ok   移动：全部 code!=200 抛错
+  ok   移动：首个变体 code!=200 后降级到第二个变体
+  ok   移动：HTTP 非 2xx 视为失败并抛错
+  ok   移动：响应体 > 4MB 视为失败
+  ok   移动：全部网络异常抛错
+
+== A1-4 取词映射与无效歌词 ==
+  ok   桌面：取词返回主歌词
+  ok   桌面：取词 isSynced
+  ok   桌面：取词 tlyric 清洗（去 [by:]/[offset:]/占位行）
+  ok   桌面：取词 rlyric 取 romalrc
+  ok   桌面：取词 URL
+  ok   桌面：取词参数 id/lv/kv/tv/rv
+  ok   桌面：取词请求无 Cookie
+  ok   桌面：取词结果可回读（缓存命中）
+  ok   桌面：同一 id 重复取词只请求一次
+  ok   移动：取词返回主歌词（trim 后）
+  ok   移动：取词 isSynced
+  ok   移动：取词 tlyric 清洗
+  ok   移动：取词 rlyric 取 romalrc
+  ok   移动：取词 URL 参数 id/lv/kv/tv/rv
+  ok   移动：取词请求无 Cookie
+
+== A1-4 桌面：无效歌词 ==
+  ok   桌面：nolyric → null
+  ok   桌面：uncollected → null
+  ok   桌面：只有翻译无主歌词 → null
+  ok   桌面：占位主歌词 → null
+  ok   桌面：过短歌词 → null
+  ok   桌面：取词 code!=200 → null
+  ok   桌面：lrc.lyric 为空 → null
+
+== A1-4 移动：无效歌词 ==
+  ok   移动：nolyric → null
+  ok   移动：uncollected → null
+  ok   移动：只有翻译无主歌词 → null
+  ok   移动：占位主歌词 → null
+  ok   移动：过短歌词 → null
+  ok   移动：取词 code!=200 → null
+  ok   移动：lrc.lyric 为空 → null
+
+== A1-4 romalrc → yromalrc 回退 ==
+  ok   桌面：romalrc 为空回退 yromalrc
+  ok   桌面：romalrc 缺失使用 yromalrc
+  ok   桌面：无翻译/罗马音返回空串
+  ok   移动：romalrc 为空回退 yromalrc
+  ok   移动：romalrc 缺失使用 yromalrc
+  ok   移动：无翻译/罗马音返回空串
+
+== A1-5 日志隐私 ==
+  ok   桌面：日志不含歌词正文
+  ok   移动：日志不含歌词正文
+  ok   桌面：日志不含请求 URL
+  ok   移动：日志不含请求 URL
+  ok   桌面：日志对象含 source 字段
+  ok   桌面：日志对象字段只含 source/cost/count/code
+  ok   移动：日志字符串带 source 标识
+
+== A1-6 串行请求间隔 >= 300ms ==
+  ok   桌面：两次请求间隔 >= 280ms（目标 300ms）
+  ok   移动：两次请求间隔 >= 280ms（目标 300ms）
+
+== A1-7 abort ==
+  ok   桌面：已中止信号搜索返回 []
+  ok   桌面：已中止信号不发请求
+  ok   桌面：已中止信号取词返回 null
+  ok   移动：已中止信号搜索返回 []
+  ok   移动：已中止信号不发请求
+  ok   移动：已中止信号取词返回 null
+  ok   移动：取词中途 abort → null
+  ok   移动：取词中途 abort 调用 cancelHttp
+  ok   桌面：取词中途 abort → null（请求异常被吞掉）
+  ok   桌面：signal 传给 request options
+
+result: 90 passed, 0 failed
+[provider exit code: 0]

@@ -1,0 +1,14 @@
+{
+  "_note": "LRCLIB /api/search 单条结果，歌词字段已截断为前 4 行（原响应 ~3.3KB/条，数组固定 ≤20 条）",
+  "id": 7572541,
+  "name": "打上花火",
+  "trackName": "打上花火",
+  "artistName": "DAOKO×米津玄師",
+  "albumName": "打上花火",
+  "duration": 289,
+  "instrumental": false,
+  "hasWordSync": false,
+  "plainLyrics": "あの日見渡した渚を\n今も思い出すんだ\n砂の上に刻んだ言葉\n君の後ろ姿\n…(截断)",
+  "syncedLyrics": "[00:20.00] あの日見渡した渚を\n[00:24.82] 今も思い出すんだ\n[00:29.76] 砂の上に刻んだ言葉\n[00:34.77] 君の後ろ姿\n…(截断)",
+  "lyricsfile": "version: '1.0'\nmetadata:\n  title: 打上花火\n  artist: DAOKO×米津玄師\n  album: 打上花火\n  duration_ms: 289000\n  instrumental: false\nli…(截断, YAML 原始行级数据)"
+}

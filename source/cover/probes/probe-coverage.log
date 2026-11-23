@@ -1,0 +1,225 @@
+
+===== 封面源覆盖测试（17 首）  2026-11-12T13:53:31.269Z =====
+查询关键词 = 「歌名 歌手」；iTunes store = zh/jp→jp, en→us（cn 实测 0 结果）
+评分 = 一期 score.ts 同权重（0.5 标题 + 0.3 歌手 + 0.2 时长）；≥0.6 视为可自动选中
+Deezer：本机网络不可达，表中记 N/A
+
+--- zh-1 晴天 / 周杰伦 [华语流行] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 162ms
+    top: 晴天 | Jay Chou | album=葉惠美 | score=0.7 | albumMatch=yes
+    cover: HTTP 200 image/jpeg 600x600 127692B 50ms 
+  qq: HTTP 200 code=0 raw=10 withCover=8 uniqueAlbums=7 473ms
+    top: 晴天 | 周杰伦 | album=叶惠美 | score=1 | albumMatch=no
+    cover: HTTP 200 image/jpeg 500x500 81427B 56ms 
+  musicbrainz: HTTP 200 raw=10 withCover=7 uniqueAlbums=6 1100ms
+    top: 晴天 | 周杰倫 | album=Jay Chou Carnival World Tour Japan Special Edition | score=0.82 | albumMatch=no
+    cover: HTTP ERR - ?x? 0B 7005ms err=Error
+
+--- zh-2 富士山下 / 陈奕迅 [华语流行] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=9 440ms
+    top: 富士山下 | 陳奕迅 | album=What's Going On...? (2nd Edition) | score=0.82 | albumMatch=partial
+    cover: HTTP 200 image/jpeg 600x600 108050B 12ms 
+  qq: HTTP 200 code=0 raw=10 withCover=8 uniqueAlbums=8 477ms
+    top: 富士山下 | 陈奕迅 | album=What's Going On...? | score=1 | albumMatch=yes
+    cover: HTTP 200 image/jpeg 500x500 76642B 44ms 
+  musicbrainz: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 829ms
+    top: 富士山下 | 陳奕迅 | album=What's Going On...? | score=0.82 | albumMatch=yes
+    cover: HTTP ERR - ?x? 0B 7000ms err=Error
+
+--- zh-3 光年之外 / 邓紫棋 [华语流行] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 406ms
+    top: 光年之外 (電影《Passengers》中國區主題曲) | G.E.M. | album=光年之外 (電影《Passengers》中國區主題曲) - Single | score=0.625 | albumMatch=partial
+    cover: HTTP 200 image/jpeg 600x600 70793B 12ms 
+  qq: HTTP 200 code=0 raw=10 withCover=6 uniqueAlbums=6 579ms
+    top: 光年之外 | G.E.M.邓紫棋 | album=光年之外 | score=0.955 | albumMatch=yes
+    cover: HTTP 200 image/jpeg 500x500 31055B 37ms 
+  musicbrainz: HTTP 200 raw=2 withCover=2 uniqueAlbums=2 279ms
+    top: 光年之外 | G.E.M. 鄧紫棋 | album=抖音新歌榜 | score=0.7686 | albumMatch=no
+    cover: HTTP 404 text/html; charset=utf-8 ?x? 178B 170ms 
+
+--- jp-1 夜に駆ける / YOASOBI [日系 ACG/J-Pop] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 145ms
+    top: 夜に駆ける | YOASOBI | album=夜に駆ける - Single | score=1 | albumMatch=no
+    cover: HTTP 200 image/jpeg 600x600 63978B 14ms 
+  qq: HTTP 200 code=0 raw=10 withCover=8 uniqueAlbums=8 214ms
+    top: 夜に駆ける (向夜晚奔去) | YOASOBI (ヨアソビ) | album=夜に駆ける (向夜晚奔去) | score=0.88 | albumMatch=no
+    cover: HTTP 200 image/jpeg 500x500 59641B 16ms 
+  musicbrainz: HTTP 200 raw=10 withCover=10 uniqueAlbums=4 598ms
+    top: 夜に駆ける | YOASOBI | album=THE FILM | score=1 | albumMatch=no
+    cover: HTTP 404 text/html; charset=utf-8 ?x? 178B 177ms 
+
+--- jp-2 打上花火 / DAOKO×米津玄師 [日系 ACG] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=8 439ms
+    top: 打上花火 | DAOKO×米津玄師 | album=打上花火 - Single | score=1 | albumMatch=no
+    cover: HTTP 200 image/jpeg 600x600 123131B 16ms 
+  qq: HTTP 200 code=0 raw=10 withCover=7 uniqueAlbums=7 424ms
+    top: 打上花火 | Daoko / 米津玄師 | album=打上花火 (通常盤) | score=0.955 | albumMatch=no
+    cover: HTTP 200 image/jpeg 500x500 155180B 46ms 
+  musicbrainz: HTTP 200 raw=1 withCover=1 uniqueAlbums=1 524ms (503 retried)
+    top: 打上花火 | DAOKO×米津玄師 | album=THANK YOU BLUE | score=1 | albumMatch=yes
+    cover: HTTP ERR - ?x? 0B 7004ms err=Error
+
+--- jp-3 Magia / Kalafina [日系 ACG] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=9 493ms
+    top: Magia | Kalafina | album=「魔法少女まどか☆マギカ」 Music Collection | score=0.9 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 600x600 101139B 37ms 
+  qq: HTTP 200 code=0 raw=10 withCover=10 uniqueAlbums=8 672ms
+    top: Magia | Kalafina (カラフィナ) | album=THE BEST “Blue” | score=0.855 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 500x500 80763B 185ms 
+  musicbrainz: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 773ms
+    top: Magia | Kalafina | album=Best of Anime OST's vol.12 | score=0.9 | albumMatch=n/a
+    cover: HTTP 404 text/html; charset=utf-8 ?x? 178B 158ms 
+
+--- jp-4 残酷な天使のテーゼ / 高橋洋子 [日系 ACG] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=9 77ms
+    top: 残酷な天使のテーゼ | 高橋洋子 | album=残酷な天使のテーゼ/魂のルフラン - EP | score=0.9 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 600x600 133050B 50ms 
+  qq: HTTP 200 code=0 raw=10 withCover=10 uniqueAlbums=10 287ms
+    top: 残酷な天使のテーゼ (残酷天使的行动纲领) | 鹭巣诗郎 / 高橋洋子 | album=NEON GENESIS EVANGELION | score=0.825 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 500x500 54600B 212ms 
+  musicbrainz: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 1396ms (503 retried)
+    top: 残酷な天使のテーゼ | 高橋洋子 | album=EVANGELION FINALLY | score=0.9 | albumMatch=n/a
+    cover: HTTP ERR - ?x? 0B 7005ms err=Error
+
+--- jp-5 シンクロニシティ / 乃木坂46 [日系偶像] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=4 429ms
+    top: シンクロニシティ | 乃木坂46 | album=今が思い出になるまで (Complete Edition) | score=0.9 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 600x600 128469B 67ms 
+  qq: HTTP 200 code=0 raw=10 withCover=10 uniqueAlbums=6 437ms
+    top: シンクロニシティ (同步巧合) | 乃木坂46 | album=シンクロニシティ (Special Edition) (同步巧合 (special edition)) | score=0.825 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 500x500 116166B 276ms 
+  musicbrainz: HTTP 200 raw=5 withCover=5 uniqueAlbums=4 544ms
+    top: シンクロニシティ | 乃木坂46 | album=シンクロニシティ | score=0.9 | albumMatch=n/a
+    cover: HTTP ERR - ?x? 0B 7014ms err=Error
+
+--- jp-6 なかよし!〇!なかよし! / (无歌手) [日系 ACG(无歌手标签)] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=4 432ms
+    top: なかよし!〇!なかよし! | チマメ隊 | album=なかよし!〇!なかよし! | score=0.75 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 600x600 123205B 55ms 
+  qq: HTTP 200 code=0 raw=10 withCover=8 uniqueAlbums=5 308ms
+    top: なかよし!〇!なかよし! | チマメ隊 | album=なかよし!〇!なかよし! | score=0.75 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 500x500 107922B 267ms 
+  musicbrainz: HTTP 200 raw=10 withCover=10 uniqueAlbums=5 604ms (503 retried)
+    top: なかよし!〇!なかよし!<TVサイズ> | チマメ隊 | album=なかよし!〇!なかよし!<TVサイズ> | score=0.675 | albumMatch=n/a
+    cover: HTTP 404 text/html; charset=utf-8 ?x? 178B 146ms 
+
+--- en-1 Shape of You / Ed Sheeran [欧美流行] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 115ms
+    top: Shape of You | Ed Sheeran | album=÷ (Deluxe) | score=1 | albumMatch=yes
+    cover: HTTP 200 image/jpeg 600x600 154215B 16ms 
+  qq: HTTP 200 code=0 raw=10 withCover=9 uniqueAlbums=9 557ms
+    top: Shape of You | Ed Sheeran | album=Shape of You | score=1 | albumMatch=no
+    cover: HTTP 200 image/jpeg 500x500 67486B 25ms 
+  musicbrainz: HTTP 200 raw=10 withCover=10 uniqueAlbums=9 1285ms
+    top: Shape of You | Ed Sheeran | album=÷ | score=1 | albumMatch=no
+    cover: HTTP ERR - ?x? 0B 7005ms err=Error
+
+--- en-2 Blinding Lights / The Weeknd [欧美流行] ---
+  itunes: HTTP 200 raw=7 withCover=7 uniqueAlbums=7 490ms
+    top: Blinding Lights | The Weeknd | album=After Hours | score=1 | albumMatch=yes
+    cover: HTTP 200 image/jpeg 600x600 89521B 33ms 
+  qq: HTTP 200 code=0 raw=10 withCover=9 uniqueAlbums=8 443ms
+    top: Blinding Lights | The Weeknd | album=After Hours (Explicit) | score=1 | albumMatch=partial
+    cover: HTTP 200 image/jpeg 500x500 62454B 203ms 
+  musicbrainz: HTTP 200 raw=10 withCover=8 uniqueAlbums=8 1797ms (503 retried)
+    top: Blinding Lights | The Weeknd | album=After Hours | score=1 | albumMatch=yes
+    cover: HTTP ERR - ?x? 0B 7006ms err=Error
+
+--- en-3 Bohemian Rhapsody / Queen [欧美经典] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=8 490ms
+    top: Bohemian Rhapsody | Queen | album=A Night At The Opera (Deluxe Edition) | score=1 | albumMatch=partial
+    cover: HTTP 200 image/jpeg 600x600 62562B 11ms 
+  qq: HTTP 200 code=0 raw=10 withCover=10 uniqueAlbums=7 807ms
+    top: Bohemian Rhapsody | Queen | album=Wayne's World (Music From The Motion Picture) [Explicit] | score=1 | albumMatch=no
+    cover: HTTP 200 image/jpeg 500x500 43781B 192ms 
+  musicbrainz: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 327ms
+    top: Bohemian Rhapsody | Queen | album=We Will Rock You: Original London Cast Recording | score=1 | albumMatch=no
+    cover: HTTP ERR - ?x? 0B 7005ms err=Error
+
+--- en-4 Rolling in the Deep / Adele [欧美流行] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 576ms
+    top: Rolling in the Deep | Adele | album=21 | score=1 | albumMatch=yes
+    cover: HTTP 200 image/jpeg 600x600 72468B 17ms 
+  qq: HTTP 200 code=0 raw=10 withCover=8 uniqueAlbums=7 464ms
+    top: Rolling in the Deep (Explicit) | Adele | album=Rolling in the Deep (Explicit) | score=0.925 | albumMatch=no
+    cover: HTTP 200 image/jpeg 500x500 31273B 38ms 
+  musicbrainz: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 3669ms
+    top: Rolling in the Deep | Adele | album=21 | score=1 | albumMatch=yes
+    cover: HTTP 404 text/html; charset=utf-8 ?x? 178B 249ms 
+
+--- ot-1 雪のエルフィンリート / 星辰恋曲的白色永恒 [冷门 galgame(本地样本)] ---
+  itunes: HTTP 200 raw=0 withCover=0 uniqueAlbums=0 408ms
+    top: (无可下载封面的候选)
+  qq: HTTP 200 code=0 raw=10 withCover=10 uniqueAlbums=5 373ms
+    top: 雪のエルフィンリート | 桃園にな | album=ASTRAL ARIA | score=0.6 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 500x500 106285B 219ms 
+  musicbrainz: HTTP 200 raw=0 withCover=0 uniqueAlbums=0 279ms
+    top: (无可下载封面的候选)
+
+--- ot-2 さいきょうのあそび / 小岩井ことり [冷门 ACG(本地样本)] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=10 394ms
+    top: ミスティック・セレモニーへの招待状 | 矢吹可奈 (CV.木戸衣吹), 伊吹 翼 (CV.Machico), 双海真美 (CV: 下田麻美), 北上麗花 (CV.平山笑美) & 天空橋朋花 (CV.小岩井ことり) | album=THE IDOLM@STER MILLION THE@TER VARIETY 02 | score=0.355 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 600x600 203309B 96ms 
+  qq: HTTP 200 code=0 raw=10 withCover=10 uniqueAlbums=9 383ms
+    top: さいきょうのあそび | 小岩井ことり / 佐仓绫音 | album=のんのんびより のんすとっぷ キャラクターソング1 | score=0.9 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 500x500 66211B 198ms 
+  musicbrainz: HTTP 200 raw=2 withCover=2 uniqueAlbums=1 294ms
+    top: さいきょうのあそび | 宮内れんげ(CV.小岩井ことり)&越谷夏海(CV.佐倉綾音) | album=のんのんびより のんすとっぷ スペシャルCD2: キャラクターソング1 | score=0.855 | albumMatch=n/a
+    cover: HTTP 404 text/html; charset=utf-8 ?x? 178B 250ms 
+
+--- ot-3 となりっこいなかっこ / 佐仓绫音 [冷门 ACG(本地样本)] ---
+  itunes: HTTP 200 raw=9 withCover=9 uniqueAlbums=6 519ms
+    top: うちら、恋人宣言! (feat. 服部樹里(CV:佐倉綾音)) | HoneyWorks | album=ねぇ、好きって痛いよ。～告白実行委員会キャラクターソング集～ | score=0.1 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 600x600 166768B 58ms 
+  qq: HTTP 200 code=0 raw=10 withCover=10 uniqueAlbums=9 365ms
+    top: となりっこいなかっこ (乡间邻人日常) | 佐仓绫音 / 阿澄佳奈 / 新谷良子 | album=のんのんびより りぴーと スペシャルCD6 (悠哉日常大王 repeat special cd6) | score=0.825 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 500x500 73611B 149ms 
+  musicbrainz: HTTP 200 raw=2 withCover=2 uniqueAlbums=1 279ms
+    top: となりっこいなかっこ | 越谷夏海、越谷小鞠、富士宮このみ(CV.佐倉綾音、阿澄佳奈、新谷良子) | album=のんのんびより りぴーと ろくなのん スペシャルCD | score=0.6 | albumMatch=n/a
+    cover: HTTP ERR - ?x? 0B 3171ms err=ETIMEDOUT
+
+--- ot-4 Bad Apple!! / nomico [同人(东方)] ---
+  itunes: HTTP 200 raw=10 withCover=10 uniqueAlbums=8 442ms
+    top: Bad Apple!! | のみこ | album=μοναξιά | score=0.6 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 600x600 184081B 70ms 
+  qq: HTTP 200 code=0 raw=10 withCover=10 uniqueAlbums=8 424ms
+    top: Bad Apple!! feat. nomico | Alstroemeria Records / nomico | album=EXSERENS (A Selection of Alstroemeria Records) | score=0.825 | albumMatch=n/a
+    cover: HTTP 200 image/jpeg 500x500 121779B 287ms 
+  musicbrainz: HTTP 200 raw=10 withCover=9 uniqueAlbums=8 1310ms (503 retried)
+    top: Bad Apple!! | nomico | album=ブチアゲ♂トウホウ | score=0.9 | albumMatch=n/a
+    cover: HTTP ERR - ?x? 0B 7015ms err=Error
+
+===== 汇总：各源命中率 / 候选 / 下载 =====
+["源          | 命中(有候选) | top 平均分 | 成功下载 | 平均下载 | 最大体积 | 格式","------------|--------------|------------|----------|----------|----------|-----","itunes      | 16/17        | 0.791      | 16       | 38ms     | 199KB    | jpeg","qq          | 17/17        | 0.889      | 17       | 144ms    | 152KB    | jpeg","musicbrainz | 16/17        | 0.884      | 0        | 0ms      | -        | -   ","deezer      | 0/17         | -          | 0        | 0ms      | -        | -   "]
+
+逐首 top 候选（分数 / 专辑匹配 / 封面）
+["id   | 歌名                  | store | iTunes                       | QQ                       | MusicBrainz               ","-----|-----------------------|-------|------------------------------|--------------------------|---------------------------","zh-1 | 晴天                  | jp    | itunes: 0.7✓ 600x600/125KB   | qq: 1✗ 500x500/80KB      | musicbrainz: 0.82✗ noimg  ","zh-2 | 富士山下              | jp    | itunes: 0.82~ 600x600/106KB  | qq: 1✓ 500x500/75KB      | musicbrainz: 0.82✓ noimg  ","zh-3 | 光年之外              | jp    | itunes: 0.625~ 600x600/69KB  | qq: 0.955✓ 500x500/30KB  | musicbrainz: 0.7686✗ noimg","jp-1 | 夜に駆ける            | jp    | itunes: 1✗ 600x600/62KB      | qq: 0.88✗ 500x500/58KB   | musicbrainz: 1✗ noimg     ","jp-2 | 打上花火              | jp    | itunes: 1✗ 600x600/120KB     | qq: 0.955✗ 500x500/152KB | musicbrainz: 1✓ noimg     ","jp-3 | Magia                 | jp    | itunes: 0.9✗ 600x600/99KB    | qq: 0.855✗ 500x500/79KB  | musicbrainz: 0.9✗ noimg   ","jp-4 | 残酷な天使のテーゼ    | jp    | itunes: 0.9✗ 600x600/130KB   | qq: 0.825✗ 500x500/53KB  | musicbrainz: 0.9✗ noimg   ","jp-5 | シンクロニシティ      | jp    | itunes: 0.9✗ 600x600/125KB   | qq: 0.825✗ 500x500/113KB | musicbrainz: 0.9✗ noimg   ","jp-6 | なかよし!〇!なかよし! | jp    | itunes: 0.75✗ 600x600/120KB  | qq: 0.75✗ 500x500/105KB  | musicbrainz: 0.675✗ noimg ","en-1 | Shape of You          | us    | itunes: 1✓ 600x600/151KB     | qq: 1✗ 500x500/66KB      | musicbrainz: 1✗ noimg     ","en-2 | Blinding Lights       | us    | itunes: 1✓ 600x600/87KB      | qq: 1~ 500x500/61KB      | musicbrainz: 1✓ noimg     ","en-3 | Bohemian Rhapsody     | us    | itunes: 1~ 600x600/61KB      | qq: 1✗ 500x500/43KB      | musicbrainz: 1✗ noimg     ","en-4 | Rolling in the Deep   | us    | itunes: 1✓ 600x600/71KB      | qq: 0.925✗ 500x500/31KB  | musicbrainz: 1✓ noimg     ","ot-1 | 雪のエルフィンリート  | jp    | itunes: -                    | qq: 0.6✗ 500x500/104KB   | musicbrainz: -            ","ot-2 | さいきょうのあそび    | jp    | itunes: 0.355✗ 600x600/199KB | qq: 0.9✗ 500x500/65KB    | musicbrainz: 0.855✗ noimg ","ot-3 | となりっこいなかっこ  | jp    | itunes: 0.1✗ 600x600/163KB   | qq: 0.825✗ 500x500/72KB  | musicbrainz: 0.6✗ noimg   ","ot-4 | Bad Apple!!           | jp    | itunes: 0.6✗ 600x600/180KB   | qq: 0.825✗ 500x500/119KB | musicbrainz: 0.9✗ noimg   "]
+
+top 分数 < 0.6（需人工确认）:
+  - ot-2 itunes: ミスティック・セレモニーへの招待状 / 矢吹可奈 (CV.木戸衣吹), 伊吹 翼 (CV.Machico), 双海真美 (CV: 下田麻美), 北上麗花 (CV.平山笑美) & 天空橋朋花 (CV.小岩井ことり) = 0.355
+  - ot-3 itunes: うちら、恋人宣言! (feat. 服部樹里(CV:佐倉綾音)) / HoneyWorks = 0.1
+
+top 候选专辑名不匹配（可能封面对但专辑标注不同 / 也可能是错专辑）:
+  - zh-1 qq: album=叶惠美
+  - zh-1 musicbrainz: album=Jay Chou Carnival World Tour Japan Special Edition
+  - zh-3 musicbrainz: album=抖音新歌榜
+  - jp-1 itunes: album=夜に駆ける - Single
+  - jp-1 qq: album=夜に駆ける (向夜晚奔去)
+  - jp-1 musicbrainz: album=THE FILM
+  - jp-2 itunes: album=打上花火 - Single
+  - jp-2 qq: album=打上花火 (通常盤)
+  - en-1 qq: album=Shape of You
+  - en-1 musicbrainz: album=÷
+  - en-3 qq: album=Wayne's World (Music From The Motion Picture) [Explicit]
+  - en-3 musicbrainz: album=We Will Rock You: Original London Cast Recording
+  - en-4 qq: album=Rolling in the Deep (Explicit)
+
+按类别命中（有候选即算）:
+["类别                   | 样本 | iTunes | QQ  | MusicBrainz","-----------------------|------|--------|-----|------------","华语流行               | 3    | 3/3    | 3/3 | 3/3        ","日系 ACG/J-Pop         | 1    | 1/1    | 1/1 | 1/1        ","日系 ACG               | 3    | 3/3    | 3/3 | 3/3        ","日系偶像               | 1    | 1/1    | 1/1 | 1/1        ","日系 ACG(无歌手标签)   | 1    | 1/1    | 1/1 | 1/1        ","欧美流行               | 3    | 3/3    | 3/3 | 3/3        ","欧美经典               | 1    | 1/1    | 1/1 | 1/1        ","冷门 galgame(本地样本) | 1    | 0/1    | 1/1 | 0/1        ","冷门 ACG(本地样本)     | 2    | 2/2    | 2/2 | 2/2        ","同人(东方)             | 1    | 1/1    | 1/1 | 1/1        "]
+
+已写 coverage-matrix.json（17 首）
+
+结论速记（详见 docs/source/cover/README.md）:
+- iTunes：欧美/日系覆盖好，华语依赖 jp store；top 候选常混入 Live/翻唱/合辑 → 必须打分 + 时长。
+- QQ：华语/日系 ACG 覆盖最好，albummid 直出 500/800 真封面，无签名无 Referer 要求。
+- MusicBrainz+CAA：搜索需 UA + 1 req/s，503 常见；CAA 有封面时 302 到 archive.org，本机大量 timeout。

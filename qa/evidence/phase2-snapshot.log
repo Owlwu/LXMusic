@@ -1,0 +1,160 @@
+﻿# 二期 QA 验收快照（Q1 修复后复验版）
+
+时间: 2026-11-12 22:29:07 +08:00
+工作目录: E:\WorkSpace\LXMusic
+Node: v24.16.0 / npm: 11.13.0
+
+## desktop HEAD
+23cb310035e9d68139c29317d655d27fedfc60e4
+
+## desktop git status --porcelain
+ M .ai/API.md
+ M .ai/DATA_FLOW.md
+ M .ai/MODULES.md
+ M src/common/ipcNames.ts
+ M src/common/types/media_match.d.ts
+ M src/common/utils/mediaMatch/qqParse.ts
+ M src/lang/en-us.json
+ M src/lang/ko-kr.json
+ M src/lang/zh-cn.json
+ M src/lang/zh-tw.json
+ M src/main/modules/index.ts
+ M src/main/modules/mediaMatch/matcher.ts
+ M src/main/modules/mediaMatch/providers/qq.ts
+ M src/main/modules/mediaMatch/rendererEvent.ts
+ M src/main/types/common.d.ts
+ M src/renderer/components/common/LyricsMatchModal.vue
+ M src/renderer/types/common.d.ts
+ M src/renderer/utils/ipc.ts
+ M src/renderer/views/List/MusicList/index.vue
+ M src/renderer/views/List/MusicList/useMenu.js
+ M src/renderer/views/List/MusicList/useMusicActions.js
+ M src/renderer/worker/main/music.ts
+ M tests/media-match.test.ts
+?? src/common/types/cover_match.d.ts
+?? src/common/utils/coverMatch/
+?? src/common/utils/lyricUtils/qrc.js
+?? src/common/utils/mediaMatch/qrcLyric.ts
+?? src/main/modules/coverMatch/
+?? src/renderer/components/common/CoverMatchModal.vue
+?? src/renderer/core/music/cover.ts
+?? src/renderer/utils/coverMatch.ts
+?? src/renderer/views/List/MusicList/useCoverMatch.js
+?? tests/cover-match.test.ts
+?? tests/fixtures/
+?? tests/word-sync.test.ts
+
+## desktop diff --stat（全工作区，含 Lead 并行更新的 .ai/*.md）
+ .ai/API.md                                         |  44 ++++-
+ .ai/DATA_FLOW.md                                   |  37 ++++-
+ .ai/MODULES.md                                     |  13 +-
+ src/common/ipcNames.ts                             |   8 +
+ src/common/types/media_match.d.ts                  |  30 ++++
+ src/common/utils/mediaMatch/qqParse.ts             |  60 +++++++
+ src/lang/en-us.json                                |  35 +++-
+ src/lang/ko-kr.json                                |  35 +++-
+ src/lang/zh-cn.json                                |  35 +++-
+ src/lang/zh-tw.json                                |  35 +++-
+ src/main/modules/index.ts                          |   2 +
+ src/main/modules/mediaMatch/matcher.ts             |  18 +-
+ src/main/modules/mediaMatch/providers/qq.ts        | 181 ++++++++++++++++++++-
+ src/main/modules/mediaMatch/rendererEvent.ts       |  31 +++-
+ src/main/types/common.d.ts                         |   1 +
+ .../components/common/LyricsMatchModal.vue         |  87 +++++++++-
+ src/renderer/types/common.d.ts                     |   1 +
+ src/renderer/utils/ipc.ts                          |  37 ++++-
+ src/renderer/views/List/MusicList/index.vue        |  19 ++-
+ src/renderer/views/List/MusicList/useMenu.js       |  14 +-
+ .../views/List/MusicList/useMusicActions.js        |   9 +-
+ src/renderer/worker/main/music.ts                  |  10 +-
+ tests/media-match.test.ts                          |   2 +
+ 23 files changed, 708 insertions(+), 36 deletions(-)
+
+## desktop diff --shortstat（仅二期代码 src+tests）
+ 20 files changed, 628 insertions(+), 22 deletions(-)
+
+## mobile git status --porcelain
+ M src/app.ts
+ M src/plugins/player/service.ts
+ M src/utils/diagnostics.ts
+ M src/utils/playbackHeartbeat.ts
+?? .diagnosis/playback-progress-stall-2026-11-12.md
+?? src/utils/playbackStallGuard.ts
+
+## 产品文件 SHA256（modified + untracked，不含 docs/qa）
+53a7eed25f1386880ed568b4213eaa6d9d2f92f6e66018a11d559a1dee96c58a  .ai/API.md  13708 B
+b3687f8cad7fbacd7d76031b4d2d8384524ed3f54f0ef4b5f6031324e03cbce1  .ai/DATA_FLOW.md  13199 B
+7d4a2fa9d9663921ef8bd51725a3c721cd692dee16e5eab7aa60e04a65b38de4  .ai/MODULES.md  9846 B
+948c7128f326dca8ec786e25bcafad3d6b3aab32237b3b2ffa246e6c6178ab21  src/common/ipcNames.ts  6225 B
+10012593722fc6708e616a40246fe28ac51ead8060c6c4c99efc2ad67e896d99  src/common/types/cover_match.d.ts  1819 B
+8b8bb547c6d75b430d39e52e4c7aab90023dc314936f9bfacf1e60ec5f134bdc  src/common/types/media_match.d.ts  3048 B
+03c3403a6bfb4104c06112c827044e003d9d30eac37b75a5173cc8e2e11a9ec9  src/common/utils/coverMatch/score.ts  4827 B
+eb9a3f7fdd6db3c523a2cd61ab199d6e20fd7e9a988b0a2f221f0f667ac1c4b7  src/common/utils/lyricUtils/qrc.js  13172 B
+afe3735a768e79d7e68258669b9d5eae03dd87f87449e0325ba059e2d5b003bb  src/common/utils/mediaMatch/qqParse.ts  6345 B
+c827ab0eaa2dcfb647f3367aada23c1e36fdae325abbd99181dc044a5bc30a90  src/common/utils/mediaMatch/qrcLyric.ts  5699 B
+efb7239ec44b52f115f740dc1d7c4426b68d708227c31adf9b354f0e3ceb9567  src/lang/en-us.json  60110 B
+d6c8fa2281350ad7dfd0ed2d99ca41f3fcb9d8a88f6fb5c6416022d4f9abee80  src/lang/ko-kr.json  60624 B
+ed919ba2fbf3fcd2252155793734edd35cb26e0b649ac11860366280eca5f9ca  src/lang/zh-cn.json  57447 B
+cd9af57caecbc3bdee93fd8cd340da8b7492e510400f3f9c10bf9e8b03d89c36  src/lang/zh-tw.json  57719 B
+9d7199c4f23f12fe28cdec82dcfa262b39550128aaef1a407310adf2a8030e9e  src/main/modules/coverMatch/coverFile.ts  13354 B
+c434f6f5ce5ab9d5e92a38036a572d09183ca6f4930a4ec34c5530e29b06c188  src/main/modules/coverMatch/index.ts  171 B
+d07f34777105e33360fca79792ec11a20b208e270beeb0cac7f2d740689f79cd  src/main/modules/coverMatch/matcher.ts  5194 B
+f2c223e2da895a4278efd06f3ebd648d3daab6033c766d9d7641f997e698a274  src/main/modules/coverMatch/providers/itunes.ts  5116 B
+0940278e22cb9e86e96789eeefebf4bada92b9b82afa6300334f8de9e344cb74  src/main/modules/coverMatch/providers/qq.ts  4810 B
+b9d34ef2c0474872043e8445119b97070dafcea5e1cf177225f3ca18699e5908  src/main/modules/coverMatch/rendererEvent.ts  4749 B
+3d5208216f397238005a5d4e5ad0560d292c6b671e149d95ee024e429592c486  src/main/modules/index.ts  635 B
+0176636851ba74c16e311411247c3d104a4fe561a7cf1efda7ce300a8f8a8521  src/main/modules/mediaMatch/matcher.ts  2390 B
+189778320e837d0831f9499f51a2fd25da5171b6a30ad41791cf431d631527dc  src/main/modules/mediaMatch/providers/qq.ts  10102 B
+8b320290b11e12a016dc518f4e855358ef56f2051a2283bbe06d95c71ad30d08  src/main/modules/mediaMatch/rendererEvent.ts  5419 B
+26ed1e3da5d0bb21efa1d02a327d7ed0c21f0ddc77236b1d2c3b7323cc74f209  src/main/types/common.d.ts  583 B
+ef5fe49fe00e7698440adb4db1bc43d2745b1516287b9556c4593874540d60a8  src/renderer/components/common/CoverMatchModal.vue  14098 B
+fc13594377201b6a09c5a0e8717dbf3090546691e694461b983ea73e3337c0bc  src/renderer/components/common/LyricsMatchModal.vue  19577 B
+a20722b1fe628fad78aada4c8c1ead3e3eb51c48b811c218c2b0049ecbeb8d15  src/renderer/core/music/cover.ts  859 B
+6f009869a7ce87e91fead48d0828285a152e42855a16e5c6498fd69bc1ef5c5a  src/renderer/types/common.d.ts  655 B
+94201f668db2a199201a1d617d97aabd8ad4bfb95ccbc00ae214e370a6c4f0a2  src/renderer/utils/coverMatch.ts  1809 B
+5b98f2750c4e8ff770e7b7d64801249b6557fa267fea0cd792a9b3f3dee8423e  src/renderer/utils/ipc.ts  24678 B
+b4790ad81c41488c147de8682bd9e694792519b8ed4a7f1a7034d5c3834ccac0  src/renderer/views/List/MusicList/index.vue  14137 B
+4f66c0db60dedfb2c473eb9adc6367af8cefb1ad426977384462dd68975cfc43  src/renderer/views/List/MusicList/useCoverMatch.js  1343 B
+6d52cd5e50be6087dd07432aead296d554519e0e5a432eff14b6f6a39da8c1f0  src/renderer/views/List/MusicList/useMenu.js  4054 B
+912a7244a48b4918554c61e2a16df5b0455767203d348eacd95d179173678f5b  src/renderer/views/List/MusicList/useMusicActions.js  2881 B
+ce990c73cf65cf74654b50b0d53b4b5c1fb072c9c429bc14d15d0b11dd338c61  src/renderer/worker/main/music.ts  3351 B
+da6f31afc4933ef15a6b533bdcc9444439e1a1c46645e97172b8b276dd061cd6  tests/cover-match.test.ts  17183 B
+2e16097b3a67d3c684be6dabc1cbed3a077a6c5e8368f24b258e137ea574ff66  tests/fixtures/wordsync/qq-qrc-dashanghuahuo.decoded.qrc.txt  11469 B
+fe41b510d9f2c18a54b5baae0765c2840cb3080dd0870403fd47575431fb0ebd  tests/fixtures/wordsync/qq-qrc-dashanghuahuo.line.lrc  2480 B
+1554eaff8c0d1b472db89bd65787e96bf5f896c95e86392c78cc5353cb241905  tests/fixtures/wordsync/qq-qrc-dashanghuahuo.lxlyric.txt  7219 B
+7efe73a29d7f866469b82c01688ff9f7d35578e4d81ae1fcf41f807f89979614  tests/fixtures/wordsync/qq-qrc-qingtian.decoded.qrc.txt  9635 B
+a662f858f965885e98f2735c665bdbf094a9b6067e3e6ae6801fb30cf554183d  tests/fixtures/wordsync/qq-qrc-qingtian.line.lrc  2612 B
+0d16d568a6b1a64fa7537a54ae16f599afe7557ccb1464689e70a216616ad37e  tests/fixtures/wordsync/qq-qrc-qingtian.lxlyric.txt  8228 B
+713d4fd050e7e1cc3feb552b6087bef199a46ea905992529f21dc0cd8463e703  tests/media-match.test.ts  17709 B
+cda4f3ae4651df26a4062c6269d05380181cc7858f41fa18b5791c9f0e170069  tests/word-sync.test.ts  16639 B
+
+## 门禁退出码（Q1 修复后复跑）
+npm run lint  : LINT_EXIT=0
+npm run build : BUILD_EXIT=0（main/renderer/renderer-lyric 三 bundle compiled successfully，build: 13.228s）
+tests/media-match.test.ts : 87 passed, 0 failed, TEST_EXIT=0
+tests/cover-match.test.ts : 90 passed, 0 failed, TEST_EXIT=0（含 Q1 新增回归）
+tests/word-sync.test.ts   : 77 passed, 0 failed, TEST_EXIT=0
+node docs/qa/tests/check-i18n.mjs : i18n result 全部通过, exit 0
+node docs/qa/evidence/phase2-verify-coverfile.mjs : exit 0（A4 result: 0 failure(s), 0 design deviation(s)）
+node docs/qa/evidence/phase2-verify-static.mjs : exit 0（A5/B result: 全部通过）
+二期 i18n key: 33（zh-cn/zh-tw/en-us/ko-kr 一致）；代码引用 24
+
+## QA 报告 / 证据文件 SHA256
+7e8d6c3f11e0487fea5d86eb20a9e163a7f408db7a7ca9e56ff90d3eceacc8cc  docs\qa\phase2-qa.md  30998 B
+d2cda4a0f407e70301821bffdddc78a87109948fefe479a463413a3df64cae5f  phase2-build.log  16422 B
+fc1451b0993a10e49222dacd5341a27f8553f66cb9335c2c1a4bb9b4b2047991  phase2-i18n.log  530 B
+dabd76ba6984080a87052b6ef57d7f29cd21cba2d5e8888acff2081ebb27f9b6  phase2-lint.log  1608 B
+2dda9190c7209710f958fdb04ad781854eaf62f3d200bd1bb88534b9e42f3ace  phase2-snapshot.log  10824 B
+dceb49baa0f4643356f663ab48d6137ea61e5195d9aacde8d54350ab8cc4779f  phase2-test-cover-match.log  4098 B
+ff3474fe7091e4c57339753d3e3d9fd93b73748163fb2ea7ee760f7794e1f9db  phase2-test-media-match.log  3996 B
+6933b47fc3efa4d7ad7eb335bcf24c6f18def5f056220806db753c630e16b9ba  phase2-test-word-sync.log  4300 B
+fc5ad046dddf23d4b0fca16f1513aaa9a28f15045b99380b66bbf88a35c307c5  phase2-verify-awlrc.log  20746 B
+152d9098516066a1712b680d68bd24ebd1ac5b655eb1d6065d472f36ecff3fd8  phase2-verify-awlrc.mjs  11171 B
+75e94f89d1d3da8ec1b16d7f4f2ae7218c7edb9aeb2b784dd23ae44163127ed9  phase2-verify-coverfile.log  5614 B
+52e8ff41f33aefd3b39074b2ee2adb25a7ac35cd62afef072ee66b60a9964306  phase2-verify-coverfile.mjs  19715 B
+c10f9b30089b725896081aba7342ccacae193e02cfc92c8832cc1e291e515bf3  phase2-verify-lineplayer.log  10236 B
+cc45425320ad2e6e2cdd9f7ede5dba0b8b334082271595f2a71656856c8a434f  phase2-verify-lineplayer.mjs  8171 B
+775154fdd1b1ae7860f86a030b36c38d610aae5934c7b11754dc4c14bbc6de6a  phase2-verify-qrc.log  34394 B
+6adf5f4887df121dc9efefc54609d356edf102009d72fd27bec8e2b5961d742b  phase2-verify-qrc.mjs  10331 B
+bcf070a3f5595da5321659cc80c4ff11ed121e420a18365e24e97f08dd4f74c3  phase2-verify-static.log  10160 B
+9a336157a68cd8aa0035e4ca38e37984a8058d5b7573fbea87bc42105128e7cd  phase2-verify-static.mjs  18951 B

@@ -1,0 +1,11 @@
+
+[lx-music-desktop] 语言包: en-us.json, ko-kr.json, zh-cn.json, zh-tw.json
+  新增功能 key（以 zh-cn.json 为基准）: 87
+  代码引用新 key 数量: 70
+
+[lx-music-mobile] 语言包: en-us.json, zh-cn.json, zh-tw.json
+  新增功能 key（以 zh-cn.json 为基准）: 87
+  代码引用新 key 数量: 87
+
+i18n result: 全部通过
+I18N_EXIT=0 

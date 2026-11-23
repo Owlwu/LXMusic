@@ -1,0 +1,5 @@
+
+> lx-music-mobile@1.9.1 lint
+> eslint . --ext .js,.jsx,.ts,.tsx
+
+LINT_EXIT=0 

@@ -1,0 +1,51 @@
+{
+  "_note": "QQ client_search_cp 响应（裁剪：删除 stream/size*/preview 等与封面无关字段）",
+  "request": {
+    "url": "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?format=json&n=3&p=1&w=%E6%89%93%E4%B8%8A%E8%8A%B1%E7%81%AB&cr=1&g_tk=5381",
+    "status": 200,
+    "contentType": "application/x-javascript;charset=utf-8",
+    "bytes": 3442,
+    "ms": 426
+  },
+  "response": {
+    "code": 0,
+    "data": {
+      "song": {
+        "curnum": 3,
+        "curpage": 1,
+        "totalnum": 600,
+        "list": [
+          {
+            "songmid": "001p3V4c0PQdmd",
+            "songid": 203636496,
+            "songname": "打上花火",
+            "singer": [
+              {
+                "mid": "001nmqIV2nx5Hu",
+                "name": "Daoko"
+              },
+              {
+                "mid": "000LExWa0hMj4m",
+                "name": "米津玄師"
+              }
+            ],
+            "albumid": 2195531,
+            "albummid": "000bXwur3SISKP",
+            "albumname": "打上花火 (通常盤)",
+            "interval": 289,
+            "pure": 3,
+            "pay": {
+              "payalbum": 0,
+              "payalbumprice": 0,
+              "paydownload": 1,
+              "payinfo": 1,
+              "payplay": 1,
+              "paytrackmouth": 1,
+              "paytrackprice": 200
+            }
+          }
+        ]
+      }
+    }
+  }
+}

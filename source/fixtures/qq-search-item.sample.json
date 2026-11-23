@@ -1,0 +1,28 @@
+{
+  "_note": "QQ client_search_cp 搜索结果单条（已删除 stream/size*/preview/switch 等与歌词无关字段）",
+  "albumid": 2195531,
+  "albummid": "000bXwur3SISKP",
+  "albumname": "打上花火 (通常盤)",
+  "interval": 289,
+  "isonly": 0,
+  "pure": 3,
+  "media_mid": "002tZbsn0EH3En",
+  "songid": 203636496,
+  "songmid": "001p3V4c0PQdmd",
+  "songname": "打上花火",
+  "type": 0,
+  "ver": 0,
+  "payplay": 1,
+  "singer": [
+    {
+      "id": 170650,
+      "mid": "001nmqIV2nx5Hu",
+      "name": "Daoko"
+    },
+    {
+      "id": 49236,
+      "mid": "000LExWa0hMj4m",
+      "name": "米津玄師"
+    }
+  ]
+}

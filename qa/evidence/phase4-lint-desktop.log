@@ -1,0 +1,8 @@
+# desktop npm run lint 
+npm warn Unknown project config "electron_mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown project config "electron_builder_binaries_mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> lx-music-desktop@2.12.6 lint
+> eslint --ext .ts,.js,.vue -f node_modules/eslint-formatter-friendly src
+
+[lint exit code: 0]

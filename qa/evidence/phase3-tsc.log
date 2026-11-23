@@ -1,0 +1,5 @@
+
+> lx-music-mobile@1.9.1 tsc
+> tsc --noEmit
+
+TSC_EXIT=0 

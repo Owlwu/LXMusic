@@ -1,0 +1,57 @@
+
+===== MusicBrainz + Cover Art Archive 实测  2026-11-12T13:59:40.988Z =====
+搜索: https://musicbrainz.org/ws/2/recording?query=<recording:"名" AND artist:"歌手">&fmt=json&limit=5
+封面: https://coverartarchive.org/release/<mbid>/front-500
+UA: LXMusicCoverScout/0.1 (+https://github.com/lyswhut/lx-music-desktop) | 官方要求 1 req/s
+
+===== 0. recording 搜索（串行，间隔 1.5s） =====
+夜に駆ける / YOASOBI: HTTP 200, count=15, recs=5, 2100ms
+  #0 夜に駆ける | score=100 | artist=YOASOBI | length=258839ms | releases=12
+     release: THE BOOK | id=44fa3408-2ad3-40a9-9d8a-d5babd1e9224 | date=2021-01-06 | country=JP | status=Promotion | type=EP
+  >> 503，退避 2300ms 后重试 1 次
+晴天 / 周杰伦: HTTP 200, count=10, recs=5, 550ms
+  #0 晴天 | score=100 | artist=周杰倫 | length=269706ms | releases=1
+     release: Jay Chou Carnival World Tour Japan Special Edition | id=9adfbc8d-d3ad-4232-b0d1-fbfd2d6441cd | date=2024-04-03 | country=JP | status=Official | type=Album
+Shape of You / Ed Sheeran: HTTP 200, count=31, recs=5, 3288ms
+  #0 Shape of You | score=100 | artist=Ed Sheeran | length=290000ms | releases=2
+     release: Apple Music Live: Ed Sheeran | id=14756b6f-3ece-47b6-b480-bb8cb4f831bd | date=- | country=- | status=Official | type=Album
+雪のエルフィンリート / 星辰恋曲的白色永恒: HTTP 200, count=0, recs=0, 1043ms
+  #0 (无结果)
+
+["查询                                      | HTTP | count | recs | 耗时  ","------------------------------------------|------|-------|------|-------","夜に駆ける / YOASOBI                      | 200  | 15    | 5    | 2100ms","晴天 / 周杰伦                             | 200  | 10    | 5    | 550ms ","Shape of You / Ed Sheeran                 | 200  | 31    | 5    | 3288ms","雪のエルフィンリート / 星辰恋曲的白色永恒 | 200  | 0     | 0    | 1043ms"]
+命中 release: 3/4
+
+===== 1. Cover Art Archive /front-500（逐首 top release） =====
+夜に駆ける / YOASOBI → HTTP 404 text/html; charset=utf-8 ?x? 178B 2113ms sha1=589cf6ad1429456e err=- final=https://coverartarchive.org/release/44fa3408-2ad3-40a9-9d8a-d5babd1e9224/front-500
+晴天 / 周杰伦 → HTTP ERR - ?x? 0B 12378ms sha1=- err=UND_ERR_CONNECT_TIMEOUT final=https://coverartarchive.org/release/9adfbc8d-d3ad-4232-b0d1-fbfd2d6441cd/front-500
+Shape of You / Ed Sheeran → HTTP ERR - ?x? 0B 10923ms sha1=- err=UND_ERR_CONNECT_TIMEOUT final=https://coverartarchive.org/release/14756b6f-3ece-47b6-b480-bb8cb4f831bd/front-500
+不存在的 release → HTTP 404 text/html; charset=utf-8 178B 249ms err=-
+
+["样本                      | HTTP | Content-Type             | 像素 | 字节 | 耗时    | error                  ","--------------------------|------|--------------------------|------|------|---------|------------------------","夜に駆ける / YOASOBI      | 404  | text/html; charset=utf-8 | ?x?  | 178  | 2113ms  | -                      ","晴天 / 周杰伦             | ERR  |                          | ?x?  | 0    | 12378ms | UND_ERR_CONNECT_TIMEOUT","Shape of You / Ed Sheeran | ERR  |                          | ?x?  | 0    | 10923ms | UND_ERR_CONNECT_TIMEOUT","(fake release)            | 404  | text/html; charset=utf-8 | ?x?  | 178  | 249ms   | -                      "]
+
+===== 1b. CAA 重定向链路（redirect: manual，验证 302 → archive.org） =====
+  >> 503，退避 2300ms 后重试 1 次
+release 搜索: HTTP 503, count=undefined, 244ms → undefined / undefined
+
+===== 2. CAA 尺寸与 UA 敏感性（取第一个命中 release） =====
+  front-250: 404 text/html; charset=utf-8 ?x? 178B 257ms final=https://coverartarchive.org/release/44fa3408-2ad3-40a9-9d8a-d5babd1e9224/front-250 err=-
+  front-500: 404 text/html; charset=utf-8 ?x? 178B 248ms final=https://coverartarchive.org/release/44fa3408-2ad3-40a9-9d8a-d5babd1e9224/front-500 err=-
+  front-1200: 404 text/html; charset=utf-8 ?x? 178B 878ms final=https://coverartarchive.org/release/44fa3408-2ad3-40a9-9d8a-d5babd1e9224/front-1200 err=-
+  front: 404 text/html; charset=utf-8 ?x? 178B 255ms final=https://coverartarchive.org/release/44fa3408-2ad3-40a9-9d8a-d5babd1e9224/front err=-
+  无 UA: 404 text/html; charset=utf-8 178B 248ms err=-
+  /release/44fa3408-2ad3-40a9-9d8a-d5babd1e9224 JSON: HTTP 404, 255ms, images=-
+
+===== 3. UA 与限流（MusicBrainz） =====
+无 UA 搜索: 403 {"error": "Your requests are being throttled by MusicBrainz because the application you are using has not identified itself. Please update y 242ms
+正常搜索 HTTP 200 限流相关响应头: {"x-ratelimit-limit":"400","x-ratelimit-remaining":"241","x-ratelimit-reset":"1794492033"}
+背靠背 2 次：HTTP 503 (812ms), HTTP 503 (1465ms), 总 2277ms
+  a: retry-after=0 x-ratelimit-remaining=6 content-type=application/json
+  a body: {"error": "The MusicBrainz web server is currently busy. Please try again later."} 
+  b: retry-after=0 x-ratelimit-remaining=12 content-type=application/json
+  b body: {"error": "The MusicBrainz web server is currently busy. Please try again later."} 
+
+结论速记：
+- MusicBrainz 搜索必须带 UA；无 UA → 403 JSON（"has not identified its user-agent"）。
+- 限流头 x-ratelimit-limit 每次不同（400/1900 都见过，按节点/时间窗），503 常见且不可预测 → 只能降级，不能当主源。
+- CAA /front-500 免 key：有封面 307 → archive.org；无封面 404。本机 307 后 archive.org 大量 connect timeout。
+- MB release 常缺封面；只适合做「欧美/元数据完整曲目」的可选回退源。

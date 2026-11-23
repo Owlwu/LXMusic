@@ -1,0 +1,147 @@
+# 音乐文件同步 · 歌词/封面伴生文件规则（Sidecar 同步 v2）
+
+> 生成时间：2026-11-22
+> 状态：**已实现并通过本机代码/单测/真实文件探针**；未做真机双端联调（见 §8）
+> 关联：`doc/music-file-sync/本地音乐文件同步-设计.md`、`docs/phase6-batch-match-design.md` §10
+> 背景：一键补全会生成同目录 `.lrc` / 同名 `.jpg|.png`；用户要求同步以「歌曲文件」为准，伴生文件只搭车，且**不覆盖对端已有**。
+
+## 1. 需求（用户原话拆解）
+
+1. **变更判定只以歌曲文件为准**：只有音频文件新增/删除/内容变化才产生同步项；`.lrc` / `.jpg` / `.png` 单独新增、修改、删除**不**产生同步项。
+2. **同步歌曲时，歌词和封面也一并同步**：
+   - 对端**没有**该类伴生文件 → 顺带新增过去；
+   - 对端**已有**该类伴生文件（无论内容/格式）→ **不覆盖、不删除**对端文件；
+   - 两端伴生文件可以长期不一致（两端都有在线匹配能力）。
+3. 同步**删除**歌曲时，连带删除被删侧的同名歌词与封面（避免孤儿文件；与既有 `.lrc` 删除行为一致）。
+4. 评估对现有代码影响：可控则做，否则不做。结论：采用**可选字段 + 能力标记**的兼容扩展，不改 RPC 方法签名，影响可控。
+
+## 2. 数据模型扩展
+
+```ts
+interface CoverItem {
+  format: 'jpg' | 'png'
+  size: number
+  mtime: number
+}
+interface SidecarItem {
+  path: string        // 相对同步根目录的 POSIX 路径
+  size: number
+  kind: 'lyric' | 'cover'
+}
+interface FileItem {
+  path: string
+  size: number
+  mtime: number
+  sig?: string
+  lyric: LyricItem | null
+  cover: CoverItem | null   // 新增
+}
+interface FileIndex {
+  folders: string[]
+  files: FileItem[]
+  /**
+   * 新增：本端扫描器是否支持封面索引。
+   * 新版本 scanIndex 恒为 true；旧对端没有该字段 -> 发起端不传/不删对端封面，避免覆盖。
+   */
+  coverSupport?: boolean
+}
+```
+
+- 封面只认**小写** `.jpg` / `.png`（与播放读取规则一致；`.JPG/.PNG` 不参与）。
+- 同一首歌同名 `.jpg` 与 `.png` 同时存在时，按播放优先级取 `.jpg`；对端只要**任意一种**存在即视为「已有封面」。
+- `.krc` 不纳入（当前同步/播放链路均不把它当歌词）。
+
+## 3. 变更判定（不变）
+
+`buildPlan` 仍只比较音频 `size` + 首尾 4KB 签名；**不比较** `lyric` / `cover` 的 size/mtime/内容/presence 差异。
+因此只改歌词/封面不会出现在清单中。
+
+## 4. PlanItem / Action 扩展
+
+`PlanItem` 新增：
+
+```ts
+localHasCover: boolean
+remoteHasCover: boolean
+/** 方向为 upload 时要顺带传的伴生文件（源本地有、对端没有；cover 需 remoteCoverSupport） */
+uploadSidecars: SidecarItem[]
+/** 方向为 download 时要顺带传的伴生文件（源对端有、本地没有；cover 需 remoteCoverSupport） */
+downloadSidecars: SidecarItem[]
+/** delete_local 时要删除的本地伴生文件 */
+localSidecars: SidecarItem[]
+/** delete_remote 时要删除的对端伴生文件（cover 需 remoteCoverSupport） */
+remoteSidecars: SidecarItem[]
+```
+
+`TransferAction` 用 `sidecars: SidecarItem[]` 取代 `hasLyric: boolean`：
+
+| 动作 | 来源 sidecars |
+| --- | --- |
+| `remoteAdded` / conflict pull | `downloadSidecars` |
+| `localAdded` / conflict push | `uploadSidecars` |
+| `remoteDeleted`（删本地） | `localSidecars` |
+| `localDeleted`（删对端） | `remoteSidecars` |
+
+规则：
+
+- `uploadSidecars`：本地有歌词 && 对端无歌词；本地有封面 && `remoteCoverSupport` && 对端无封面。
+- `downloadSidecars`：对端有歌词 && 本地无歌词；对端有封面 && `remoteCoverSupport` && 本地无封面。
+- 删除侧：删除该侧实际存在的歌词/封面（对端封面仅在 `remoteCoverSupport` 时）。
+- **target 已有 → 不传**；源没有 → 不传（也不删 target）。
+
+## 5. 传输 / 删除执行
+
+- 传输：`targetsOf(action) = [audio, ...sidecars.map(s => s.path)]`，逐个走既有 `musicFile_read_file` / `musicFile_write_file`（通用路径，不改 RPC）。
+- 进度总量：音频 size + 各 sidecar size。
+- `delete_local`：删除音频 + `localSidecars` 路径。
+- `delete_remote`：对音频与 `remoteSidecars` 逐个调用 `musicFile_delete_file(path, false)`；不改 RPC 签名。
+- 任一 target 失败按现有逻辑计入本条 action 的 error，不中断整批。
+
+## 6. 兼容性
+
+- **不改 RPC 方法签名**、不 bump `featureVersion.musicFile`（仍为 1）。
+- `FileIndex` 新字段为可选：旧对端忽略；新发起端读到旧对端 `coverSupport` 缺失 → **完全跳过对端封面**（不传、不删），避免覆盖旧对端已有封面。
+- 歌词的「不覆盖」只依赖旧对端已有的 `localHasLyric/remoteHasLyric`，可与旧对端配合生效。
+- 旧发起端（旧桌面）连新对端时仍按旧行为（会覆盖歌词、不处理封面）——无法修复旧版本行为，接受。
+
+## 7. 影响面评估
+
+| 层 | 改动 | 风险 |
+| --- | --- | --- |
+| 类型 | `music_file_sync.d.ts` 新增 `CoverItem` / `SidecarItem` / `cover` / `coverSupport` / plan 字段 / action 字段 | 低 |
+| 扫描 | `scanEntries` 增加 `.jpg/.png`；`buildIndex` 挂封面；`scanIndex` 标 `coverSupport` | 低 |
+| 判定 | `buildPlan` 只增加字段与 sidecar 列表，不改音频相等性 | 低 |
+| 执行 | 传输/删除改为通用路径列表；进度合计加 sidecar size | 中低 |
+| UI | 桌面清单增加「含封面」标签；移动端无发起 UI | 低 |
+| 测试 | 既有 `music-file-sync` 用例改 action 形状；新增封面/不覆盖/旧对端/仅伴生变化用例 | 中 |
+
+结论：影响可控，实施。
+
+## 8. 验收
+
+- 桌面：`npm run lint` / `npm run build` / 既有 8 套测试 + 更新后的 `music-file-sync` 全过。
+- 移动：`npm run tsc` / `npm run lint` / 既有测试全过；新增同步索引纯逻辑测试（如可行）。
+- 新增断言必须覆盖：
+  1. 只改 `.lrc` / 只改 `.jpg` → `buildPlan` 无该项；
+  2. 新增歌曲 + 本地有歌词/封面 → upload/download sidecars 正确；
+  3. 对端已有歌词/封面 → 不传、不覆盖；
+  4. 旧对端（无 `coverSupport`）→ 不传/不删封面；
+  5. 删除歌曲 → 删除该侧歌词+封面；
+  6. `.jpg` 优先于 `.png`；对端已有任意格式即视为已有；
+  7. 进度字节数包含 sidecar。
+- 真机/真机对话框交互由用户最终复核；本环境仅代码/单测/构建验证。
+
+## 9. 实施与验收结果（2026-11-22）
+
+- 桌面端：`diff.ts`（与移动端逐字节镜像，SHA256 `7ABB65C6…F4D03`）、`localFs.ts`（扫描封面 /
+  `coverSupport` / 抽出通用 `deleteFile`）、`service.ts`（`getActionTargets` / 进度合计 sidecar 字节 /
+  逐目标删除）、`music_file_sync.d.ts`、`MusicFileSync.vue`「含封面」标签、四语文案、同步设计文档、
+  两个测试文件（`music-file-sync` 108 assertions、`music-file-fs` 40 assertions）。
+- 移动端：`diff.ts` 镜像、`localFs.ts`（扫描小写封面 / `coverSupport`）、`music_file_sync.d.ts`、
+  `.ai` 文档、新增 `tests/music-file-sync.test.mjs`（80 assertions）。
+- 门禁：桌面 `lint/build` 通过，8 套测试全过；移动 `tsc/lint/build-test` 通过，5 套测试全过。
+- Lead 独立探针：`docs/qa/tests/sync-sidecar-probe.mjs` **21 assertions 全过**，覆盖：
+  仅伴生变化不产生项、新增时歌词+封面搭车、冲突更新时目标已有歌词/封面不被覆盖、
+  目标只缺歌词时只补歌词、旧对端跳过封面、删除连带删除歌词+封面、两端 `diff.ts` 字节镜像。
+- 未做：真实 PC↔Android socket/RPC 联调、真机文件系统（NFD/长名/SAF）验证、UI 视觉截图。
+

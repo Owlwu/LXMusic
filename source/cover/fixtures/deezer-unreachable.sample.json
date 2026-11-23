@@ -1,0 +1,13 @@
+{
+  "_note": "Deezer 在本次测试网络下不可达：无 HTTP 响应，不是 403/地域 JSON；DNS 解析到 108.160.x.x（非 Deezer 段）",
+  "attempts": [
+    {
+      "url": "https://api.deezer.com/search?q=test",
+      "status": 0,
+      "error": "TIMEOUT",
+      "errorMessage": "aborted-by-timeout",
+      "ms": 8011,
+      "bytes": 0
+    }
+  ]
+}

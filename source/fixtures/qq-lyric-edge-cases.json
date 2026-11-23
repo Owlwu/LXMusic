@@ -1,0 +1,37 @@
+{
+  "noLyric_1901": {
+    "_note": "songmid=0005Y4QZ3Pcs79",
+    "httpStatus": 200,
+    "contentType": "text/html;charset=utf-8",
+    "envelope": {
+      "retcode": -1901,
+      "code": -1901,
+      "subcode": -1901
+    },
+    "decoded": ""
+  },
+  "copyrightOnly_instrumental": {
+    "_note": "songmid=002J7vpa4A2X3k",
+    "httpStatus": 200,
+    "contentType": "text/html;charset=utf-8",
+    "envelope": {
+      "retcode": 0,
+      "code": 0,
+      "subcode": 0,
+      "lyric": "5pyq57uP6K645Y+vLOS4jeW+l+e/u+WUseaIluS9v+eUqA==",
+      "trans": ""
+    },
+    "decoded": "未经许可,不得翻唱或使用"
+  },
+  "invalidMid": {
+    "_note": "songmid=zzzznotexistzzzz",
+    "httpStatus": 200,
+    "contentType": "text/html;charset=utf-8",
+    "envelope": {
+      "retcode": 1101,
+      "code": 1101,
+      "subcode": 1101
+    },
+    "decoded": ""
+  }
+}

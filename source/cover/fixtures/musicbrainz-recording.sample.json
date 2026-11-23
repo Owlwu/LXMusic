@@ -1,0 +1,39 @@
+{
+  "_note": "MusicBrainz recording 搜索响应（裁剪：只保留封面/匹配字段；releases 只保留 2 条）",
+  "request": {
+    "url": "https://musicbrainz.org/ws/2/recording?query=recording%3A%22%E5%A4%9C%E3%81%AB%E9%A7%86%E3%81%91%E3%82%8B%22%20AND%20artist%3A%22YOASOBI%22&fmt=json&limit=3",
+    "status": 200,
+    "contentType": "application/json",
+    "ms": 2028
+  },
+  "response": {
+    "count": 15,
+    "offset": 0,
+    "recordings": [
+      {
+        "id": "a91241b4-6ec7-4d6d-8c22-efd4134026fc",
+        "score": 100,
+        "title": "夜に駆ける",
+        "artist-credit": [
+          {
+            "name": "YOASOBI"
+          }
+        ],
+        "releases": [
+          {
+            "id": "bb3eef4c-13d0-4cf6-9f44-4be5999a1afa",
+            "title": "THE FILM 2",
+            "date": "2024-04-10",
+            "country": "JP",
+            "status": "Official",
+            "release-group": {
+              "secondary-types": [
+                "Live"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

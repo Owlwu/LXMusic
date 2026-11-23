@@ -1,0 +1,201 @@
+
+== A1 图片 magic / 尺寸 / 体积 ==
+  ok   常量 MAX_IMAGE_BYTES / 200 / 4000
+  ok   JPEG 500x500 解析
+  ok   JPEG（SOF2 渐进式）解析
+  ok   PNG 600x600 解析
+  ok   PNG 解析不要求块尾完整
+  ok   webp 返回 null
+  ok   GIF 返回 null
+  ok   JPEG SOI 后直接 EOI 无 SOF → null
+  ok   JPEG 截断在 SOF 前 → null
+  ok   JPEG 只留 3 字节 magic → null
+  ok   PNG 12 字节截断 → null
+  ok   PNG 23 字节截断（宽度不完整）→ null
+  ok   空数据 → null
+  ok   随机文本 → null
+  ok   isImageSizeAllowed(200,200)
+  ok   isImageSizeAllowed(4000,4000)
+  ok   isImageSizeAllowed(200,4000)
+  ok   isImageSizeAllowed(199,500) = false
+  ok   isImageSizeAllowed(500,199) = false
+  ok   isImageSizeAllowed(4001,500) = false
+  ok   isImageSizeAllowed(500,4001) = false
+  ok   validateImageData 200 边界 JPEG 通过
+  ok   validateImageData 4000 边界 PNG 通过
+  ok   199px JPEG → image_invalid
+  ok   4001px PNG → image_invalid
+  ok   200x4001 → image_invalid
+  ok   webp → image_invalid
+  ok   GIF → image_invalid
+  ok   截断 PNG → image_invalid
+  ok   空数据 → image_invalid
+  ok   恰好 8MB 但内容非法 → image_invalid（体积边界放行）
+  ok   8MB+1 → image_too_large
+  ok   CoverImageError 是 Error 子类且 code 正确
+
+== A2 评分 / 去重 / 排序 ==
+  ok   产品 normalizeText 与独立实现样本一致
+  ok   scoreCoverCandidate 逐值一致（120 组）
+  ok   title/artist/duration/albumBonus 分项逐值一致
+  ok   isInstrumentalQuery 逐值一致
+  ok   所有分数在 0..1
+  ok   所有分数为 4 位小数
+  ok   专辑相同加分：0.5+0.3+0.2+0.05 封顶 1
+  ok   歌手不同/专辑相同 = 0.75
+  ok   歌手不同/专辑不同 = 0.7
+  ok   候选带伴奏标记且查询不带 → 减半 0.4875
+  ok   查询本身带伴奏标记 → 候选带标记不扣分
+  ok   查询带标记时候选不带标记（包含关系）0.975
+  ok   去重键 = source:id
+  ok   专辑维度去重（source:id）后数量
+  ok   去重保留最高分候选
+  ok   去重保留最高分候选的歌名
+  ok   不同源同 id 不去重
+  ok   rank 去重后数量
+  ok   rank 保留同专辑最高分
+  ok   rank 第一条为最高分
+  ok   rank 分数非递增
+  ok   rank 默认最多 20 条
+  ok   rank limit 参数生效
+  ok   rank 空输入
+
+== A3 路径判定与一期行为回归 ==
+  ok   checkWritableLocalPath 四类判定（25 用例）
+  ok   checkLrcMatchablePath 与 HEAD 版逐用例一致
+  ok   checkLrcMatchablePath === checkWritableLocalPath
+  ok   checkCoverMatchablePath === checkWritableLocalPath
+  ok   注入缓存目录（仅 temporaryDirectoryPath）
+  ok   注入私有目录（仅 privateStorageDirectoryPath）
+  ok   注入目录 = 目录自身
+  ok   注入目录不误伤同前缀目录
+  ok   未注入目录时用平台默认常量
+  ok   lrcFile.ts import checkWritableLocalPath
+  ok   lrcFile.ts 不再 import temporary/private 目录常量
+  ok   lrcFile.ts 不再保留本地 uriSchemeRxp/isUnderDir 实现
+  ok   LrcPathCheckResult 别名到 WritablePathCheckResult
+  ok   localPathCheck.ts 导出四类联合类型
+  ok   coverFile.ts 复用 checkWritableLocalPath
+
+== A4 coverFile 文件规则 ==
+  ok   getImagePath 剥离最后一个扩展名
+  ok   getImagePath 无扩展名补 .png
+  ok   getCoverBackupPath
+  ok   isAudioFilePath 真实音频 = true
+  ok   isAudioFilePath 不存在 = false
+  ok   isAudioFilePath 相对路径 = false
+  ok   isAudioFilePath .lrc/.bak/.jpg/.webp 全部 false
+  ok   首次写 jpg 结果
+  ok   首次写 jpg 不产生 .bak
+  ok   首次写 jpg 内容正确
+  ok   首次写 jpg 无 tmp 残留
+  ok   首次写后音频 sha256 不变
+  ok   首次写后音频 mtime 不变
+  ok   getCoverImagePathIfExists 返回路径
+  ok   getCoverImagePathIfExists 返回格式
+  ok   getCoverImagePathIfExists 返回数字 mtime
+  ok   getCoverState 首次写入
+  ok   getCoverState imageMtime 为数字
+  ok   已有 jpg 覆盖：创建 .bak
+  ok   已有 jpg 覆盖：.bak 保存旧内容
+  ok   已有 jpg 覆盖：新内容写入
+  ok   再次覆盖：不新建 .bak（只保留第一次）
+  ok   再次覆盖：旧 .bak 不变
+  ok   再次覆盖：当前图更新
+  ok   覆盖后无 tmp 残留
+  ok   覆盖后音频内容不变
+  ok   回退成功
+  ok   回退恢复最早 .bak 内容
+  ok   回退删除 .bak
+  ok   回退后无 tmp 残留
+  ok   无备份时回退返回 false
+  ok   jpg→png：结果指向 png
+  ok   jpg→png：旧 jpg 备份
+  ok   jpg→png：旧 jpg 不再可见
+  ok   jpg→png：新 png 可见且内容正确
+  ok   jpg→png：不产生 png.bak
+  ok   jpg→png：状态可见图为 png
+  ok   jpg→png：回退成功
+  ok   jpg→png 回退：png 被清理
+  ok   jpg→png 回退：jpg 恢复
+  ok   jpg→png 回退：.bak 删除
+  ok   png→jpg：结果指向 jpg
+  ok   png→jpg：旧 png 备份为 png.bak
+  ok   png→jpg：旧 png 不再可见
+  ok   png→jpg：新 jpg 内容正确
+  ok   png→jpg：状态可见图为 jpg
+  ok   png→jpg：回退成功
+  ok   png→jpg 回退：jpg 清理
+  ok   png→jpg 回退：png 恢复
+  ok   jp g.bak 已存在时应用 png：成功
+  ok   暂存场景：旧 jpg 被移走（仅 png 可见）
+  ok   暂存场景：新 png 内容正确
+  ok   暂存场景：旧 .bak 保留
+  ok   暂存场景：暂存文件已清理
+  ok   暂存场景：状态可见图为 png
+  ok   暂存场景：回退成功
+  ok   暂存场景回退：恢复最早 .bak 到 jpg
+  ok   暂存场景回退：新 png 被清理
+  ok   暂存场景回退：.bak 删除
+  ok   暂存场景回退：无 tmp 残留
+  ok   写入 ENOSPC → disk_full
+  ok   ENOSPC 后原 jpg 恢复
+  ok   ENOSPC 后不残留 .bak
+  ok   ENOSPC 后无 tmp 残留
+  ok   写入 EPERM → no_permission
+  ok   EPERM 后原 jpg 恢复
+  ok   EPERM 后不残留 .bak
+  ok   EPERM 后无 tmp 残留
+  ok   暂存后写 png 失败 → disk_full
+  ok   暂存失败恢复：旧 jpg 改回原名
+  ok   暂存失败恢复：无新 png
+  ok   暂存失败恢复：旧 .bak 不动
+  ok   暂存失败恢复：无 .bak.replaced.tmp
+  ok   暂存失败恢复：无 tmp 残留
+  ok   暂存 rename 失败 → no_permission
+  ok   暂存 rename 失败：旧 jpg 保持可见且内容不变
+  ok   暂存 rename 失败：无新 png
+  ok   暂存 rename 失败：无暂存残留
+  ok   暂存 rename 失败：无 tmp 残留
+  ok   回退前：png 可见且 jpg.bak 存在
+  ok   回退成功（当前图为新生成、无自身备份）
+  ok   回退后恢复最早 jpg 备份
+  ok   回退后新 png 被清理
+  ok   回退后 .bak 删除
+  ok   回退后无 rollback.tmp 残留
+  ok   仅有 .bak：imageExists=false / backupExists=true
+  ok   仅有 .bak：回退成功
+  ok   仅有 .bak：恢复为 jpg
+  ok   仅有 .bak：备份删除
+  ok   回退 rename 失败 → no_permission
+  ok   回退失败：当前图未丢
+  ok   回退失败：备份保留
+  ok   回退失败：无 tmp 残留
+  ok   回退失败：可重试成功
+  ok   回退重试：恢复原图
+  ok   rename 不可覆盖：unlink 重试后写入成功
+  ok   rename 不可覆盖：新 jpg 内容正确
+  ok   rename 不可覆盖：旧 .bak 不动
+  ok   rename 不可覆盖：无 tmp 残留
+  ok   rename 不可覆盖：回退重试成功
+  ok   rename 不可覆盖：回退恢复备份
+  ok   rename 不可覆盖：回退删除 .bak
+  ok   apply 不存在音频 → invalid_file
+  ok   apply 相对路径 → invalid_file
+  ok   apply .lrc 路径 → invalid_file
+  ok   apply 199px → image_invalid
+  ok   apply 4001px → image_invalid
+  ok   apply webp → image_invalid
+  ok   apply >8MB → image_too_large
+  ok   rollback 不存在音频 → invalid_file
+  ok   rollback 相对路径 → invalid_file
+  ok   非法输入不产生图片
+  ok   非法输入无 tmp 残留
+  ok   无效路径 getCoverState 返回空状态
+  ok   只有 png 时返回 png
+  ok   jpg/png 同时存在优先 jpg
+  ok   仅读取不改变文件内容
+  ok   全部 A4 场景结束后无 .tmp 残留
+
+A1-A4 result: 190 passed, 0 failed
+VERIFY_COVER_EXIT=0 
