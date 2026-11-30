@@ -1,6 +1,6 @@
 # AI 代理指引
 
-项目开发约定见 [代理开发手册](.ai/AGENT_GUIDE.md)。
+项目开发约定见 [代理开发手册](AGENT_GUIDE.md)。
 
 ## Git 提交署名
 
