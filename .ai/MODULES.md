@@ -106,7 +106,7 @@ data → common state → sync → deeplink。
 
 | 路径 | 作用 |
 | --- | --- |
-| `player/PlayerBar/` | 底部播放条：`Pic`、`Title`、`Progress`、`Status`、控制按钮 | 
+| `player/PlayerBar/` | 底部播放条：`Pic`、`Title`、`Progress`、`Status`、控制按钮 |
 | `common/` | 通用原子组件（`Text`、`Image`、`StatusBar`、`PageContent`、`Slider` 等） |
 | `MetadataEditModal/` | 编辑歌曲元数据（标题/歌手/专辑） |
 | `LyricsMatchModal/` | 在线歌词匹配弹窗：`index.tsx`（搜索/候选/预览/应用）、`CandidateItem.tsx` |

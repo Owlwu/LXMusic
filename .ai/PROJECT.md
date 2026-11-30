@@ -1,7 +1,6 @@
 # PROJECT — LX Music Mobile（纯本地播放器分支）
 
-> 知识库入口。路径相对仓库根目录（`lx-music-mobile/`）。配套：`ARCHITECTURE.md`、`MODULES.md`、
-> `DATA_FLOW.md`、`API.md`、`RISKS.md`、`DEVELOPMENT.md`。
+> 项目概览。开发任务及配套文档见 [代理开发指南](AGENT_GUIDE.md)。
 
 ## 这是什么
 
@@ -11,6 +10,7 @@
 - 「我的列表」（试听列表、我的收藏、自定义列表）、文件夹/文件导入、导入导出 `.lxmc`
 - 播放详情页（歌词滚动、封面、变速/音量）、横竖屏两套布局、桌面歌词（Android 悬浮窗）
 - 文件管理器「用其他应用打开」音频 → 直接播放（`file://` / `content://`）
+- 按歌曲匹配在线歌词与封面，也可为当前列表批量补全缺失资源。
 - 与 `lx-music-desktop` 的跨端同步：列表 / 不喜欢列表 / **本地音乐文件同步（musicFile）**
 - 诊断日志体系（`utils/log.ts`、`runtimeLog`、`bootLog`、`stallWatchdog`、`playbackHeartbeat`）
 
@@ -49,49 +49,13 @@
 
 ## 主要目录
 
-```
-src/
-├─ app.ts                  # 引导入口
-├─ config/                 # 设置模型/默认值、常量、迁移、globalData
-├─ core/                   # 业务逻辑（不含 React）
-│  ├─ music/               # index / local / utils（本地播放资源分发）
-│  ├─ player/              # player playInfo progress playedList tempPlayList volume ...
-│  ├─ init/                # 顺序初始化（common/dataInit/i18n/theme/sync/player/deeplink）
-│  ├─ list.ts lyric.ts dislikeList.ts sync.ts desktopLyric.ts common.ts theme.ts
-├─ store/                  # 单例状态 + action + hook（list/player/setting/sync/common/dislikeList/theme/Provider）
-├─ event/                  # Event 基类 + state/app/list/dislike 事件
-├─ plugins/                # player（TrackPlayer 封装）、sync（客户端）、storage（AsyncStorage）
-├─ navigation/             # RNN 配置、屏幕注册、push helper、启动事件
-├─ screens/                # Home（Vertical/Horizontal/Views）、PlayDetail
-├─ components/             # player/PlayerBar、common、MetadataEditModal、MusicAddModal、MusicMultiAddModal、SearchTipList
-├─ utils/                  # data/fs/request/log/诊断、localMediaMetadata、listManage、nativeModules、hooks、simplify-chinese
-├─ lang/                   # zh-cn / zh-tw / en-us + i18n 运行时
-├─ theme/                  # 颜色/主题定义（`npm run build:theme` 生成）
-└─ types/                  # 全局 LX.* 类型声明
-android/                   # Gradle 工程 + Java 原生模块（userApi 已删除）
-doc/ docs/                 # 设计文档
-```
+源码位置与模块职责见 [模块地图](MODULES.md)。
 
 ## 常用命令
 
-| 命令 | 作用 |
-| --- | --- |
-| `npm run dev` | `react-native run-android --active-arch-only`（构建+安装到设备） |
-| `npm start` / `npm run sc` | Metro / 重置缓存 |
-| `npm run lint` / `lint:fix` | ESLint |
-| `npm run tsc`（= `typecheck`） | `tsc --noEmit` |
-| `npm run build-test` | Metro 打包校验（CI 用） |
-| `npm run pack:android` | `cd android && gradlew.bat assembleRelease` |
-| `npm run pack:android:debug` | `gradlew.bat assembleDebug`（改原生代码后用它验证） |
+运行、构建与校验命令见 [开发与验证](DEVELOPMENT.md)。
 
 ## 相关项目
 
 - 桌面端：`../lx-music-desktop`（同一 fork 思路；同步服务端在桌面端实现）
 - 上游：`https://github.com/lyswhut/lx-music-mobile`（Apache-2.0）
-
-## 给 agent 的硬规则
-
-- **不要重新引入在线音源/下载/用户脚本**：精简是刻意目标。需要联网能力时只做独立小模块
-  （在线歌词/封面匹配），复用 `utils/request.js` 与现有歌词缓存。
-- 改原生代码（android/）后必须 `gradlew.bat assembleDebug` 验证；只跑 tsc/lint 不够。
-- 交付前：`npm run tsc` + `npm run lint` + `npm run build-test`（改了原生再加 `assembleDebug`）。

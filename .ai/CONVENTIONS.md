@@ -18,6 +18,7 @@
 - 发射器是异步的（`setImmediate`），监听器在后续 tick 执行。
 
 ## 组件 / 命名
+- UI 放在 `src/screens/` 和 `src/components/`，业务逻辑放在 `src/core/` 并保持无 React 依赖。
 - React 组件 PascalCase；屏幕/组件文件一般 PascalCase 或与组件同名（`PlayerBar/index.tsx`）。
 - Hooks：`useXxx`（`useSettingValue`、`usePlayTime`）。
 - core/store 函数 camelCase，动作用动词（`updateSetting`、`addListMusics`）。
@@ -33,7 +34,6 @@
 - `@typescript-eslint/no-var-requires` off、`prefer-for-of` on、`no-param-reassign` off
 - JSX 用自动 runtime（`react/jsx-runtime`），无需 `import React`
 - 异步：`no-floating-promises` / `no-misused-promises` 开启 → 有意不 await 的 Promise 用 `void`
-- 改完跑 `npm run lint:fix`
 
 ## 错误处理与日志
 - 网络/异步失败映射到 `utils/message.ts` 的 `requestMsg` 码，用户可见文案用 `t(requestMsg.<code>)`
@@ -58,3 +58,8 @@
 ## 与已验证的取舍
 - 本地歌曲 `id` 是文件路径（Android 可能是 `content://` 或授权目录路径），不做哈希重映射
 - 同步失败不弹 toast，状态经 `store/sync` 展示（设置页可见）
+
+## 功能边界
+
+- 播放资源来自本地文件。保持在线音源、下载器和用户脚本处于移除状态。
+- 在线歌词与封面匹配沿用现有独立模块和 `src/utils/request.js`；同名资源写回遵循现有路径、大小和格式校验。

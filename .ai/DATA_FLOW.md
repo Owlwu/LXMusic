@@ -54,13 +54,35 @@ UI（PlayerBar / PlayDetail）重渲染；播放进度写 utils/data.ts（节流
 - 播放失败看门狗：`core/player/timeoutExit.ts`（超时退出播放）+ 自动跳过（设置项）。
 - 通知栏/锁屏控制经 `plugins/player/service.ts` 转 `app_event`，最终调用 `core/player` 同一批函数。
 
-## 3. 歌词与封面（本地）
+## 3. 歌词与封面
+
+### 3.1 本地读取
 
 | 资源 | 取法 |
 | --- | --- |
-| 封面 | `core/music/local.ts getPicUrl`：同目录同名 `.jpg`（再 `.png`，URL 带 `?v=<mtime>` 击穿缓存）→ 内嵌封面（`utils/localMediaMetadata.ts`）→ `meta.picUrl`；在线匹配由 `core/coverMatch/` 写入同名图后 `refreshPlayingCover` 刷新当前播放 |
-| 歌词 | 内嵌歌词（ID3 USLT / FLAC LYRICS）优先；否则同名 `.lrc`；支持 `.krc`（`decodeKrc`）；`utils/lrcTools.ts` 解析；在线匹配由 `core/mediaMatch/` 写同名 `.lrc`（netease 候选可带 `[awlrc:lrc,tlrc,rlrc]` 扩展段，解析为翻译/罗马音）；已编辑歌词存于 `@lyric__<id>`（raw/edited） |
+| 封面 | `core/music/local.ts` 的 `getPicUrl` 读取同目录同名 `.jpg` 或 `.png`、内嵌封面与 `meta.picUrl`。同名图 URL 带 `?v=<mtime>`，使更新后的图片绕过旧缓存。 |
+| 歌词 | `getLyricInfo` 按单曲 `meta.lyricSource` 或全局 `player.lyricSource` 在内嵌歌词和同名 `.lrc` 间选择，缺失时回退到另一来源。文件歌词均不可用时，常规读取可回退到 `@lyric__<id>` 缓存。 |
 | 桌面歌词 | `core/desktopLyric.ts` + 原生 `lyric` 悬浮窗模块 |
+
+### 3.2 在线歌词匹配
+
+1. `LyricsMatchModal` 调 `core/mediaMatch` 搜索候选，选中后取词、校验并预览。
+2. 确认应用后，`applyLrcToMusic` 写入同目录同名 `.lrc`。网易云候选的翻译与罗马音可随扩展段写入。
+3. `updateMusicLyricSource` 更新单曲来源。歌曲正在播放时，刷新当前歌词。
+
+### 3.3 在线封面匹配
+
+1. `CoverMatchModal` 调 `core/coverMatch` 搜索并预览候选。
+2. 确认应用后，`applyCoverCandidate` 下载并校验图片，写入同目录同名 `.jpg` 或 `.png`。
+3. `refreshPlayingCover` 刷新当前播放封面。写回需要可写的实际文件系统路径。
+
+### 3.4 一键补全当前列表缺失歌词封面
+
+1. 列表顶部的「补全」打开 `BatchMatchModal`。批量模块先扫描本地歌曲，只有内嵌和同名文件均缺失的可写资源才会列为待处理项。
+2. 用户确认扫描结果后，`runBatchMatch` 逐首处理，先歌词后封面。写入前检查资源是否仍然缺失，保留已有内容。
+3. 批次可以取消，已写入的结果会保留。低置信候选留给手动匹配，并与失败、跳过分开统计。
+
+请求、结果和取消契约见 [接口与契约](INTERFACES.md)。
 
 ## 4. 列表持久化与事件
 

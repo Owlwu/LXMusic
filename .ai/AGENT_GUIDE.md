@@ -1,42 +1,18 @@
-# AGENT_GUIDE — 在这个仓库里怎么干活
+# 代理开发指南
 
-> 实战手册。先看这里，再按需跳转。
+从这里按任务查阅项目文档。文中源码路径默认相对仓库根目录，移动端任务步骤中的路径默认相对 [src/](../src/)。
 
-## 阅读顺序
-0. [`AGENTS.md`](AGENTS.md) — Git 提交署名要求
-1. `PROJECT.md` — 是什么、技术栈、入口、边界（纯本地播放器）
-2. `ARCHITECTURE.md` — 分层、单例状态 + 事件、依赖方向（最容易搞错的一点）
-3. `MODULES.md` — 每个功能在哪
-4. `DATA_FLOW.md` — 导入/播放/歌词/同步的端到端流程
-5. `API.md` — 同步 RPC、HTTP 层、原生桥、持久化键
-6. `CONVENTIONS.md` + `RISKS.md` — 动手前必读
-7. `DEVELOPMENT.md` — 构建/运行/验证
+## 文档导航
 
-## 速查表
-| 关注点 | 位置 |
-| --- | --- |
-| 引导入口 | `index.js` → `src/app.ts`；`config/globalData.ts` |
-| 顺序初始化 | `core/init/index.ts` |
-| 状态单例 | `store/<domain>/{state,action,hook}.ts` |
-| 事件 | `event/{Event,stateEvent,appEvent,listEvent,dislikeEvent}.ts` |
-| 播放控制 | `core/player/player.ts` + `plugins/player/` |
-| 本地资源解析 | `core/music/{index,local,utils}.ts`、`utils/localMediaMetadata.ts` |
-| 列表 | `core/list.ts` + `utils/listManage.ts` + `store/list/` |
-| 持久化 | `utils/data.ts`（键在 `config/constant.ts`） |
-| 同步 | `core/sync.ts` + `plugins/sync/`（含 `client/modules/musicFile`） |
-| 文件系统 | `utils/fs.ts`（SAF/授权） |
-| 屏幕注册 | `navigation/registerScreens.tsx` + `screenNames.ts` |
-| 首页布局 | `screens/Home/Vertical/`、`screens/Home/Horizontal/` |
-| 设置项 UI | `screens/Home/Views/Setting/settings/<分组>/` |
-| 原生模块 | `src/utils/nativeModules/` + `android/app/src/main/java/cn/toside/music/mobile/` |
-| 诊断日志 | `utils/log.ts`、`runtimeLog.ts`、`importLog.ts`（导入本地歌曲失败）、`bootLog.ts`、`stallWatchdog.ts`、`playbackHeartbeat.ts` |
-
-## 各层规则
-- **UI** → `src/screens/*`、`src/components/*`
-- **业务逻辑** → `src/core/*`（无 React）
-- **共享状态** → `src/store/<domain>/{state,action,hook}.ts`
-- **平台差异** → 现有代码用 `isAndroid` / `Platform.OS` 守卫（`.android.ts` 分文件机制可用但当前未使用）
-- **共享类型** → `src/types/*.d.ts` 的 `LX.*` 命名空间
+- [项目概览](PROJECT.md) — 功能范围、技术栈与应用入口
+- [架构](ARCHITECTURE.md) — 运行边界、依赖与状态
+- [模块地图](MODULES.md) — 目录、模块职责与源码位置
+- [数据流](DATA_FLOW.md) — 导入、播放、媒体匹配、持久化与同步
+- [接口与契约](INTERFACES.md) — 内部调用、跨端协议与数据约定
+- [编码约定](CONVENTIONS.md) — 新代码应遵循的项目规则
+- [风险与注意事项](RISKS.md) — 修改高风险模块前查阅
+- [开发与验证](DEVELOPMENT.md) — 环境、构建与测试
+- [Git 提交](DEVELOPMENT.md#git-提交) — AI 创建提交时的署名要求
 
 ## 常见任务
 
@@ -64,29 +40,9 @@
 - 桌面端 `server/` 也要加（镜像实现）；能力变更同步 `plugins/sync/constants.ts` 与桌面端 `constants_sync.ts`
 
 ### 改原生（android/）
-- 改 Java 后必须 `gradlew.bat assembleDebug` 验证；JS 侧 `NativeModules` 访问要守卫
+- 按 [原生验证说明](DEVELOPMENT.md#校验) 检查编译；JS 侧 `NativeModules` 访问要守卫
 - 新原生模块要在 `MainApplication.java` 的 `getPackages()` 注册
 
-### 加联网能力（未来：在线歌词/封面匹配）
-- 只做独立小模块，用 `utils/request.js`；结果写回现有歌词缓存 / `meta.picUrl`
-- 不要复活 musicSdk / userApi / 换源逻辑
-
-## 验证（无测试框架）
-- **必须**：`npm run tsc` + `npm run lint`
-- **打包校验**：`npm run build-test`（Metro bundle 必须成功，CI 同款）
-- **原生改动**：`cd android && gradlew.bat assembleDebug`
-- **真机**：`npm run dev`，验证播放/后台/通知栏/锁屏/导入/同步
-
-## 规则清单
-- 状态只经 action 改并 emit；不要直接改单例
-- `core` 保持无 React；`plugins/player` ↔ `core/player` 是设计上的循环，保持函数级引用
-- 持久化只走 `utils/data.ts`，不要直接 AsyncStorage
-- 新 AsyncStorage 键必须进 `config/constant.ts`
-- 浮空 Promise 用 `void`（ESLint 强制）
-- 同步连接失败必须 `.catch`（否则用户会看到未处理的 Promise 拒绝提示）
-- 交付前跑 `lint:fix`
-
-## 坑（详见 RISKS.md）
-- 本地歌曲 `id` = 文件路径，移动文件后旧记录失效
-- 别名 `@` → `./src`（babel/metro）；不要用相对层级绕
-- 事件是 `setImmediate` 异步派发，改完状态立刻读旧值会拿到旧数据
+### 修改在线歌词或封面匹配
+- 单首匹配沿用 [歌词模块](../src/core/mediaMatch/) 与 [封面模块](../src/core/coverMatch/)；列表补全沿用 [批量模块](../src/core/batchMatch/)。
+- 写回流程见 [数据流](DATA_FLOW.md)，请求与调用约定见 [接口与契约](INTERFACES.md)。

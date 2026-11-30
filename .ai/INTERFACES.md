@@ -1,7 +1,6 @@
-# API
+# 接口与契约
 
-本应用是 **客户端**，不对外暴露 HTTP 接口。这里的「API」指：同步客户端的对端 RPC、HTTP 请求层、
-原生模块桥、本地持久化键，以及后续可扩展的联网能力。
+本文记录移动端的 HTTP 请求层、媒体匹配、同步客户端 RPC、原生模块桥与本地持久化键。
 
 > 在线音源适配层（`utils/musicSdk/`）与自定义音源（userApi/QuickJS）已整体删除。
 
@@ -14,7 +13,7 @@
 - 错误映射到 `src/utils/message.ts` 的 `requestMsg`：`timeout`、`notConnectNetwork`、
   `tooManyRequests`(403/429)、`cancelRequest`、`requestError`、`httpFetchError` 等
 - 当前主要调用者：同步认证（`plugins/sync/client/auth.ts`）、在线歌词匹配（`core/mediaMatch/`）、
-  在线封面匹配（`core/coverMatch/`，`binary: true` 取图）、诊断/日志上报（若有）
+  在线封面匹配（`core/coverMatch/`，`binary: true` 取图）
 
 ### 1.1 在线歌词匹配（`src/core/mediaMatch/`）
 
@@ -44,15 +43,24 @@
 - 应用写盘：主歌词 + 可选扩展段 `[awlrc:lrc:<b64>,tlrc:<b64>,rlrc:<b64>]` 写入同名 `.lrc`（不写音频）；
   无翻译/罗马音时输出与旧版一致。
 - 隐私：只发送歌名/歌手/专辑/时长（关键字由文件名解析结果生成），不发送文件路径；日志不打印歌词正文。
-- 接口细节与实测证据：仓库根 `docs/online-lyrics-match-design.md` §3、`docs/source/qq-provider.md`、
-  `docs/phase4-handoff.md`。
+- 实现见 [歌词匹配模块](../src/core/mediaMatch/)。
 
-### 1.2 一键补全缺失歌词/封面（`src/core/batchMatch/`）
+### 1.2 在线封面匹配
 
-- 契约：仓库根 `docs/phase6-batch-match-design.md`（与桌面端共用；本节只记移动端落点）。
-- 入口：当前列表顶部栏（`screens/Home/Views/Mylist/MusicList/ActiveList.tsx`）搜索按钮旁的「补全」
-  （`batch_match__btn_short`）；`MusicList/index.tsx` 先按 `batch_match__confirm` 确认（{total} 为当前列表本地歌曲数），
-  再打开 `components/BatchMatchModal/`。列表为空或没有本地歌曲时只提示 `batch_match__no_local`，不发请求。
+- 实现位置：`core/coverMatch/`、`utils/coverFile.ts`、`utils/coverMatch/{score,image}.ts`、
+  `components/CoverMatchModal/`、`utils/localPathCheck.ts`。
+  - QQ（主源）：复用 `client_search_cp`（n=10）取 `albummid` → `https://y.qq.com/music/photo_new/T002R{500,150}x…M000<albummid>.jpg`；
+    下载必须 `Accept: image/jpeg,image/png`（否则可能返回 webp），并用 albummid 重建 URL 做白名单校验。
+  - iTunes（回退源）：`GET https://itunes.apple.com/search?term=&entity=song&limit=15&country=<jp|us>`（CJK→jp，0 结果换另一 store），
+    `artworkUrl100` 的 `100x100bb`→`600x600bb`；仅接受 `https://*.mzstatic.com/image/thumb/…`。
+  - 两源并行（allSettled，单源失败降级）、统一评分/专辑维度去重/≤20 条；下载 10s 超时、≤8MB、Content-Type + magic 双校验、失败重试 1 次。
+  - 结果写歌曲**同目录同名** `.jpg/.png`（不写音频标签、不改音频），旧图备份 `.bak`（只留第一次）、`.tmp`+rename 原子写；
+    读取链路优先同名图并带 `?v=<mtime>` 击穿图片缓存；应用/回退后刷新当前播放封面（不打断播放）。
+  - 只支持真实文件系统路径；`content://`、App 缓存/私有目录入口拦截提示，不做 SAF 写回。
+
+### 1.3 一键补全缺失歌词/封面（`src/core/batchMatch/`）
+
+- 入口与确认流程见 [数据流](DATA_FLOW.md#34-一键补全当前列表缺失歌词封面)。
 - 文件状态：`utils/batchMatch/state.ts` 的 `getLocalMusicFileState(filePath)` →
   `{ fileExists, hasEmbeddedLyric, hasSidecarLyric, hasEmbeddedCover, hasSidecarCover }`。
   - 同目录歌词：`.lrc` / `.LRC`，`existsFile` + `stat` 且 `size > 0`（0 字节按缺失）；
@@ -65,17 +73,11 @@
   - 路径不可写（`checkLrcMatchablePath` / `checkCoverMatchablePath` 非 `ok`）与本地文件不存在一样计 `skipped`，
     不进入搜索/下载；非本地歌曲直接忽略、不计失败；
   - 逐首串行、先歌词后封面、每首之间默认 200ms（`intervalMs` 可注入）；单曲异常 catch 后计 `failed` 并继续；
-  - 歌词：`searchLyrics` → 按排序第 1 个候选 `getCandidateLyric`，无效/失败沿排序最多再试 4 个
-    `!instrumental && score >= 0.6`；成功后 `applyLrcToMusic` + `updateMusicLyricSource({ source: 'lrc' })`；
-  - 封面：`searchCoverCandidates` → 前 3 个候选依次 `applyCoverCandidate`，首个成功后 `refreshPlayingCover`；
-  - 取消：外部 `AbortSignal` 在每首开始、歌词/封面阶段之间、每次尝试前检查，并透传给搜索请求；
-    取消后不再开始新歌曲，保留已完成结果；
-  - 返回/进度：`BatchMatchResult { canceled, localTotal, total, processed, lyric, cover, failed, skipped }`，
-    `onProgress` 区分 `scanning`（分母 = 本地歌曲数）与 `matching`（分母 = 待处理歌曲数）。
-- 结束提示：`batch_match__summary`（toast/tipDialog）、`batch_match__none`、`batch_match__canceled`
-  （附已处理首数）；三语文案在 `src/lang/{zh-cn,zh-tw,en-us}.json`。
-- 已知取舍：取消不能中断已发出的网络请求（单源 8s / 整体 12s），最多等当前请求结束；
-  只新增同名文件，不覆盖/删除既有独立文件（备份/原子写沿用 `utils/lrcFile.ts`、`utils/coverFile.ts`）。
+  - 扫描本地文件后调用 `confirmTargets`，确认后才进行请求。每首处理前重新检查文件状态。
+  - 歌词和封面的自动候选由 `core/batchMatch/select.ts` 选择。需要手动选择的歌曲计入 `manual`。
+  - 写入时传 `onlyIfMissing`，避免覆盖已有资源。取消信号透传给搜索、取词和封面应用，保留已完成的结果。
+  - `BatchMatchResult` 包括 `canceled`、`localTotal`、`total`、`processed`、`lyric`、`cover`、`failed`、`skipped` 和 `manual`。
+    `onProgress` 的 `scanning` 分母为本地歌曲数，`matching` 分母为待处理歌曲数。
 
 ## 2. 同步客户端（`src/plugins/sync/`）
 
@@ -103,7 +105,7 @@
 
 路径相对各自 `sync.musicFile.root`、`/` 分隔、过 `assertSafeRelPath`；分块 192 KiB（base64）。
 
-**歌词/封面伴生文件（Sidecar v2，契约 `docs/phase6-sync-sidecar-design.md`）**：
+**歌词/封面伴生文件（Sidecar v2）**：
 
 - `FileItem` 新增 `cover: CoverItem | null`（`format` 只认小写 `jpg`/`png`，同 stem 时 jpg 优先、png 回退）；
   `FileIndex` 新增可选 `coverSupport?: boolean`，本端 `scanIndex` 恒返回 `true`。
@@ -154,21 +156,3 @@
 > 在线能力相关的 `@music_url__`、`@music_other_source__` 键已从 `storageDataPrefix` 删除，
 > 对应的读写/清理函数（`getMusicUrl`/`getOtherSource` 等）与「资源缓存」设置页也已移除；
 > 旧版本遗留的这些键不再被读写，也不会自动清理（如需清空可手动清除应用数据）。
-
-## 5. 后续联网能力
-
-- 在线歌词匹配（已实现）：见 §1.1 与 `core/mediaMatch/`、`utils/lrcFile.ts`、`utils/mediaMatch/`；
-  结果写同名外挂 `.lrc`（不写音频标签），单曲来源偏好写在 `musicInfo.meta.lyricSource`。
-- 封面匹配（已实现）：见 `core/coverMatch/`、`utils/coverFile.ts`、`utils/coverMatch/{score,image}.ts`、
-  `components/CoverMatchModal/`、`utils/localPathCheck.ts`。
-  - QQ（主源）：复用 `client_search_cp`（n=10）取 `albummid` → `https://y.qq.com/music/photo_new/T002R{500,150}x…M000<albummid>.jpg`；
-    下载必须 `Accept: image/jpeg,image/png`（否则可能返回 webp），并用 albummid 重建 URL 做白名单校验。
-  - iTunes（回退源）：`GET https://itunes.apple.com/search?term=&entity=song&limit=15&country=<jp|us>`（CJK→jp，0 结果换另一 store），
-    `artworkUrl100` 的 `100x100bb`→`600x600bb`；仅接受 `https://*.mzstatic.com/image/thumb/…`。
-  - 两源并行（allSettled，单源失败降级）、统一评分/专辑维度去重/≤20 条；下载 10s 超时、≤8MB、Content-Type + magic 双校验、失败重试 1 次。
-  - 结果写歌曲**同目录同名** `.jpg/.png`（不写音频标签、不改音频），旧图备份 `.bak`（只留第一次）、`.tmp`+rename 原子写；
-    读取链路优先同名图并带 `?v=<mtime>` 击穿图片缓存；应用/回退后刷新当前播放封面（不打断播放）。
-  - 只支持真实文件系统路径；`content://`、App 缓存/私有目录入口拦截提示，不做 SAF 写回。
-- 一键补全（已实现）：见 §1.2 与 `core/batchMatch/`、`utils/batchMatch/state.ts`、`components/BatchMatchModal/`；
-  作用于**当前列表**的本地歌曲，只补「内嵌与同名独立文件都缺失」的歌词/封面，串行 + 可取消 + 汇总计数。
-- 不要把旧的 `core/music/online.ts` 结构复活。

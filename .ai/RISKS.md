@@ -71,16 +71,16 @@
 - CI 只跑 `lint` + Metro bundle，**不跑真机**；运行时回归只能人工发现。
 
 ## 8. 验证缺口
-- 没有 Jest / 单测框架。门禁是 `tsc` + ESLint + `build-test`（CI）。
-- 原生改动必须 `gradlew.bat assembleDebug`（或 release）验证，`tsc` 覆盖不到 Java/Gradle。
-- 诊断日志：`.diagnosis/` 与 `utils/log.ts` 体系用于真机排查，出问题先看日志再改代码。
+
+- [本地校验与 CI](DEVELOPMENT.md#校验) 覆盖类型、逻辑和构建。Android 编译与设备行为需要对应的原生或真机验证。
+- 诊断日志位于 `.diagnosis/`，也可通过 `utils/log.ts` 排查设备问题。
 
 ## 降风险清单
 1. 先读对应 `DATA_FLOW.md` 小节
 2. 尽量在单层内改动；遵守 core↔plugin 函数级引用
 3. 状态：action 改 + emit；新增 hook 订阅
 4. 设置键：加迁移
-5. `npm run tsc` + `npm run lint` + `npm run build-test`；动原生加 `assembleDebug`；最后真机实测
+5. 按 [校验说明](DEVELOPMENT.md#校验) 验证改动。
 
 ## 交叉引用
 - 机制：`ARCHITECTURE.md`、`DATA_FLOW.md`

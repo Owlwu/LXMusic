@@ -41,21 +41,32 @@ Metro 按扩展名顺序解析平台文件（`babel.config.js` / `metro.config.j
 ## 校验
 | 命令 | 作用 |
 | --- | --- |
-| `npm run lint` / `lint:fix` | ESLint（`.js,.jsx,.ts,.tsx`） |
+| `npm run lint` | ESLint 检查 |
+| `npm run lint:fix` | 自动修复并写回源文件 |
 | `npm run tsc`（= `typecheck`） | `tsc --noEmit` |
 | `npm run build-test` | Metro 打包（能发现悬空 import / 语法错误） |
-| `node tests/cover-match.test.mjs` | 封面匹配纯逻辑/文件规则测试（Node 24 直跑；用 node:fs 适配器驱动真实 `coverFile.ts`） |
-| `node tests/lyrics-translation.test.mjs` | 在线歌词匹配翻译/罗马音扩展段、预览与网易云 provider 测试 |
-| `node tests/music-sidecar.test.mjs` | 移除本地歌曲时同名封面/歌词（含备份）路径与删除接线测试 |
 | `cd android && gradlew.bat assembleDebug` | 原生改动后的编译验证 |
+
+应用代码交付前运行 `npm run tsc`、`npm run lint` 和 `npm run build-test`。改 Android 原生代码时再做 `assembleDebug`，涉及设备交互时用 `npm run dev` 真机走查。
 
 ESLint 配置：`.eslintrc.cjs`（standard + standard-with-typescript + react + react-hooks）。
 忽略项包含 `src/utils/simplify-chinese-main/`、主题生成脚本、`publish/` 与 bundle 产物。
 
+## 测试
+
+`npm test` 运行 [tests/](../tests/) 中所有 `.test.mjs` 业务脚本，包括批量匹配、封面匹配、歌词翻译、跨端同步和同名资源清理。
+测试运行器接受 Node 22.18+（22.x）、23.6+（23.x）或 24+。单项测试可用同一版本的 Node 直接运行，例如：
+
+```sh
+node tests/cover-match.test.mjs
+node tests/lyrics-translation.test.mjs
+node tests/music-sidecar.test.mjs
+```
+
 ## CI（GitHub Actions）
 | 工作流 | 作用 |
 | --- | --- |
-| `.github/workflows/build-test.yml` | PR 门禁：`npm ci` → `npm run lint` → `npm run build-test` |
+| [PR 构建校验](../.github/workflows/build-test.yml) | 使用 Node 20，执行 `npm ci`、`npm run lint`、`npm run build-test`。类型检查和业务测试由本地单独运行。 |
 | `release.yml` / `beta-pack.yml` | release / beta 打包 |
 | `publish-version-info.yml` | 发布版本信息（上游用；本 fork 已无应用内更新检查） |
 
@@ -66,11 +77,7 @@ ESLint 配置：`.eslintrc.cjs`（standard + standard-with-typescript + react + 
   新增原生模块时记得同步 `build.gradle` 依赖与 Package 注册。
 - `process.env` 注入在 `metro.config.js`（`LX_VERSION`、`LX_VERSION_CODE`、`LX_DEBUG_MODE`）。
 
-## 约定
-- `core` 保持无 React；UI 放 `screens`/`components`
-- 持久化只经 `utils/data.ts`（键在 `config/constant.ts`）
-- 改完跑 `npm run tsc` + `npm run lint:fix` + `npm run build-test`；动原生再加 `assembleDebug`
+## Git 提交
 
-## 交叉引用
-- 代码风格：`CONVENTIONS.md`
-- 模块与数据流：`MODULES.md`、`ARCHITECTURE.md`
+- AI 创建 Git 提交时，作者（Author）和提交者（Committer）都必须使用当前 AI 工具或代理的名称（例如 Codex、Claude Code），并使用对应的 AI 邮箱。没有专用邮箱时可使用 `codex@ai.invalid` 这类占位地址。禁止沿用用户的账号名或邮箱。
+- 仅为当前提交命令设置 `GIT_AUTHOR_NAME`、`GIT_AUTHOR_EMAIL`、`GIT_COMMITTER_NAME`、`GIT_COMMITTER_EMAIL`，保留用户的 Git 配置。提交后用 `git log -1 --format=fuller` 核对署名。

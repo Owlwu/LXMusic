@@ -55,7 +55,7 @@ npm run build-test   # Metro 打包校验（CI 同款）
 npm run pack:android # release APK
 ```
 
-架构、模块、数据流、坑位等详见 [`.ai/`](./.ai/) 目录（`PROJECT.md` 为入口）。
+项目概览、架构、模块、数据流与开发约定见 [代理开发指南](.ai/AGENT_GUIDE.md)。
 打包操作手册见仓库根目录的《如何打包成可以在android手机上直接安装的安装包操作手册.md》。
 
 ## 贡献代码
