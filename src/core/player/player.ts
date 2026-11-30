@@ -226,7 +226,8 @@ const handleRestorePlay = async(restorePlayInfo: LX.Player.SavedPlayInfo) => {
 
   void getPicPath({ musicInfo, listId: playMusicInfo.listId }).then((url: string) => {
     if (
-      musicInfo.id != playMusicInfo.musicInfo?.id ||
+      musicInfo.id != playerState.playMusicInfo.musicInfo?.id ||
+      musicInfo.meta.coverSource !== playerState.playMusicInfo.musicInfo.meta.coverSource ||
       playerState.musicInfo.pic == url ||
       playerState.loadErrorPicUrl == url
     ) return
@@ -235,7 +236,8 @@ const handleRestorePlay = async(restorePlayInfo: LX.Player.SavedPlayInfo) => {
   })
 
   void getLyricInfo({ musicInfo }).then((lyricInfo) => {
-    if (musicInfo.id != playMusicInfo.musicInfo?.id) return
+    const current = playerState.playMusicInfo.musicInfo
+    if (musicInfo.id != current?.id || musicInfo.meta.lyricSource !== current.meta.lyricSource) return
     setMusicInfo({
       lrc: lyricInfo.lyric,
       tlrc: lyricInfo.tlyric,
@@ -246,7 +248,8 @@ const handleRestorePlay = async(restorePlayInfo: LX.Player.SavedPlayInfo) => {
     global.app_event.lyricUpdated()
   }).catch((err) => {
     console.log(err)
-    if (musicInfo.id != playMusicInfo.musicInfo?.id) return
+    const current = playerState.playMusicInfo.musicInfo
+    if (musicInfo.id != current?.id || musicInfo.meta.lyricSource !== current.meta.lyricSource) return
     setStatusText(global.i18n.t('lyric__load_error'))
   })
 
@@ -260,6 +263,7 @@ const debouncePlay = debounceBackgroundTimer((musicInfo: LX.Player.PlayMusic) =>
   void getPicPath({ musicInfo, listId: playerState.playMusicInfo.listId }).then((url: string) => {
     if (
       musicInfo.id != playerState.playMusicInfo.musicInfo?.id ||
+      musicInfo.meta.coverSource !== playerState.playMusicInfo.musicInfo.meta.coverSource ||
       playerState.musicInfo.pic == url ||
       playerState.loadErrorPicUrl == url) return
     setMusicInfo({ pic: url })
@@ -267,7 +271,8 @@ const debouncePlay = debounceBackgroundTimer((musicInfo: LX.Player.PlayMusic) =>
   })
 
   void getLyricInfo({ musicInfo }).then((lyricInfo) => {
-    if (musicInfo.id != playerState.playMusicInfo.musicInfo?.id) return
+    const current = playerState.playMusicInfo.musicInfo
+    if (musicInfo.id != current?.id || musicInfo.meta.lyricSource !== current.meta.lyricSource) return
     setMusicInfo({
       lrc: lyricInfo.lyric,
       tlrc: lyricInfo.tlyric,
@@ -278,7 +283,8 @@ const debouncePlay = debounceBackgroundTimer((musicInfo: LX.Player.PlayMusic) =>
     global.app_event.lyricUpdated()
   }).catch((err) => {
     console.log(err)
-    if (musicInfo.id != playerState.playMusicInfo.musicInfo?.id) return
+    const current = playerState.playMusicInfo.musicInfo
+    if (musicInfo.id != current?.id || musicInfo.meta.lyricSource !== current.meta.lyricSource) return
     setStatusText(global.i18n.t('lyric__load_error'))
   })
 }, 200)

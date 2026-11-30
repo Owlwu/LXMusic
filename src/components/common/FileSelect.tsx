@@ -27,7 +27,7 @@ export default forwardRef<FileSelectType, {}>((props, ref) => {
 
   return (
     visible
-      ? <ChoosePath ref={choosePathRef} onConfirm={onSelectRef.current} />
+      ? <ChoosePath ref={choosePathRef} onConfirm={path => { onSelectRef.current(path) }} />
       : null
   )
 })

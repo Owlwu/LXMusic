@@ -64,6 +64,10 @@ const copyModule = (relPath, destName = path.basename(relPath)) => {
     .replace(/(['"])@\/utils\/mediaMatch\/query\1/g, "'./query.ts'")
     .replace(/(['"])@\/utils\/coverMatch\/image\1/g, "'./image.ts'")
     .replace(/(['"])@\/utils\/localPathCheck\1/g, "'./localPathCheck.ts'")
+    .replace(/(['"])@\/utils\/coverFile\1/g, "'./coverFile.ts'")
+    .replace(/(['"])@\/utils\/lrcFile\1/g, "'./lrcFile.ts'")
+    .replace(/(['"])@\/utils\/localMediaMetadata\1/g, "'./localMediaMetadata.ts'")
+    .replace(/(['"])@\/utils\/mediaMatch\/lrcText\1/g, "'./lrcText.ts'")
     .replace(/(['"])@\/utils\/fs\1/g, "'./fs.ts'")
     .replace(/(['"])@\/utils\/log\1/g, "'./log.ts'")
     .replace(/from '\.\/([A-Za-z0-9_]+)'/g, "from './$1.ts'")
@@ -78,6 +82,28 @@ copyModule('utils/localPathCheck.ts')
 copyModule('utils/sidecarWrite.ts')
 copyModule('utils/lrcFile.ts')
 copyModule('utils/coverFile.ts')
+copyModule('utils/mediaMatch/lrcText.ts')
+copyModule('core/music/sidecar.ts')
+
+const localMusicCode = fs.readFileSync(path.join(sourceRoot, 'core/music/local.ts'), 'utf8')
+const getPicUrl = localMusicCode.slice(localMusicCode.indexOf('export const getPicUrl'), localMusicCode.indexOf('// 本地歌曲的封面缓存更新'))
+const parseLyric = localMusicCode.slice(localMusicCode.indexOf('export const parseLyric'), localMusicCode.indexOf('/**\n * 获取该歌曲'))
+fs.writeFileSync(path.join(moduleDir, 'local.ts'), `
+import { getCoverImagePathIfExists } from './coverFile.ts'
+export const readEmbeddedCover = async() => '/embedded.jpg'
+export const readSidecarCover = async(path) => (await getCoverImagePathIfExists(path))?.path ?? ''
+export const getPreferredLyricSource = music => music.meta.lyricSource ?? 'embedded'
+${getPicUrl}
+${parseLyric}
+`)
+fs.writeFileSync(path.join(moduleDir, 'localMediaMetadata.ts'), `
+import { readFile } from './fs.ts'
+import { getLrcFilePath } from './lrcFile.ts'
+export const readEmbeddedLyric = async() => '[00:01.000]embedded lyric'
+export const readLrcFileDirect = async(path) => readFile(path)
+export const readLrcFile = async(path) => readLrcFileDirect(getLrcFilePath(path)).catch(() => '')
+`)
+
 
 // node:fs 版的 @/utils/fs（虚拟 POSIX 路径 → 临时目录下的真实文件）
 const fsShimCode = `
@@ -429,6 +455,34 @@ check('状态：图片体积', stateAfterFirst.imageSize, firstJpeg.length)
 check('状态：mtime 数字', typeof stateAfterFirst.imageMtime, 'number')
 check('首次写入后音频内容未变', await fsShim.readFile(audioPath, 'base64'), audioBase64Before)
 check('首次写入后音频 mtime 未变', (await fsShim.stat(audioPath)).lastModified, audioMtimeBefore)
+
+const importedSong = `${firstDir}/manual.flac`
+const importedCoverSource = `${firstDir}/selected.png`
+const importedLyricSource = `${firstDir}/selected.lrc`
+const originalAudio = 'audio with original embedded tags'
+const extendedText = '[00:01.000]file lyric'
+const manualMusic = { meta: { filePath: importedSong } }
+const sidecarMedia = await import(pathToFileURL(path.join(moduleDir, 'sidecar.ts')).href)
+const localMusic = await import(pathToFileURL(path.join(moduleDir, 'local.ts')).href)
+await fsShim.writeFile(importedSong, originalAudio)
+await fsShim.writeFile(importedCoverSource, makePng(600, 600, 7).toString('base64'), 'base64')
+await fsShim.writeFile(importedLyricSource, extendedText)
+check('手动封面按歌曲名写独立 PNG', (await sidecarMedia.importSidecarCover(importedSong, importedCoverSource)).imagePath, `${firstDir}/manual.png`)
+check('手动歌词按歌曲名写独立 LRC', (await sidecarMedia.importSidecarLyric(importedSong, importedLyricSource))?.lrcPath, `${firstDir}/manual.lrc`)
+const explicitFile = { meta: { ...manualMusic.meta, lyricSource: 'lrc', coverSource: 'file' } }
+const withFiles = await sidecarMedia.inspectLocalMedia(explicitFile)
+check('标签页同时区分内嵌与独立歌词', [withFiles.lyricSource, withFiles.embeddedLyric?.lyric, withFiles.sidecarLyric?.lyric], ['lrc', '[00:01.000]embedded lyric', extendedText])
+check('默认封面沿用独立文件优先', await localMusic.getPicUrl({ musicInfo: manualMusic, isRefresh: false }), `${firstDir}/manual.png`)
+const embeddedCoverMusic = { meta: { ...manualMusic.meta, coverSource: 'embedded' } }
+check('选回内嵌封面时播放读取内嵌', await localMusic.getPicUrl({ musicInfo: embeddedCoverMusic, isRefresh: false }), '/embedded.jpg')
+await fsShim.writeFile(importedLyricSource, '[ti:empty]\n[00:01.000]')
+check('仅元数据和时间轴不覆盖独立歌词', await sidecarMedia.importSidecarLyric(importedSong, importedLyricSource), null)
+check('先前独立歌词仍可读', await fsShim.readFile(`${firstDir}/manual.lrc`), extendedText + '\n')
+await coverFile.deleteCover(importedSong)
+await lrcFile.deleteLrcFile(importedSong)
+const removedMedia = await sidecarMedia.inspectLocalMedia(explicitFile)
+check('移除独立文件后预览回到内嵌资源', [removedMedia.coverSource, removedMedia.lyricSource], ['embedded', 'embedded'])
+check('导入切换删除全过程保留音频', await fsShim.readFile(importedSong), originalAudio)
 
 console.log('\n== 同名封面覆盖和删除 ==')
 const secondJpeg = makeJpeg(600, 600, 2)

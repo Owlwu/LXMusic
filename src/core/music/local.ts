@@ -7,6 +7,7 @@ import { formatLocalFilePathToUrl, getLocalFilePath } from '@/utils/music'
 import { readEmbeddedLyric, readLrcFile, readPic } from '@/utils/localMediaMetadata'
 import { getCoverImagePathIfExists } from '@/utils/coverFile'
 import settingState from '@/store/setting/state'
+import { hasLyricContent } from '@/utils/mediaMatch/lrcText'
 
 
 export const getMusicUrl = async({ musicInfo, isRefresh }: {
@@ -19,29 +20,29 @@ export const getMusicUrl = async({ musicInfo, isRefresh }: {
   throw new Error('本地文件不存在')
 }
 
-export const getPicUrl = async({ musicInfo, listId, isRefresh }: {
+export const readEmbeddedCover = async(filePath: string): Promise<string> => {
+  if (!filePath) return ''
+  const pic = await readPic(filePath).catch(() => '')
+  return pic.startsWith('/') ? formatLocalFilePathToUrl(pic) : pic
+}
+
+export const readSidecarCover = async(filePath: string): Promise<string> => {
+  if (!filePath) return ''
+  const cover = await getCoverImagePathIfExists(filePath).catch(() => null)
+  return cover ? `${formatLocalFilePathToUrl(cover.path)}?v=${Math.round(cover.mtime)}` : ''
+}
+
+export const getPicUrl = async({ musicInfo, isRefresh }: {
   musicInfo: LX.Music.MusicInfo
   listId?: string | null
   isRefresh: boolean
 }): Promise<string> => {
-  if (!isRefresh) {
-    const localInfo = musicInfo
-    // 优先同名外挂封面（jpg → png），带 mtime 查询串击穿 Fresco 缓存
-    if (localInfo.meta.filePath) {
-      const cover = await getCoverImagePathIfExists(localInfo.meta.filePath).catch(() => null)
-      if (cover) return `${formatLocalFilePathToUrl(cover.path)}?v=${Math.round(cover.mtime)}`
-    }
-
-    let pic = await readPic(localInfo.meta.filePath).catch(() => null)
-    if (pic) {
-      if (pic.startsWith('/')) pic = formatLocalFilePathToUrl(pic)
-      return pic
-    }
-
-    if (localInfo.meta.picUrl) return localInfo.meta.picUrl
+  if (isRefresh) return ''
+  const { filePath, coverSource, picUrl } = musicInfo.meta
+  if (coverSource === 'embedded') {
+    return await readEmbeddedCover(filePath) || await readSidecarCover(filePath) || (picUrl ?? '')
   }
-
-  return ''
+  return await readSidecarCover(filePath) || await readEmbeddedCover(filePath) || (picUrl ?? '')
 }
 
 // 本地歌曲的封面缓存更新（供后续在线匹配封面使用）
@@ -131,8 +132,8 @@ const readFileLyric = async(musicInfo: LX.Music.MusicInfoLocal): Promise<{
   ])
   const embeddedInfo = embeddedRaw.trim() ? parseLyric(embeddedRaw) : null
   const lrcInfo = lrcRaw.trim() ? parseLyric(lrcRaw) : null
-  const hasEmbedded = !!embeddedInfo?.lyric?.trim()
-  const hasLrc = !!lrcInfo?.lyric?.trim()
+  const hasEmbedded = !!embeddedInfo && hasLyricContent(embeddedInfo.lyric)
+  const hasLrc = !!lrcInfo && hasLyricContent(lrcInfo.lyric)
   if (!hasEmbedded && !hasLrc) return null
 
   const preferred = getPreferredLyricSource(musicInfo)

@@ -6,6 +6,7 @@ declare namespace LX {
      * - lrc: 歌曲同目录同名的外挂 .lrc 文件
      */
     type LyricSource = 'embedded' | 'lrc'
+    type CoverSourcePreference = 'embedded' | 'file'
 
     /**
      * 在线歌词匹配数据源
@@ -22,6 +23,7 @@ declare namespace LX {
        * 单曲歌词来源偏好；未设置时使用全局设置 player.lyricSource
        */
       lyricSource?: LyricSource
+      coverSource?: CoverSourcePreference
     }
 
     interface MusicInfo {

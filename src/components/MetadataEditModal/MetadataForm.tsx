@@ -1,10 +1,9 @@
-import { useImperativeHandle, forwardRef, useState, useCallback, useRef } from 'react'
+import { useImperativeHandle, forwardRef, useState, useCallback, useEffect } from 'react'
 import { View } from 'react-native'
 import { createStyle } from '@/utils/tools'
 import InputItem from './InputItem'
 import { useI18n } from '@/lang'
 import TextAreaItem from './TextAreaItem'
-import PicItem from './PicItem'
 import { useTheme } from '@/store/theme/hook'
 import ParseName from './ParseName'
 import { stat } from '@/utils/fs'
@@ -14,43 +13,27 @@ export interface Metadata {
   name: string // 歌曲名
   singer: string // 艺术家名
   albumName: string // 歌曲专辑名称
-  pic: string
-  interval: string
 }
-export const defaultData = {
-  name: '',
-  singer: '',
-  albumName: '',
-  pic: '',
-  interval: '',
-}
-
 export interface MetadataFormType {
-  setForm: (path: string, metadata: Metadata) => void
   getForm: () => Metadata
 }
 
-export default forwardRef<MetadataFormType, {}>((props, ref) => {
+export default forwardRef<MetadataFormType, { path: string, initialData: Metadata }>(({ path, initialData }, ref) => {
   const t = useI18n()
   const [fileName, setFileName] = useState('')
-  const filePath = useRef('')
-  const [data, setData] = useState({ ...defaultData })
+  const [data, setData] = useState(initialData)
   const theme = useTheme()
   const isUnmounted = useUnmounted()
 
+  useEffect(() => {
+    void stat(path).then(info => {
+      if (!isUnmounted.current) setFileName(info.name)
+    }).catch(() => {})
+  }, [isUnmounted, path])
+
   useImperativeHandle(ref, () => ({
-    setForm(path, data) {
-      filePath.current = path
-      // setPath(path)
-      void stat(path).then(info => {
-        if (isUnmounted.current) return
-        setFileName(info.name)
-      })
-      setData(data)
-    },
     getForm() {
       return {
-        ...data,
         name: data.name.trim(),
         singer: data.singer.trim(),
         albumName: data.albumName.trim(),
@@ -76,12 +59,6 @@ export default forwardRef<MetadataFormType, {}>((props, ref) => {
       return { ...data, albumName }
     })
   }, [])
-  const handleUpdatePic = useCallback((path: string) => {
-    setData(data => {
-      return { ...data, pic: path }
-    })
-  }, [])
-
   return (
     <View style={styles.container}>
       <TextAreaItem
@@ -114,10 +91,6 @@ export default forwardRef<MetadataFormType, {}>((props, ref) => {
         onChanged={handleUpdateAlbumName}
         keyboardType="name-phone-pad" />
 
-      <PicItem
-        value={data.pic}
-        label={t('metadata_edit_modal_form_pic')}
-        onChanged={handleUpdatePic} />
     </View>
   )
 })

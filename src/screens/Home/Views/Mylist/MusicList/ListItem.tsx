@@ -94,7 +94,6 @@ const styles = createStyle({
     flexDirection: 'row',
     flexWrap: 'nowrap',
     // paddingLeft: 10,
-    paddingRight: 2,
     alignItems: 'center',
     // borderBottomWidth: BorderWidths.normal,
   },
@@ -151,8 +150,8 @@ const styles = createStyle({
 
   moreButton: {
     height: '80%',
-    paddingLeft: 16,
-    paddingRight: 16,
+    paddingLeft: 26,
+    paddingRight: 6,
     // paddingTop: 10,
     // paddingBottom: 10,
     // backgroundColor: 'rgba(0,0,0,0.2)',

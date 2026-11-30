@@ -592,6 +592,8 @@ check('迁移追加 <2.1 块', /compareVer\(setting\.version as string, '2\.1'\)
 check('迁移强制翻译 true 并写 version', /setting\['player\.isShowLyricTranslation'\] = true[\s\S]*?setting\.version = '2\.1'/.test(migrateSource), true)
 
 const modalSource = readSrc('components/LyricsMatchModal/index.tsx')
+check('手动歌词候选为空时不会切换到其他候选', !modalSource.includes('setSelected(fallback)') && !modalSource.includes('lyrics_match_qq_fallback'), true)
+check('只有标题及空时间轴不算歌词', lrcText.hasLyricContent('[ti:Instrumental]\n[00:30.50]\n[00:40:900]//'), false)
 check('弹窗预览使用 getLyricPreviewEntries', modalSource.includes('getLyricPreviewEntries('), true)
 check('扩展行 size=11（主行 12）', /size=\{entry\.type === 'main' \? 12 : 11\}/.test(modalSource), true)
 check('弹窗传递 tlyric/rlyric 取词结果', /tlyric: result\.tlyric, rlyric: result\.rlyric/.test(modalSource), true)

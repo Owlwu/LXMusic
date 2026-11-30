@@ -1,10 +1,11 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { Animated, StyleSheet, View } from 'react-native'
 import Slider from '@react-native-community/slider'
 import { useI18n } from '@/lang'
 import { useTheme } from '@/store/theme/hook'
 
-const GUTTER_WIDTH = 28
+const GUTTER_WIDTH = 20
+const MIN_THUMB_HEIGHT = 48
 
 interface FastScrollBarProps {
   viewportHeight: number
@@ -21,26 +22,40 @@ export default forwardRef<FastScrollBarType, FastScrollBarProps>(({ viewportHeig
   const theme = useTheme()
   const t = useI18n()
   const [offset, setOffset] = useState(0)
+  const [thumbOffset] = useState(() => new Animated.Value(0))
   const [isDragging, setIsDragging] = useState(false)
   const dragging = useRef(false)
   const maxOffset = Math.max(0, contentHeight - viewportHeight)
+  const thumbHeight = maxOffset
+    ? Math.min(viewportHeight, Math.max(MIN_THUMB_HEIGHT, Math.round(viewportHeight * viewportHeight / contentHeight)))
+    : viewportHeight
+  const thumbTop = useMemo(() => thumbOffset.interpolate({
+    inputRange: [0, maxOffset || 1],
+    outputRange: [0, viewportHeight - thumbHeight],
+    extrapolate: 'clamp',
+  }), [maxOffset, thumbHeight, thumbOffset, viewportHeight])
+
+  const updateOffset = useCallback((position: number) => {
+    thumbOffset.setValue(position)
+    setOffset(position)
+  }, [thumbOffset])
 
   useImperativeHandle(ref, () => ({
     syncOffset(nextOffset) {
-      if (!dragging.current) setOffset(nextOffset)
+      if (!dragging.current) updateOffset(nextOffset)
     },
     reset() {
       dragging.current = false
       setIsDragging(false)
-      setOffset(0)
+      updateOffset(0)
     },
-  }), [])
+  }), [updateOffset])
 
   if (!maxOffset || !viewportHeight) return null
 
   const jumpTo = (position: number) => {
     const nextOffset = Math.max(0, Math.min(position, maxOffset))
-    setOffset(nextOffset)
+    updateOffset(nextOffset)
     onScrollTo(nextOffset)
   }
 
@@ -52,9 +67,9 @@ export default forwardRef<FastScrollBarType, FastScrollBarProps>(({ viewportHeig
         maximumValue={maxOffset}
         step={1}
         value={Math.min(offset, maxOffset)}
-        minimumTrackTintColor={isDragging ? theme['c-primary-alpha-900'] : 'transparent'}
-        maximumTrackTintColor={isDragging ? theme['c-primary-alpha-900'] : 'transparent'}
-        thumbTintColor={isDragging ? theme['c-primary-alpha-200'] : theme['c-350']}
+        minimumTrackTintColor="transparent"
+        maximumTrackTintColor="transparent"
+        thumbTintColor="transparent"
         style={[
           styles.slider,
           {
@@ -69,13 +84,29 @@ export default forwardRef<FastScrollBarType, FastScrollBarProps>(({ viewportHeig
         }}
         onValueChange={position => {
           // 键盘和读屏调节没有触摸开始及结束事件。
-          if (!dragging.current) jumpTo(position)
+          if (dragging.current) thumbOffset.setValue(position)
+          else jumpTo(position)
         }}
         onSlidingComplete={position => {
           dragging.current = false
           setIsDragging(false)
           jumpTo(position)
         }}
+      />
+      {isDragging
+        ? <View pointerEvents="none" style={[styles.track, { backgroundColor: theme['c-primary-alpha-900'] }]} />
+        : null}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.thumb,
+          isDragging ? styles.expandedThumb : styles.idleThumb,
+          {
+            backgroundColor: isDragging ? theme['c-primary-alpha-200'] : theme['c-350'],
+            height: thumbHeight,
+            transform: [{ translateY: thumbTop }],
+          },
+        ]}
       />
     </View>
   )
@@ -84,6 +115,27 @@ export default forwardRef<FastScrollBarType, FastScrollBarProps>(({ viewportHeig
 const styles = StyleSheet.create({
   gutter: {
     width: GUTTER_WIDTH,
+  },
+  track: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    right: 3,
+    width: 16,
+    borderRadius: 8,
+  },
+  thumb: {
+    position: 'absolute',
+    top: 0,
+    right: 3,
+  },
+  idleThumb: {
+    width: 3,
+    borderRadius: 2,
+  },
+  expandedThumb: {
+    width: 16,
+    borderRadius: 8,
   },
   slider: {
     position: 'absolute',

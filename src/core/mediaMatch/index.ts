@@ -222,12 +222,13 @@ export const refreshPlayingLyric = async(musicInfo: LX.Music.MusicInfoLocal): Pr
   if (playing.musicInfo?.id !== musicInfo.id) return false
   try {
     const lyricInfo = await getLyricInfo({ musicInfo, isRefresh: false })
-    if (playerState.playMusicInfo.musicInfo?.id !== musicInfo.id) return false
+    const current = playerState.playMusicInfo.musicInfo
+    if (current?.id !== musicInfo.id || current.meta.lyricSource !== musicInfo.meta.lyricSource) return false
     setMusicInfo({
       lrc: lyricInfo.lyric,
-      tlrc: lyricInfo.tlyric,
-      rlrc: lyricInfo.rlyric,
-      lxlrc: lyricInfo.lxlyric,
+      tlrc: lyricInfo.tlyric ?? '',
+      rlrc: lyricInfo.rlyric ?? '',
+      lxlrc: lyricInfo.lxlyric ?? '',
       rawlrc: lyricInfo.rawlrcInfo.lyric,
     })
     global.app_event.lyricUpdated()
@@ -241,6 +242,7 @@ export const refreshPlayingLyric = async(musicInfo: LX.Music.MusicInfoLocal): Pr
 export const deleteLrc = async(musicInfo: LX.Music.MusicInfoLocal): Promise<boolean> => {
   const deleted = await deleteLrcFile(musicInfo.meta.filePath)
   if (deleted) await clearMusicLyric(musicInfo)
-  await refreshPlayingLyric(musicInfo)
+  const current = playerState.playMusicInfo.musicInfo
+  if (current?.id === musicInfo.id) await refreshPlayingLyric(current)
   return deleted
 }

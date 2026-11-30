@@ -13,9 +13,9 @@ import { confirmDialog, createStyle, toast } from '@/utils/tools'
 import { useUnmounted } from '@/utils/hooks'
 import { existsFile } from '@/utils/fs'
 import { applyLrcToMusic, getCandidateLyric, searchLyrics, updateMusicLyricSource } from '@/core/mediaMatch'
-import { getLyricPreviewEntries, sanitizeExtendedLyric, type LyricPreviewEntry } from '@/utils/mediaMatch/lrcText'
+import { getLyricPreviewEntries, hasLyricContent, sanitizeExtendedLyric, type LyricPreviewEntry } from '@/utils/mediaMatch/lrcText'
 import { getFileStem, isInstrumentalName, parseIntervalToSec } from '@/utils/mediaMatch/query'
-import { checkLrcMatchablePath, LrcFileError } from '@/utils/lrcFile'
+import { checkLrcMatchablePath, getLrcState, LrcFileError } from '@/utils/lrcFile'
 import { formatPlayTime2 } from '@/utils/common'
 import { log } from '@/utils/log'
 import CandidateItem from './CandidateItem'
@@ -122,7 +122,7 @@ export default forwardRef<LyricsMatchModalType>((props, ref) => {
 
   const fetchLyric = async(candidate: LX.Music.LyricsCandidate, signal: AbortSignal): Promise<FetchedLyric | null> => {
     const result = await getCandidateLyric(candidate, signal)
-    if (!result) return null
+    if (!result || !hasLyricContent(result.lyric)) return null
     return { lyric: result.lyric, isSynced: result.isSynced, tlyric: result.tlyric, rlyric: result.rlyric }
   }
 
@@ -163,26 +163,6 @@ export default forwardRef<LyricsMatchModalType>((props, ref) => {
         return
       }
 
-      // 当前候选可能无歌词（QQ -1901 / 纯音乐 / 占位文本）：
-      // 沿排序再试最多 4 个候选（跨源），避免自动选中第一条时预览一直为空。
-      {
-        const currentIndex = candidates.findIndex(item => item.source === candidate.source && item.id === candidate.id)
-        const fallbacks = candidates
-          .slice(currentIndex + 1)
-          .filter(item => !item.instrumental && item.score >= 0.6)
-          .slice(0, 4)
-        for (const fallback of fallbacks) {
-          if (isUnmounted.current || seq !== lyricSeq.current || controller.signal.aborted) return
-          const fallbackInfo = await fetchLyric(fallback, controller.signal)
-          if (isUnmounted.current || seq !== lyricSeq.current || controller.signal.aborted) return
-          if (!fallbackInfo) continue
-          setSelected(fallback)
-          applyFetchedLyric(fallbackInfo)
-          updateCandidateSynced(fallback, fallbackInfo)
-          toast(t('lyrics_match_qq_fallback', { name: fallback.name }), 'long')
-          return
-        }
-      }
       applyFetchedLyric(null)
     } catch (error: any) {
       if (isUnmounted.current || seq !== lyricSeq.current || controller.signal.aborted) return
@@ -209,24 +189,23 @@ export default forwardRef<LyricsMatchModalType>((props, ref) => {
     const lyric = fetchedLyric
     if (!musicInfo || !candidate || !lyric || applying) return
 
-    const isSuspectInstrumental = isInstrumentalName(musicInfo.name) || isInstrumentalName(getFileStem(musicInfo.meta.filePath))
-    if (isSuspectInstrumental) {
-      const confirmed = await confirmDialog({
-        message: t('lyrics_match_inst_confirm'),
-        confirmButtonText: t('lyrics_match_apply'),
-      })
-      if (!confirmed) return
-    }
-    if (!lyric.isSynced) {
-      const confirmed = await confirmDialog({
-        message: t('lyrics_match_plain_confirm'),
-        confirmButtonText: t('lyrics_match_apply'),
-      })
-      if (!confirmed) return
-    }
-
     setApplying(true)
     try {
+      const isSuspectInstrumental = isInstrumentalName(musicInfo.name) || isInstrumentalName(getFileStem(musicInfo.meta.filePath))
+      if (isSuspectInstrumental && !await confirmDialog({
+        message: t('lyrics_match_inst_confirm'),
+        confirmButtonText: t('lyrics_match_apply'),
+      })) return
+      if (!lyric.isSynced && !await confirmDialog({
+        message: t('lyrics_match_plain_confirm'),
+        confirmButtonText: t('lyrics_match_apply'),
+      })) return
+      const { lrcExists } = await getLrcState(musicInfo.meta.filePath)
+      if (lrcExists && !await confirmDialog({
+        message: t('lyrics_match_replace_confirm'),
+        confirmButtonText: t('lyrics_match_apply'),
+      })) return
+
       const result = await applyLrcToMusic({ musicInfo, candidate, lyric })
       await updateMusicLyricSource({ listId: listIdRef.current, musicInfo, source: 'lrc' })
       const fileName = result.lrcPath.substring(result.lrcPath.lastIndexOf('/') + 1)
@@ -341,7 +320,7 @@ export default forwardRef<LyricsMatchModalType>((props, ref) => {
 
   return (
     visible
-      ? <Dialog appearance="media" ref={dialogRef} title={t('lyrics_match_title')} height={'78%'} width={'90%'} onHide={handleHide}>
+      ? <Dialog appearance="media" ref={dialogRef} title={t('lyrics_match_title')} height={'78%'} width={'90%'} keyHide={!applying} bgHide={!applying} closeBtn={!applying} onHide={handleHide}>
           <View style={mediaEditStyles.content}>
             <View style={styles.searchRow}>
               <View style={styles.searchInputWrap}>
@@ -415,7 +394,7 @@ export default forwardRef<LyricsMatchModalType>((props, ref) => {
               </View>
             </View>
             <View style={[mediaEditStyles.footer, { borderTopColor: theme['c-border-background'] }]}>
-              <MediaAction onPress={() => { dialogRef.current?.setVisible(false) }}>{t('cancel')}</MediaAction>
+              <MediaAction disabled={applying} onPress={() => { dialogRef.current?.setVisible(false) }}>{t('cancel')}</MediaAction>
               <MediaAction kind="primary" disabled={!canApply} onPress={() => { void handleApply() }}>
                 {applying ? t('lyrics_match_applying') : t('lyrics_match_apply')}
               </MediaAction>

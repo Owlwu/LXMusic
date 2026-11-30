@@ -1,3 +1,5 @@
+import { hasLyricContent } from '@/utils/mediaMatch/lrcText'
+
 /**
  * 取词后的歌词有效性校验（provider 层共用，设计 §2.5）
  *
@@ -22,7 +24,7 @@ export interface ValidatedLyric {
 export const validateLyricText = (rawLyric?: string | null): ValidatedLyric | null => {
   if (!rawLyric) return null
   const lyric = rawLyric.replace(/\r\n?/g, '\n').trim()
-  if (lyric.length < MIN_LYRIC_LENGTH) return null
+  if (lyric.length < MIN_LYRIC_LENGTH || !hasLyricContent(lyric)) return null
   if (lyricPlaceholderRxp.test(lyric)) return null
   const hasSynced = (lyric.match(timeTagRxp) ?? []).length > 0
   return { lyric, isSynced: hasSynced }

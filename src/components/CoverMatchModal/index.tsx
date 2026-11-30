@@ -13,7 +13,7 @@ import { useI18n } from '@/lang'
 import { confirmDialog, createStyle, toast } from '@/utils/tools'
 import { useUnmounted, useWindowSize } from '@/utils/hooks'
 import { existsFile } from '@/utils/fs'
-import { applyCoverCandidate, getCoverState, refreshPlayingCover, deleteCover, searchCoverCandidates } from '@/core/coverMatch'
+import { applyCoverCandidate, getCoverState, updateMusicCoverSource, searchCoverCandidates } from '@/core/coverMatch'
 import { checkCoverMatchablePath } from '@/utils/coverFile'
 import { getFileStem, isInstrumentalName, parseIntervalToSec } from '@/utils/mediaMatch/query'
 import { formatPlayTime2 } from '@/utils/common'
@@ -21,8 +21,6 @@ import { log } from '@/utils/log'
 import CandidateItem from './CandidateItem'
 
 type SearchState = 'idle' | 'loading' | 'success' | 'error'
-
-const emptyCoverState: LX.Music.CoverState = { imageExists: false }
 
 export interface CoverMatchModalType {
   show: (info: { musicInfo: LX.Music.MusicInfo, listId: string }) => void
@@ -35,9 +33,9 @@ export default forwardRef<CoverMatchModalType>((props, ref) => {
   const inputRef = useRef<InputType>(null)
   const windowSize = useWindowSize()
   const musicInfoRef = useRef<LX.Music.MusicInfoLocal | null>(null)
+  const listIdRef = useRef('')
   const abortRef = useRef<AbortController | null>(null)
   const requestSeq = useRef(0)
-  const coverStateSeq = useRef(0)
   const isUnmounted = useUnmounted()
 
   const [visible, setVisible] = useState(false)
@@ -45,9 +43,7 @@ export default forwardRef<CoverMatchModalType>((props, ref) => {
   const [searchState, setSearchState] = useState<SearchState>('idle')
   const [candidates, setCandidates] = useState<LX.Music.CoverCandidate[]>([])
   const [selected, setSelected] = useState<LX.Music.CoverCandidate | null>(null)
-  const [coverState, setCoverState] = useState<LX.Music.CoverState>(emptyCoverState)
   const [applying, setApplying] = useState(false)
-  const [deleting, setDeleting] = useState(false)
   const [listHeight, setListHeight] = useState(0)
   const [resultsAreaHeight, setResultsAreaHeight] = useState(0)
 
@@ -59,32 +55,16 @@ export default forwardRef<CoverMatchModalType>((props, ref) => {
     abortRef.current?.abort()
     abortRef.current = null
     requestSeq.current++
-    coverStateSeq.current++
     setSearchState('idle')
     setCandidates([])
     setSelected(null)
-    setCoverState(emptyCoverState)
     setApplying(false)
-    setDeleting(false)
     setListHeight(0)
   }
 
   const handleHide = () => {
     resetState()
     setVisible(false)
-  }
-
-  const refreshCoverState = async(musicInfo: LX.Music.MusicInfoLocal) => {
-    const seq = ++coverStateSeq.current
-    let state: LX.Music.CoverState
-    try {
-      state = await getCoverState(musicInfo)
-    } catch (error: any) {
-      log.warn(`get cover state failed: ${error?.message ?? error}`)
-      state = emptyCoverState
-    }
-    if (isUnmounted.current || seq !== coverStateSeq.current) return
-    setCoverState(state)
   }
 
   const startSearch = async(searchKeyword?: string) => {
@@ -139,11 +119,11 @@ export default forwardRef<CoverMatchModalType>((props, ref) => {
   const handleApply = async() => {
     const musicInfo = musicInfoRef.current
     const candidate = selected
-    if (!musicInfo || !candidate || applying || deleting) return
+    if (!musicInfo || !candidate || applying) return
 
     setApplying(true)
     try {
-      if (coverState.imageExists) {
+      if ((await getCoverState(musicInfo)).imageExists) {
         const confirmed = await confirmDialog({
           message: t('cover_match_replace_confirm'),
           confirmButtonText: t('cover_match_apply'),
@@ -153,39 +133,13 @@ export default forwardRef<CoverMatchModalType>((props, ref) => {
       const result = await applyCoverCandidate({ musicInfo, candidate })
       const fileName = result.imagePath.substring(result.imagePath.lastIndexOf('/') + 1)
       toast(t('cover_match_apply_success', { file: fileName }), 'long')
-      await refreshPlayingCover(musicInfo).catch((error: any) => {
-        log.warn(`refresh playing cover failed: ${error?.message ?? error}`)
-      })
+      await updateMusicCoverSource({ listId: listIdRef.current, musicInfo, source: 'file' })
       dialogRef.current?.setVisible(false)
     } catch (error: any) {
       log.warn(`apply cover failed: ${error?.message ?? error}`)
       toast(getErrorMessage(error), 'long')
     } finally {
       if (!isUnmounted.current) setApplying(false)
-    }
-  }
-
-  const handleDelete = async() => {
-    const musicInfo = musicInfoRef.current
-    if (!musicInfo || !coverState.imageExists || applying || deleting) return
-
-    setDeleting(true)
-    try {
-      const confirmed = await confirmDialog({
-        message: t('cover_match_delete_confirm'),
-        confirmButtonText: t('cover_match_delete'),
-      })
-      if (!confirmed) return
-
-      const deleted = await deleteCover(musicInfo)
-      await refreshPlayingCover(musicInfo)
-      toast(deleted ? t('cover_match_delete_success') : t('cover_match_delete_none'))
-    } catch (error: any) {
-      log.warn(`delete cover failed: ${error?.message ?? error}`)
-      toast(getErrorMessage(error), 'long')
-    } finally {
-      if (musicInfoRef.current === musicInfo) await refreshCoverState(musicInfo)
-      if (!isUnmounted.current) setDeleting(false)
     }
   }
 
@@ -211,10 +165,10 @@ export default forwardRef<CoverMatchModalType>((props, ref) => {
     if (isUnmounted.current) return
 
     musicInfoRef.current = musicInfo
+    listIdRef.current = info.listId
     resetState()
     const defaultKeyword = `${musicInfo.name}${musicInfo.singer ? ` ${musicInfo.singer}` : ''}`.trim()
     setKeyword(defaultKeyword)
-    void refreshCoverState(musicInfo)
 
     if (visible) {
       dialogRef.current?.setVisible(true)
@@ -243,8 +197,7 @@ export default forwardRef<CoverMatchModalType>((props, ref) => {
     ? isInstrumentalName(musicInfo.name) || isInstrumentalName(getFileStem(musicInfo.meta.filePath))
     : false
   const selectedInstrumental = isInstrumentalName(selected?.name)
-  const canApply = !!selected && !applying && !deleting && searchState !== 'loading'
-  const canDelete = coverState.imageExists && !applying && !deleting
+  const canApply = !!selected && !applying && searchState !== 'loading'
   const resultMaxHeight = Math.floor(resultsAreaHeight * 0.40)
   const previewSize = Math.min(
     Math.round(windowSize.width * 0.90) - 40,
@@ -296,7 +249,7 @@ export default forwardRef<CoverMatchModalType>((props, ref) => {
 
   return (
     visible
-      ? <Dialog appearance="media" ref={dialogRef} title={t('cover_match_title')} height={'78%'} width={'90%'} onHide={handleHide}>
+      ? <Dialog appearance="media" ref={dialogRef} title={t('cover_match_title')} height={'78%'} width={'90%'} keyHide={!applying} bgHide={!applying} closeBtn={!applying} onHide={handleHide}>
           <View style={mediaEditStyles.content}>
             <View style={styles.searchRow}>
               <View style={styles.searchInputWrap}>
@@ -352,12 +305,7 @@ export default forwardRef<CoverMatchModalType>((props, ref) => {
             </View>
             <Text size={11} color={theme['c-font-label']}>{t('cover_match_apply_tip')}</Text>
             <View style={[mediaEditStyles.footer, { borderTopColor: theme['c-border-background'] }]}>
-              {coverState.imageExists
-                ? <MediaAction kind="danger" disabled={!canDelete} onPress={() => { void handleDelete() }}>
-                    {deleting ? t('cover_match_deleting') : t('cover_match_delete')}
-                  </MediaAction>
-                : null}
-              <MediaAction disabled={applying || deleting} onPress={() => { dialogRef.current?.setVisible(false) }}>{t('cancel')}</MediaAction>
+              <MediaAction disabled={applying} onPress={() => { dialogRef.current?.setVisible(false) }}>{t('cancel')}</MediaAction>
               <MediaAction kind="primary" disabled={!canApply} onPress={() => { void handleApply() }}>
                 {applying ? t('cover_match_applying') : t('cover_match_apply')}
               </MediaAction>

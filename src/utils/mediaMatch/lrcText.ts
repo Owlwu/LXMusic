@@ -124,6 +124,12 @@ export const buildLrcText = (candidate: LrcTextCandidate): string => {
   return buildExtendedLrcText(text, { tlyric: candidate.tlyric, rlyric: candidate.rlyric })
 }
 
+export const hasLyricContent = (lyric: string): boolean => lyric.split(/\r\n?|\n/).some(line => {
+  if (metadataTagLineRxp.test(line)) return false
+  const text = line.trimStart().replace(leadingTimeTagsRxp, '').replace(wordTimingRxp, '').trim()
+  return !!text && text !== '//'
+})
+
 /**
  * 生成用于预览的歌词行（最多 maxLines 行）
  * - 过滤 [ti:]/[ar:]/[al:]/[by:] 等纯标签行（含 [offset:]）

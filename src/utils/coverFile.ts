@@ -118,7 +118,7 @@ export const getCoverImagePathIfExists = async(
   for (const format of IMAGE_FORMATS) {
     const imagePath = getImagePath(filePath, format)
     const imageStats = await statOrNull(imagePath)
-    if (imageStats?.isFile) return { path: imagePath, format, mtime: imageStats.lastModified }
+    if (imageStats?.isFile && imageStats.size > 0) return { path: imagePath, format, mtime: imageStats.lastModified }
   }
   return null
 }

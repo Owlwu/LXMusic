@@ -1,7 +1,9 @@
 import BackgroundTimer from 'react-native-background-timer'
 import { getPicPath } from '@/core/music'
+import { updateListMusics } from '@/core/list'
 import { setMusicInfo } from '@/core/player/playInfo'
 import playerState from '@/store/player/state'
+import playerActions from '@/store/player/action'
 import { existsFile } from '@/utils/fs'
 import { log } from '@/utils/log'
 import {
@@ -255,6 +257,21 @@ export const deleteCover = async(musicInfo: LX.Music.MusicInfoLocal): Promise<bo
   return deleteCoverFile(filePath)
 }
 
+export const updateMusicCoverSource = async({ listId, musicInfo, source }: {
+  listId?: string | null
+  musicInfo: LX.Music.MusicInfoLocal
+  source: LX.Music.CoverSourcePreference
+}): Promise<LX.Music.MusicInfoLocal> => {
+  const updated = { ...musicInfo, meta: { ...musicInfo.meta, coverSource: source } }
+  if (listId) await updateListMusics([{ id: listId, musicInfo: updated }])
+  const playing = playerState.playMusicInfo
+  if (playing.musicInfo?.id === updated.id) {
+    playerActions.setPlayMusicInfo(playing.listId, updated, playing.isTempPlay)
+    await refreshPlayingCover(updated)
+  }
+  return updated
+}
+
 /**
  * 若当前播放的正是这首歌，重新读取封面并刷新显示（不重启播放）
  */
@@ -265,7 +282,7 @@ export const refreshPlayingCover = async(musicInfo?: LX.Music.MusicInfoLocal): P
   if (musicInfo && playingInfo.id !== musicInfo.id) return false
   try {
     const pic = await getPicPath({ musicInfo: playingInfo, listId: playing.listId })
-    if (playerState.playMusicInfo.musicInfo?.id !== playingInfo.id) return false
+    if (playerState.playMusicInfo.musicInfo !== playingInfo) return false
     setMusicInfo({ pic })
     global.app_event.picUpdated()
     return true
