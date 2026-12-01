@@ -36,7 +36,7 @@ Metro 按扩展名顺序解析平台文件（`babel.config.js` / `metro.config.j
 | `npm run build:theme` | `node src/theme/themes/createThemes.js`（重新生成主题） |
 
 > release 签名依赖 `android/keystore.properties`（git-ignored）与 keystore 文件。
-> Android SDK 版本：`minSdk 21` / `targetSdk 29` / `compileSdk 36`；applicationId `cn.toside.music.mobile`。
+> Android 最低版本为 6.0（`minSdk 23`）。`targetSdk` 为 29，`compileSdk` 为 36，应用 ID 为 `cn.toside.music.mobile`。
 
 ## 校验
 | 命令 | 作用 |
@@ -54,7 +54,7 @@ ESLint 配置：`.eslintrc.cjs`（standard + standard-with-typescript + react + 
 
 ## 测试
 
-`npm test` 运行 [tests/](../tests/) 中所有 `.test.mjs` 业务脚本，包括批量匹配、封面匹配、歌词翻译、跨端同步和同名资源清理。
+`npm test` 运行 [tests/](../tests/) 中所有 `.test.mjs` 业务脚本，包括批量匹配、封面匹配、歌词翻译、暂停定位和歌词时间微调、跨端同步，以及同名资源清理。
 测试运行器接受 Node 22.18+（22.x）、23.6+（23.x）或 24+。单项测试可用同一版本的 Node 直接运行，例如：
 
 ```sh
@@ -71,6 +71,7 @@ node tests/music-sidecar.test.mjs
 | `publish-version-info.yml` | 发布版本信息（上游用；本 fork 已无应用内更新检查） |
 
 ## 原生（android/）
+- `android/build.gradle` 将 Track Player 和本地媒体元数据模块的 `androidx.media3` 依赖统一到 1.9.0，用于修复部分 FLAC 播放停顿。该版本要求 API 23 或更高。
 - 原生模块：`crypto`、`cache`、`lyric`（悬浮歌词）、`utils`、`diagnostics`，
   路径 `android/app/src/main/java/cn/toside/music/mobile/`，在 `MainApplication.java` 的 `getPackages()` 注册。
 - **`userApi/`（QuickJS 自定义音源）与 `wang.harlon.quickjs:wrapper-android` 依赖已删除**；

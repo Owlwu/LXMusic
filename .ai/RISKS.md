@@ -62,7 +62,7 @@
 ## 6. 原生 / 平台
 - 自定义 Android Java 模块（`crypto`、`cache`、`lyric`、`utils`、`diagnostics`）任何 JS 侧
   `NativeModules` 调用都要做存在性守卫。
-- targetSdk 29 / compileSdk 36 / minSdk 21：新系统（后台限制、分区存储）行为需实测。
+- targetSdk 29 / compileSdk 36 / minSdk 23：新系统（后台限制、分区存储）行为需实测。
 - iOS 目录存在但不支持；Android 专属能力在 iOS 不可用。
 
 ## 7. 构建 / 依赖风险

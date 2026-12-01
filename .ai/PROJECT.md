@@ -35,7 +35,7 @@
 
 ## 平台
 
-- **Android 5+**（minSdk 21，targetSdk 29，compileSdk 36）。唯一支持平台。
+- **Android 6.0+**（minSdk 23，targetSdk 29，compileSdk 36）。唯一支持平台。
 - `ios/` 目录存在但不维护；Android 专属能力（悬浮窗、文件系统、原生模块）在 iOS 不可用。视为不支持。
 
 ## 入口与启动

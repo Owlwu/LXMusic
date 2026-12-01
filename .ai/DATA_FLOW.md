@@ -62,6 +62,7 @@ UI（PlayerBar / PlayDetail）重渲染；播放进度写 utils/data.ts（节流
 | --- | --- |
 | 封面 | `core/music/local.ts` 的 `getPicUrl` 读取同目录同名 `.jpg` 或 `.png`、内嵌封面与 `meta.picUrl`。同名图 URL 带 `?v=<mtime>`，使更新后的图片绕过旧缓存。 |
 | 歌词 | `getLyricInfo` 按单曲 `meta.lyricSource` 或全局 `player.lyricSource` 在内嵌歌词和同名 `.lrc` 间选择，缺失时回退到另一来源。文件歌词均不可用时，常规读取可回退到 `@lyric__<id>` 缓存。 |
+| 歌词时间微调 | `core/lyric.ts` 在定位歌词时把手动偏移加到音频位置。正值提前显示，负值延后显示。点击选中的歌词行跳转时，从行时间减去手动偏移，最低为 0。重置会移除该歌曲的本地偏移记录，歌词自带的 `[offset]` 继续生效。 |
 | 桌面歌词 | `core/desktopLyric.ts` + 原生 `lyric` 悬浮窗模块 |
 
 ### 3.2 在线歌词匹配

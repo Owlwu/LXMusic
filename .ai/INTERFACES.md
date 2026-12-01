@@ -74,7 +74,7 @@
     不进入搜索/下载；非本地歌曲直接忽略、不计失败；
   - 逐首串行、先歌词后封面、每首之间默认 200ms（`intervalMs` 可注入）；单曲异常 catch 后计 `failed` 并继续；
   - 扫描本地文件后调用 `confirmTargets`，确认后才进行请求。每首处理前重新检查文件状态。
-  - 歌词和封面的自动候选由 `core/batchMatch/select.ts` 选择。需要手动选择的歌曲计入 `manual`。
+  - `core/batchMatch/select.ts` 只选择得分至少 0.90 的非伴奏候选。歌词按排序最多尝试 5 个，写入前要求带时间轴。封面最多尝试 3 个，要求归一化专辑名与本地一致。需要手动选择的歌曲计入 `manual`。
   - 写入时传 `onlyIfMissing`，避免覆盖已有资源。取消信号透传给搜索、取词和封面应用，保留已完成的结果。
   - `BatchMatchResult` 包括 `canceled`、`localTotal`、`total`、`processed`、`lyric`、`cover`、`failed`、`skipped` 和 `manual`。
     `onProgress` 的 `scanning` 分母为本地歌曲数，`matching` 分母为待处理歌曲数。
@@ -116,7 +116,7 @@
 - 旧对端没有 `coverSupport` → 发起端完全跳过对端封面（不传/不删），歌词仍按既有规则生效。
 - 删除歌曲时，发起端对音频与 `remoteSidecars` 逐个调用 `musicFile_delete_file(path, false)`
   （对端把封面路径当普通相对路径删除），**不改 RPC 签名、不 bump featureVersion**。
-- `diff.ts` 与桌面端 `src/main/modules/sync/musicFile/diff.ts` 保持逐字节一致（桌面测试有镜像断言）。
+- `diff.ts` 镜像桌面端同步比较逻辑（桌面测试有镜像断言）。镜像包含 v3 基线解析，按配对 ID 和两端根目录定位条目，区分旧版数据、损坏数据和有效基线，并保留待确认迁移标记。
 
 手机端**只实现这张表**（被 PC 调用的一方）：同步由 PC 端发起，`scope` 也由 PC 传入，
 因此手机端没有 compare/apply、变更清单 UI 与同步基线（这些留在桌面端）。
@@ -142,6 +142,7 @@
 | `@list_scroll_position`、`@list_prev_select_id` | 列表滚动位置/上次选中 |
 | `@lyric__<id>`、`@lyric__<id>_edited` | 歌词缓存与已编辑歌词 |
 | `@music_volume__<id>` | 单曲音量调整 |
+| `@lyric_offset__<id>` | 按歌曲 ID 保存的手动歌词偏移，单位为毫秒。无记录时为 0，重置时删除记录。 |
 | `@play_info` | 上次播放信息 |
 | `@theme`、`@font_size` | 主题与字号 |
 | `@sync_auth_key`、`@sync_host`、`@sync_host_history` | 同步认证与主机配置 |
