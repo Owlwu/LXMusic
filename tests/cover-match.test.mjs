@@ -87,7 +87,7 @@ copyModule('core/music/sidecar.ts')
 
 const localMusicCode = fs.readFileSync(path.join(sourceRoot, 'core/music/local.ts'), 'utf8')
 const getPicUrl = localMusicCode.slice(localMusicCode.indexOf('export const getPicUrl'), localMusicCode.indexOf('// 本地歌曲的封面缓存更新'))
-const parseLyric = localMusicCode.slice(localMusicCode.indexOf('export const parseLyric'), localMusicCode.indexOf('/**\n * 获取该歌曲'))
+const parseLyric = localMusicCode.slice(localMusicCode.indexOf('export const parseLyric'), localMusicCode.indexOf('export const getPreferredLyricSource'))
 fs.writeFileSync(path.join(moduleDir, 'local.ts'), `
 import { getCoverImagePathIfExists } from './coverFile.ts'
 export const readEmbeddedCover = async() => '/embedded.jpg'
