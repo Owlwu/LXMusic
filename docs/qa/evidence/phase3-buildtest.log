@@ -1,0 +1,13 @@
+
+> lx-music-mobile@1.9.1 build-test
+> react-native bundle --platform android --dev true --entry-file index.js --bundle-output index.android.bundle --assets-dest res
+
+                Welcome to Metro v0.80.12
+              Fast - Scalable - Integrated
+
+
+info Writing bundle output to: index.android.bundle
+info Done writing bundle output
+info Copying 12 asset files
+info Done copying assets
+BUILDTEST_EXIT=0 

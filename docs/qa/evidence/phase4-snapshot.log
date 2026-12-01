@@ -1,0 +1,169 @@
+Phase 4 QA snapshot
+time: 2026-11-13T15:12:39.704Z
+cwd: E:\WorkSpace\LXMusic
+node: v24.16.0
+npm: 11.13.0
+os: win32 x64
+
+== 门禁/验证日志汇总 ==
+
+[phase4-lint-desktop.log] PASS
+  exit lint                       0
+
+[phase4-tests-desktop.log] PASS
+  result                    87 passed, 0 failed
+  result                    77 passed, 0 failed
+  result                    90 passed, 0 failed
+  result                    79 passed, 0 failed
+
+[phase4-build-desktop.log] PASS
+  exit build                      0
+
+[phase4-tsc-mobile.log] PASS
+  exit tsc                        0
+
+[phase4-lint-mobile.log] PASS
+  exit lint                       0
+
+[phase4-tests-mobile.log] PASS
+  result                    212 passed, 0 failed
+  result                    112 passed, 0 failed
+
+[phase4-buildtest-mobile.log] PASS
+  exit build-test                 0
+
+[phase4-i18n.log] PASS
+  exit i18n                       0
+  i18n                      全部通过
+
+[phase4-verify-provider.log] PASS
+  exit provider                   0
+  result                    90 passed, 0 failed
+
+[phase4-verify-lyric.log] PASS
+  exit lyric                      0
+  result                    102 passed, 0 failed
+
+[phase4-verify-settings.log] PASS
+  exit settings                   0
+  result                    48 passed, 0 failed
+
+[phase4-verify-static.log] PASS
+  exit static                     0
+  result                    143 passed, 0 failed
+
+== desktop（基线 84b108e5）：E:\WorkSpace\LXMusic\lx-music-desktop ==
+HEAD: 84b108e5186c26cf355a637fe5ed25bf6ce6acb9
+branch: master
+status:
+  M src/common/defaultSetting.ts
+   M src/common/types/media_match.d.ts
+   M src/common/utils/mediaMatch/lrcText.ts
+   M src/common/utils/mediaMatch/qrcLyric.ts
+   M src/common/utils/migrateSetting.ts
+   M src/lang/en-us.json
+   M src/lang/ko-kr.json
+   M src/lang/zh-cn.json
+   M src/lang/zh-tw.json
+   M src/main/modules/mediaMatch/matcher.ts
+   M src/main/modules/mediaMatch/rendererEvent.ts
+   M src/renderer/components/common/LyricsMatchModal.vue
+  ?? src/main/modules/mediaMatch/providers/netease.ts
+  ?? tests/lyrics-translation.test.ts
+per-file SHA256 (working tree / HEAD blob):
+fatal: path 'rc/common/defaultSetting.ts' does not exist in 'HEAD'
+  M   rc/common/defaultSetting.ts                                    work=(absent) head=(untracked)
+  M   src/common/types/media_match.d.ts                              work=1a96264feb699b8a178f3ee3ba0bbf88efeaa38616fa6b4ff74ccdecc54f63b6 head=db263c2dd43b9e091bdd7240479430e45df1327bc4d46c83a479b63c9176eab3
+  M   src/common/utils/mediaMatch/lrcText.ts                         work=c9f6a9c8446152a477a1fcee6eee4b6c1e4b3d762bab4b950a91a726acbfc42d head=c3a03a1aa4856694746a82cc9663fd23b623541c20a189ee9f33fd41bbc5961f
+  M   src/common/utils/mediaMatch/qrcLyric.ts                        work=577fa842d1dea26c0ceadbaafa6d893933a64c57220dda6e8e9f9c2415288b0f head=1c0024b1c878b2d9ad41a15da2e6927be24e69ccb84ab3f28187e946346d8820
+  M   src/common/utils/migrateSetting.ts                             work=c949b595903f45a127c8bcaa0454b8af4828cfb76239630cf97f7d5b808877c9 head=1436613a5dbb04cb01d8580ab11402767e97c1b46c5befc4b5d42dd36a8454f9
+  M   src/lang/en-us.json                                            work=f54f75e405b6b50fcf4f0243548452ace1aec6604723f48ffdcf6c4de43d6446 head=2d885be62b973d6144b94eefc87e0996a459322fc9d7489bf92e79a876816b66
+  M   src/lang/ko-kr.json                                            work=db0b945bd36db9c2ff41df2680275d557b4cd41d67e95f8e6c367b5dfee26ced head=e397fb9075e82e0fba9b2e7fea806cf6048eedfd5da75bf86d433a6bddae80c0
+  M   src/lang/zh-cn.json                                            work=60c6c37ebb33bad4a4d50792ad36d1dea6a2105c86769d9a65cfdd40cd42c675 head=f0fa3eb6f441a303a88f20e9add85014c9866839059d48b393d75084b32f8981
+  M   src/lang/zh-tw.json                                            work=ce08ba8e68ede5fa2c9e6a33952ef4ea44ce4dec24495d2549eceebe39ed387e head=fe1eb06f91b719cdf9b67656cba730137bb48a140f2f7cc82e18b928292a7b54
+  M   src/main/modules/mediaMatch/matcher.ts                         work=fe7f937ed6ceada5d4400cef3920adc134099d2b5435d33025a0dd42d0bca474 head=b8884873922f7747c750ae24c3655880d9b3b545edc4e2a922dc58e0232f3dc8
+  M   src/main/modules/mediaMatch/rendererEvent.ts                   work=b3e28caf767688362fe152924c60333283a54264cc219156fb8be37ed2b9f6a4 head=f56bdc3b337b4153b73adca729dcb47cd00636b2838edb44e706234563a476d0
+  M   src/renderer/components/common/LyricsMatchModal.vue            work=a142eecd208908e316b468a6d50a6272d81908feac121856b7a6046292e05431 head=5eee4b5aa4d1029a9a061933ab0f22780eede511408792f663a76f890d57c0f3
+  ??  src/main/modules/mediaMatch/providers/netease.ts               work=7a3d6d30ee716605e2186dd3e62606bf4eb1d385bed529f88b29c3da60b0e44f head=(untracked)
+  ??  tests/lyrics-translation.test.ts                               work=d09685bbec1adf21f1bf3f222eb1e106941d48331764c0381159d3af03eaaf00 head=(untracked)
+package.json sha256: 2d9d98b5425cb4ececbaf12fa4c5484ae720081240c0884ea8307a0086c8ed45
+package.json diff: (none)
+warning: in the working copy of 'src/common/types/media_match.d.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/common/utils/mediaMatch/lrcText.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/common/utils/mediaMatch/qrcLyric.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main/modules/mediaMatch/matcher.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main/modules/mediaMatch/rendererEvent.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/renderer/components/common/LyricsMatchModal.vue', LF will be replaced by CRLF the next time Git touches it
+diff --stat HEAD:
+  src/common/defaultSetting.ts                       |   4 +-
+   src/common/types/media_match.d.ts                  |  18 ++-
+   src/common/utils/mediaMatch/lrcText.ts             | 142 +++++++++++++++++++++
+   src/common/utils/mediaMatch/qrcLyric.ts            |   7 +-
+   src/common/utils/migrateSetting.ts                 |   6 +
+   src/lang/en-us.json                                |   3 +
+   src/lang/ko-kr.json                                |   3 +
+   src/lang/zh-cn.json                                |   3 +
+   src/lang/zh-tw.json                                |   3 +
+   src/main/modules/mediaMatch/matcher.ts             |   5 +-
+   src/main/modules/mediaMatch/rendererEvent.ts       |  19 ++-
+   .../components/common/LyricsMatchModal.vue         |  59 +++++----
+   12 files changed, 237 insertions(+), 35 deletions(-)
+
+== mobile（基线 c16c5695）：E:\WorkSpace\LXMusic\lx-music-mobile ==
+HEAD: c16c5695208f99da69826a47c20c6b83c078cba8
+branch: master
+status:
+  M src/components/LyricsMatchModal/CandidateItem.tsx
+   M src/components/LyricsMatchModal/index.tsx
+   M src/config/defaultSetting.ts
+   M src/config/migrateSetting.ts
+   M src/core/mediaMatch/index.ts
+   M src/lang/en-us.json
+   M src/lang/zh-cn.json
+   M src/lang/zh-tw.json
+   M src/types/music.d.ts
+   M src/utils/mediaMatch/lrcText.ts
+  ?? src/core/mediaMatch/providers/netease.ts
+  ?? tests/lyrics-translation.test.mjs
+per-file SHA256 (working tree / HEAD blob):
+fatal: path 'rc/components/LyricsMatchModal/CandidateItem.tsx' does not exist in 'HEAD'
+  M   rc/components/LyricsMatchModal/CandidateItem.tsx               work=(absent) head=(untracked)
+  M   src/components/LyricsMatchModal/index.tsx                      work=c1484d06ec51d3d5d370e65784cd18f4fb9da0074ed2587644ce4dae61836951 head=93dcf0bc2899f3ece700f4a6058ed5af554d706a59fa3f1ba13ae4db964b1994
+  M   src/config/defaultSetting.ts                                   work=26a3def048d85960bfc02ffeab9b40a896ec20acd2febb7933949a76a0f35d8c head=6eda50fc65d7c1f02c473a6988e15e7aff8417672593caf410651e6478be0552
+  M   src/config/migrateSetting.ts                                   work=08c556b6c1d3e3211d4eae35db23782526377f34010f0f69c244cb3b0fe2a07e head=6fd5b7571efcafc6367fb4c06fb430650715b4195eb2a4e1f109ec4964fd78be
+  M   src/core/mediaMatch/index.ts                                   work=c38d790e0b544eee0df51d74e7339a3ed941790ae0b711c57b2af40edd897201 head=a412f9e53fea602669d9ff0f8edda34aae1357800112f0070a50143ce5e9f634
+  M   src/lang/en-us.json                                            work=e5c16e8a58c8a3a1a0180402f8dd9955ab61fcdac1df8394f5c447a549eed6bb head=f9473f38639e358132ba4d3b807d2cac4eefcbcf7e2b9e70b6635bb90db22756
+  M   src/lang/zh-cn.json                                            work=bcbc27004a0b9da3f87474ea2b9f009e364a2a65e94adeda651120e2e3b2ff07 head=45b73f5f8f22bcdb563ad37a0371bdd9cb386112d8f078828799ed32dafcee9b
+  M   src/lang/zh-tw.json                                            work=d5b2f0128d5ce732401a271668af4826e96c9bd7160d7047709ee9eb4ffa1ce4 head=bfcb57e405a24b63115c5c8c7c22100aab9d9a3f35e467a780e1c9c8083719fa
+  M   src/types/music.d.ts                                           work=f01eeaeef593078d708917e3cc7121c2fd4150d06ab10161a9367de35d3ba7ec head=3973dd9b6d672216afa6489b87c85153d6c5ea3a67c6ae14bdae2e61320c6ff3
+  M   src/utils/mediaMatch/lrcText.ts                                work=df2316196ff17d9d5448a2142019da6e93a7757196815a0e7158434afc0104b9 head=28c7218368ed6a9a5df45496c2cf15899c257f6513bd7c0769cb03e477181a31
+  ??  src/core/mediaMatch/providers/netease.ts                       work=3454a8ea5b13313fe8ee5dc848ec422718b0c333ab1bca84ab90b1f5737be5fb head=(untracked)
+  ??  tests/lyrics-translation.test.mjs                              work=d49e31cf6f57af70ae1cf54e2edf5677a5c12a86bb5c263ad8fcd18e688b7ec5 head=(untracked)
+package.json sha256: d61d6104b8986057e582e46c308f1e4b4339aeffc12fd039ba1526883656f6bc
+package.json diff: (none)
+warning: in the working copy of 'src/components/LyricsMatchModal/CandidateItem.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/LyricsMatchModal/index.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/core/mediaMatch/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/utils/mediaMatch/lrcText.ts', LF will be replaced by CRLF the next time Git touches it
+diff --stat HEAD:
+  src/components/LyricsMatchModal/CandidateItem.tsx |   6 +-
+   src/components/LyricsMatchModal/index.tsx         |  35 +++++-
+   src/config/defaultSetting.ts                      |   4 +-
+   src/config/migrateSetting.ts                      |   6 +
+   src/core/mediaMatch/index.ts                      |  19 +--
+   src/lang/en-us.json                               |   3 +
+   src/lang/zh-cn.json                               |   3 +
+   src/lang/zh-tw.json                               |   3 +
+   src/types/music.d.ts                              |  19 ++-
+   src/utils/mediaMatch/lrcText.ts                   | 145 +++++++++++++++++++++-
+   10 files changed, 224 insertions(+), 19 deletions(-)
+
+== 构建产物检查 ==
+desktop build/ 目录存在（gitignored，QA 结束已清理）: false
+mobile 根 index.android.bundle 存在: false
+mobile 根 res/ 存在: false
+
+== 汇总 ==
+门禁/验证日志全部通过: true
+QC 断言总数: 383 passed / 0 failed
+[snapshot exit code: 0]

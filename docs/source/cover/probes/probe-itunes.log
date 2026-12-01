@@ -1,0 +1,56 @@
+
+===== iTunes Search API 封面实测  2026-11-12T13:58:21.204Z =====
+endpoint: https://itunes.apple.com/search?term=<kw>&entity=song&limit=10&country=<cn|jp|us>
+UA: LXMusicCoverScout/0.1 (+https://github.com/lyswhut/lx-music-desktop)
+
+===== 0. 单条结果字段清单 =====
+status 200 content-type text/javascript; charset=utf-8 bytes 1967 ms 161
+keys: wrapperType, kind, artistId, collectionId, trackId, artistName, collectionName, trackName, collectionCensoredName, trackCensoredName, artistViewUrl, collectionViewUrl, trackViewUrl, previewUrl, artworkUrl30, artworkUrl60, artworkUrl100, collectionPrice, trackPrice, releaseDate, collectionExplicitness, trackExplicitness, discCount, discNumber, trackCount, trackNumber, trackTimeMillis, country, currency, primaryGenreName, isStreamable
+{
+  "wrapperType": "track",
+  "kind": "song",
+  "trackId": 6826993851,
+  "trackName": "夜に駆ける (YOASOBI 5th ANNIVERSARY DOME LIVE 2024 “超現実”)",
+  "artistName": "YOASOBI",
+  "collectionId": 6826993131,
+  "collectionName": "YOASOBI 5th ANNIVERSARY DOME LIVE 2024 “超現実” at TOKYO DOME",
+  "trackTimeMillis": 293100,
+  "artworkUrl30": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/30x30bb.jpg",
+  "artworkUrl60": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/60x60bb.jpg",
+  "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/100x100bb.jpg",
+  "country": "JPN",
+  "primaryGenreName": "J-Pop"
+}
+
+===== 1. country=cn / jp / us 命中对比（每首每 store 1 次） =====
+["查询                      | store | HTTP | resultCount | top track                                                    | top artist           | album                                                         | artwork | 耗时 ","--------------------------|-------|------|-------------|--------------------------------------------------------------|----------------------|---------------------------------------------------------------|---------|------","夜に駆ける / YOASOBI      | cn    | 200  | 0           | -                                                            | -                    | -                                                             | no      | 93ms ","夜に駆ける / YOASOBI      | jp    | 200  | 10          | 夜に駆ける (YOASOBI 5th ANNIVERSARY DOME LIVE 2024 “超現実”) | YOASOBI              | YOASOBI 5th ANNIVERSARY DOME LIVE 2024 “超現実” at TOKYO DOME | yes     | 91ms ","夜に駆ける / YOASOBI      | us    | 200  | 10          | 夜に駆ける                                                   | YOASOBI              | 夜に駆ける - Single                                           | yes     | 85ms ","晴天 / 周杰伦             | cn    | 200  | 0           | -                                                            | -                    | -                                                             | no      | 119ms","晴天 / 周杰伦             | jp    | 200  | 10          | 晴天                                                         | Jay Chou             | 葉惠美                                                        | yes     | 87ms ","晴天 / 周杰伦             | us    | 200  | 10          | 屋頂                                                         | Landy Wen & Jay Chou | 愛回溫 新歌+精選                                              | yes     | 72ms ","Shape of You / Ed Sheeran | cn    | 200  | 0           | -                                                            | -                    | -                                                             | no      | 84ms ","Shape of You / Ed Sheeran | jp    | 200  | 10          | Shape of You                                                 | エド・シーラン       | ÷ (Deluxe)                                                    | yes     | 87ms ","Shape of You / Ed Sheeran | us    | 200  | 10          | Shape of You                                                 | Ed Sheeran           | ÷ (Deluxe)                                                    | yes     | 116ms"]
+
+===== 2. artworkUrl100 → 尺寸替换规则 + 实际像素/体积/耗时 =====
+原始 artworkUrl100: https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/100x100bb.jpg
+原始 collectionName: YOASOBI 5th ANNIVERSARY DOME LIVE 2024 “超現実” at TOKYO DOME | artistName: YOASOBI
+  sample temp: E:\LocalTemp\lx-cover-probe\itunes-100x100bb.jpg
+  sample temp: E:\LocalTemp\lx-cover-probe\itunes-300x300bb.jpg
+  sample temp: E:\LocalTemp\lx-cover-probe\itunes-600x600bb.jpg
+  sample temp: E:\LocalTemp\lx-cover-probe\itunes-1000x1000bb.jpg
+  sample temp: E:\LocalTemp\lx-cover-probe\itunes-1200x1200bb.jpg
+  sample temp: E:\LocalTemp\lx-cover-probe\itunes-3000x3000bb.jpg
+  sample temp: E:\LocalTemp\lx-cover-probe\itunes-9999x9999bb.jpg
+["规格                  | HTTP | Content-Type | 实际像素  | 字节    | KB       | 耗时 | sha1-16          | err","----------------------|------|--------------|-----------|---------|----------|------|------------------|----","原始 100x100bb        | 200  | image/jpeg   | 100x100   | 4346    | 4.2KB    | 68ms | 55524c99c0fdcccd | -  ","300x300bb             | 200  | image/jpeg   | 300x300   | 22190   | 21.7KB   | 18ms | d6cf36669ada411e | -  ","600x600bb             | 200  | image/jpeg   | 600x600   | 84235   | 82.3KB   | 50ms | 6b7c2d6c038bb6e0 | -  ","1000x1000bb           | 200  | image/jpeg   | 1000x1000 | 230989  | 225.6KB  | 58ms | 8063c96bc6531ce5 | -  ","1200x1200bb           | 200  | image/jpeg   | 1200x1200 | 319445  | 312.0KB  | 46ms | faf5e154472e981d | -  ","3000x3000bb           | 200  | image/jpeg   | 3000x3000 | 1479612 | 1444.9KB | 88ms | 6e0da291fb4525a9 | -  ","9999x9999bb(上限探测) | 200  | image/jpeg   | 3000x3000 | 1479612 | 1444.9KB | 71ms | aadd71534967f1db | -  ","600x600bb.png         | 200  | image/png    | 600x600   | 552120  | 539.2KB  | 37ms | 346064997288a29c | -  "]
+
+===== 3. URL 稳定性：同 URL 间隔 2s 重取 + 无/有 UA/Referer =====
+2s 后重取：sha1 6b7c2d6c038bb6e0 vs 6b7c2d6c038bb6e0 → 一致（无短期签名/过期）
+无 header： 200 image/jpeg 600x600 6b7c2d6c038bb6e0
+UA+Referer： 200 image/jpeg 600x600 6b7c2d6c038bb6e0
+URL 含 query/expires？ 无 query（纯路径，非签名 URL） | CDN host: is1-ssl.mzstatic.com
+
+===== 4. 限流：12 次串行搜索（间隔 600ms）状态序列 + limit 边界 =====
+状态序列: 200/1/74ms  200/1/82ms  200/1/80ms  200/1/73ms  200/1/79ms  200/1/85ms  200/1/84ms  200/1/81ms  200/1/109ms  200/1/83ms  200/1/84ms  200/1/79ms
+limit=1: HTTP 200, resultCount=1, results.length=1, 78ms
+limit=50: HTTP 200, resultCount=50, results.length=50, 83ms
+limit=200: HTTP 200, resultCount=194, results.length=194, 171ms
+
+结论速记：
+- 免 key、GET、无分页参数（只有 limit≤200 + country）
+- country=cn 音乐类目 0 结果（9/9 全空，Apple Music 中国区无 iTunes Store 曲库）→ 不要用 cn
+- artworkUrl100 是「100x100bb」命名规格，替换即可拿大图；实际像素=请求尺寸（上限 3000x3000，体积 ~1.4MB）
+- 图片为 CDN 直链，无签名/无过期；album 信息在 collectionName/collectionId

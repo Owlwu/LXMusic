@@ -1,0 +1,12 @@
+
+===== fixtures 生成  2026-11-12T13:57:40.303Z =====
+wrote E:\WorkSpace\LXMusic\docs\source\cover\fixtures\itunes-search.sample.json
+wrote E:\WorkSpace\LXMusic\docs\source\cover\fixtures\itunes-artwork-variants.sample.json
+wrote E:\WorkSpace\LXMusic\docs\source\cover\fixtures\qq-cover-search.sample.json
+wrote E:\WorkSpace\LXMusic\docs\source\cover\fixtures\qq-cover-url-variants.sample.json
+wrote E:\WorkSpace\LXMusic\docs\source\cover\fixtures\musicbrainz-recording.sample.json
+wrote E:\WorkSpace\LXMusic\docs\source\cover\fixtures\musicbrainz-caa-release-redirect.sample.json
+wrote E:\WorkSpace\LXMusic\docs\source\cover\fixtures\musicbrainz-caa-front500-redirect.sample.json
+wrote E:\WorkSpace\LXMusic\docs\source\cover\fixtures\deezer-unreachable.sample.json
+
+fixtures 生成完毕

@@ -1,0 +1,371 @@
+# mobile tests (2 suites) 
+ 
+===== node tests/cover-match.test.mjs ===== 
+
+== A1 image：magic / 尺寸 / 体积 ==
+  ok   MAX_IMAGE_BYTES = 8MB
+  ok   尺寸上下限常量
+  ok   JPEG magic + 尺寸
+  ok   PNG magic + 尺寸
+  ok   未知格式返回 null
+  ok   webp 返回 null
+  ok   GIF 返回 null
+  ok   PNG 签名长度不足返回 null
+  ok   PNG 23 字节截断返回 null
+  ok   JPEG 截断返回 null
+  ok   JPEG 无 SOF 返回 null
+  ok   空数据返回 null
+  ok   尺寸下限 200 合法
+  ok   尺寸上限 4000 合法
+  ok   宽 199 非法
+  ok   高 199 非法
+  ok   宽 4001 非法
+  ok   高 4001 非法
+  ok   尺寸 200 边界 JPEG 通过
+  ok   尺寸 4000 边界 PNG 通过
+  ok   199px 图片拒绝（image_invalid）
+  ok   4001px 图片拒绝（image_invalid）
+  ok   空数据拒绝（image_invalid）
+  ok   webp 拒绝（image_invalid）
+  ok   超过 8MB 拒绝（image_too_large）
+  ok   CoverImageError 可识别
+
+== A2 score：权重 / 专辑加分 / 伴奏惩罚 / 去重 / 排序 ==
+  ok   titleScore 完全相同 = 1
+  ok   titleScore 包含 = 0.85
+  ok   titleScore 空串 = 0
+  ok   artistScore 相同 = 1
+  ok   artistScore 缺失给中性 0.5
+  ok   artistScore 多歌手取最大
+  ok   durationScore 缺一方 = 0.5
+  ok   durationScore ±2s = 1
+  ok   durationScore ±5s = 0.8
+  ok   durationScore ±10s = 0.5
+  ok   durationScore >10s = 0.1
+  ok   albumBonus 相同 +0.05
+  ok   albumBonus 包含 +0.05
+  ok   albumBonus 不同 = 0
+  ok   albumBonus 空值 = 0
+  ok   isInstrumentalQuery 识别括号标记
+  ok   isInstrumentalQuery 识别文件名标记
+  ok   isInstrumentalQuery 普通歌名 = false
+  ok   完全一致且专辑相同 = 1（封顶）
+  ok   专辑相同 +0.05
+  ok   专辑不同不加分
+  ok   专辑包含 +0.05
+  ok   本地专辑为空不加分
+  ok   候选标题带伴奏标记 → 减半
+  ok   查询本身带伴奏标记时不扣分
+  ok   分数保留 4 位小数
+  ok   去重键 source:id
+  ok   专辑维度去重（source+id）
+  ok   去重保留分数最高者
+  ok   评分后专辑维度去重
+  ok   去重保留最高分候选的曲名
+  ok   按分数降序
+  ok   不同源同 id 不去重
+  ok   最多返回 20 条
+  ok   limit 参数生效
+
+== A3 路径判定：checkWritableLocalPath / checkLrcMatchablePath 行为一致 ==
+  ok   checkWritableLocalPath(undefined) = invalid
+  ok   checkWritableLocalPath(null) = invalid
+  ok   checkWritableLocalPath("") = invalid
+  ok   checkWritableLocalPath("Music/a.mp3") = invalid
+  ok   checkWritableLocalPath("content://media/external/audio/1") = uri
+  ok   checkWritableLocalPath("file:///storage/emulated/0/Music/a.mp3") = uri
+  ok   checkWritableLocalPath("/storage/emulated/0/Music/a.mp3") = ok
+  ok   checkWritableLocalPath("/app/cache") = app_private
+  ok   checkWritableLocalPath("/app/cache/") = app_private
+  ok   checkWritableLocalPath("/app/cache/a.mp3") = app_private
+  ok   checkWritableLocalPath("/app/private/a.mp3") = app_private
+  ok   checkWritableLocalPath("/app/privatex/a.mp3") = ok
+  ok   checkWritableLocalPath("/app/cachex/a.mp3") = ok
+  ok   checkLrcMatchablePath(undefined) 行为不变 = invalid
+  ok   checkLrcMatchablePath(null) 行为不变 = invalid
+  ok   checkLrcMatchablePath("") 行为不变 = invalid
+  ok   checkLrcMatchablePath("Music/a.mp3") 行为不变 = invalid
+  ok   checkLrcMatchablePath("content://media/external/audio/1") 行为不变 = uri
+  ok   checkLrcMatchablePath("file:///storage/emulated/0/Music/a.mp3") 行为不变 = uri
+  ok   checkLrcMatchablePath("/storage/emulated/0/Music/a.mp3") 行为不变 = ok
+  ok   checkLrcMatchablePath("/app/cache") 行为不变 = app_private
+  ok   checkLrcMatchablePath("/app/cache/") 行为不变 = app_private
+  ok   checkLrcMatchablePath("/app/cache/a.mp3") 行为不变 = app_private
+  ok   checkLrcMatchablePath("/app/private/a.mp3") 行为不变 = app_private
+  ok   checkLrcMatchablePath("/app/privatex/a.mp3") 行为不变 = ok
+  ok   checkLrcMatchablePath("/app/cachex/a.mp3") 行为不变 = ok
+  ok   checkCoverMatchablePath(undefined) = invalid
+  ok   checkCoverMatchablePath(null) = invalid
+  ok   checkCoverMatchablePath("") = invalid
+  ok   checkCoverMatchablePath("Music/a.mp3") = invalid
+  ok   checkCoverMatchablePath("content://media/external/audio/1") = uri
+  ok   checkCoverMatchablePath("file:///storage/emulated/0/Music/a.mp3") = uri
+  ok   checkCoverMatchablePath("/storage/emulated/0/Music/a.mp3") = ok
+  ok   checkCoverMatchablePath("/app/cache") = app_private
+  ok   checkCoverMatchablePath("/app/cache/") = app_private
+  ok   checkCoverMatchablePath("/app/cache/a.mp3") = app_private
+  ok   checkCoverMatchablePath("/app/private/a.mp3") = app_private
+  ok   checkCoverMatchablePath("/app/privatex/a.mp3") = ok
+  ok   checkCoverMatchablePath("/app/cachex/a.mp3") = ok
+  ok   checkWritableLocalPath 支持注入目录
+  ok   checkWritableLocalPath 注入私有目录
+  ok   lrcFile 其余导出仍在
+
+== A4 coverFile：同名图路径 / 状态 / 首次写入 ==
+  ok   getImagePath（音频扩展名剥离）
+  ok   getImagePath（无扩展名）
+  ok   getCoverBackupPath
+  ok   isAudioFilePath 真实音频 = true
+  ok   isAudioFilePath 不存在 = false
+  ok   isAudioFilePath 相对路径 = false
+  ok   isAudioFilePath .lrc = false
+  ok   isAudioFilePath .jpg = false
+  ok   isAudioFilePath 其它音频扩展名 = true
+  ok   初始无同名图
+  ok   无效路径状态为空
+  ok   首次写入 JPEG → 同名 .jpg
+  ok   首次写入不产生备份
+  ok   首次写入内容正确
+  ok   首次写入无 tmp 残留
+  ok   getCoverImagePathIfExists 返回 jpg
+  ok   getCoverImagePathIfExists 返回格式
+  ok   getCoverImagePathIfExists 返回 mtime 数字
+  ok   状态：图片存在
+  ok   状态：格式 jpg
+  ok   状态：图片路径
+  ok   状态：图片体积
+  ok   状态：mtime 数字
+  ok   状态：无备份
+  ok   首次写入后音频内容未变
+  ok   首次写入后音频 mtime 未变
+
+== A4 coverFile：覆盖只备份第一次 + 回退 ==
+  ok   已存在 jpg 先备份
+  ok   备份保留原始内容
+  ok   新 jpg 写入成功
+  ok   已有 .bak 时不再覆盖备份
+  ok   备份内容保持不变
+  ok   当前 jpg 被覆盖
+  ok   覆盖后无 tmp 残留
+  ok   回退成功
+  ok   回退恢复原始备份
+  ok   回退后 .bak 消失
+  ok   回退后无 rollback 临时文件
+  ok   无备份时回退返回 false
+
+== A4 coverFile：跨扩展名 PNG 覆盖与回退 ==
+  ok   PNG 写入 .png
+  ok   旧 jpg 备份为 jpg.bak
+  ok   旧 jpg 不再可见
+  ok   PNG 覆盖不产生 png.bak
+  ok   新 png 内容正确
+  ok   状态：当前可见图为 png
+  ok   状态：备份存在（jpg.bak）
+  ok   跨扩展名回退成功
+  ok   回退后 png 被删除
+  ok   回退恢复旧 jpg
+  ok   回退后 jpg.bak 消失
+
+== A4 coverFile：QA Q1 已有 jpg.bak 时跨扩展名暂存 ==
+  ok   jpg+jpg.bak 已存在时应用 png 成功
+  ok   旧 jpg 被移走（仅 png 可见）
+  ok   新 png 内容正确
+  ok   旧 jpg.bak 保留不动
+  ok   无 .bak.replaced.tmp 残留
+  ok   状态：可见图为 png（不再被 jpg 遮住）
+  ok   该场景回退成功
+  ok   回退恢复 jpg.bak 内容
+  ok   回退清理新 png
+  ok   回退后 jpg.bak 被删除
+  ok   Q1 场景无残留 tmp
+
+== A4 coverFile：已有 .bak 时 rename 不能覆盖 → unlink 重试 ==
+  ok   rename 不可覆盖时 unlink 重试写入成功
+  ok   重试后 jpg 为新内容
+  ok   重试后旧 .bak 不动
+  ok   重试后无 tmp 残留
+  ok   回退时 rename 不可覆盖也重试成功
+  ok   回退恢复备份内容
+  ok   回退后无 .bak
+
+== A4 coverFile：写入失败恢复（ENOSPC / 权限） ==
+  ok   写入失败抛 disk_full
+  ok   失败后原 jpg 恢复
+  ok   失败后不残留备份
+  ok   失败后不残留临时文件
+  ok   权限失败抛 no_permission
+  ok   权限失败后原 jpg 不变
+  ok   权限失败后无 .bak
+  ok   备份 rename 失败抛 no_permission
+  ok   rename 失败后原 jpg 不变
+  ok   rename 失败后无 .bak
+  ok   rename 失败后无 tmp
+
+== A4 coverFile：暂存另一扩展名旧图后写入失败 ==
+  ok   暂存旧图后写入失败抛 disk_full
+  ok   失败后旧 jpg 改回原名
+  ok   失败后不残留新 png
+  ok   失败后不残留 png.tmp
+  ok   失败后不残留 .bak.replaced.tmp
+  ok   失败后旧 jpg.bak 保持不动
+
+== A4 coverFile：回退失败安全 + 仅 .bak + 非法输入 ==
+  ok   回退失败测试前备份存在
+  ok   回退 rename 失败抛 no_permission
+  ok   回退失败时当前图未丢
+  ok   回退失败时备份保留
+  ok   回退失败不残留 rollback 临时文件
+  ok   回退可重试并成功
+  ok   回退后恢复原始备份内容
+  ok   仅 .bak：无图片
+  ok   仅 .bak：备份存在
+  ok   仅 .bak：回退成功
+  ok   仅 .bak：恢复为 jpg
+  ok   仅 .bak：回退后备份删除
+  ok   不存在的音频路径拒绝写入
+  ok   回退不存在的音频路径拒绝
+  ok   像素过小图片拒绝写入（image_invalid）
+  ok   超 8MB 图片拒绝写入（image_too_large）
+  ok   webp 图片拒绝写入（image_invalid）
+  ok   非法输入后不产生图片
+  ok   非法输入后无 tmp
+
+== A4 coverFile：读取优先 jpg + 音频不变 + 全局无残留 ==
+  ok   只有 png 时返回 png
+  ok   jpg/png 同时存在优先 jpg
+  ok   音频文件内容最终未变
+  ok   音频文件 mtime 最终未变
+  ok   音频未被写成/删除（仍为文件）
+  ok   全部场景无 tmp 残留
+
+result: 212 passed, 0 failed
+[ cover-match exit code: 0 ] 
+ 
+===== node tests/lyrics-translation.test.mjs ===== 
+
+== §1 buildLrcText：无扩展数据时逐字节回归 ==
+  ok   基础输出与旧版一致（头 + 正文 + 结尾换行）
+  ok   CRLF 统一为 LF
+  ok   空 tlyric/rlyric 不改变输出
+  ok   纯空白 tlyric/rlyric 不改变输出
+  ok   源 [ti:]/[ar:]/[al:]/[by:] 行被剔除
+  ok   词级时间标签 <0,300> 被剔除
+  ok   连续空行合并、首尾空行去掉
+  ok   头部为空不写 tag
+  ok   空歌词返回空串
+  ok   无扩展数据 buildExtendedLrcText 原样返回 body
+  ok   空 body + 无扩展数据返回空串
+  ok   空 body + 有扩展数据也不写标签
+  ok   isSynced=false 时保留原时间标签（旧行为不变）
+
+== §2 扩展段：base64 / 顺序 / 清洗 / 空翻译 ==
+  ok   扩展文本以旧版正文开头（无扩展时逐字节一致）
+  ok   扩展标签独占一行且结尾换行
+  ok   扩展标签只出现一次
+  ok   段顺序固定 lrc → tlrc → rlrc
+  ok   lrc 段 = 完整正文去尾部空白
+  ok   tlrc 段清洗后 = 翻译行
+  ok   rlrc 段 = 罗马音行
+  ok   只有翻译：lrc + tlrc 两段
+  ok   只有翻译：不写 rlrc
+  ok   只有罗马音：lrc + rlrc 两段
+  ok   空翻译不写 tlrc 段
+  ok   空翻译时仍写 rlrc
+  ok   sanitizeExtendedLyric：CRLF/元信息/占位/空行清洗
+  ok   sanitizeExtendedLyric：保留 [mm:ss] 无小数标签
+  ok   sanitizeExtendedLyric：丢弃非时间行
+  ok   sanitizeExtendedLyric：丢弃 // 与纯空白正文
+  ok   sanitizeExtendedLyric：保持原顺序
+  ok   sanitizeExtendedLyric：空/空串返回空串
+  ok   sanitizeExtendedLyric：多时间标签行保留整行
+
+== §3 getLyricPreviewEntries：插行 / 上限 / 时间归一 ==
+  ok   插行顺序：主行 → 翻译 → 罗马音
+  ok   时间标签按毫秒归一：.5 == .500、.50 == .500
+  ok   最多 30 行（默认，含扩展行）
+  ok   maxLines 包含扩展行：3 行被截断
+  ok   maxLines = 2 时扩展行也要计入
+  ok   maxLines = 0 返回空
+  ok   无对应翻译的行不插
+  ok   主行无时间标签时不插
+  ok   相同时间多行按同顺序配对
+  ok   翻译里的 // 与元信息不展示
+  ok   空歌词返回空预览
+  ok   预览行数不超过 maxLines
+  ok   预览不包含 [awlrc:] 标签行
+
+== §4 netease provider：搜索 / 取词 / 降级 ==
+  ok   搜索映射：过滤无 id 并同 id 去重
+  ok   搜索映射：netease 字段完整
+  ok   搜索映射：HTML 实体/trim/伴奏标记/无效时长
+  ok   关键词变体上限 2（只发 1 次即返回）
+  ok   搜索 URL 参数
+  ok   搜索 URL 关键词
+  ok   搜索请求头：UA/Referer/Accept
+  ok   搜索请求头无 Cookie
+  ok   日志只记 source/cost/count（不含 URL/歌词）
+  ok   日志包含 netease 来源与结果数
+  ok   关键词 0 条时继续下一个变体并最终返回空
+  ok   变体最多请求 2 个
+  ok   第一个变体 0 条后使用第二个变体
+  ok   全部关键词 code!=200 时抛错
+  ok   code!=200 不当作成功
+  ok   第一个变体 code!=200 后降级到第二个变体
+  ok   HTTP 状态非 2xx 视为失败并抛错
+  ok   字符串 JSON body 也能解析 + HTTP 失败降级
+  ok   响应体超过 4MB 视为失败
+  ok   signal 已中止时搜索直接返回空
+  ok   signal 已中止时不发请求
+  ok   空 variants 不发请求返回空
+  ok   取词：主歌词 + isSynced
+  ok   取词：翻译清洗（去 [by:]/`//`）
+  ok   取词：罗马音
+  ok   取词 URL 参数
+  ok   取词请求无 Cookie
+  ok   取词日志不含歌词正文
+  ok   romalrc 为空时回退 yromalrc
+  ok   romalrc 缺失时使用 yromalrc
+  ok   无翻译/罗马音时返回空串
+  ok   nolyric 返回 null
+  ok   uncollected 返回 null
+  ok   取词 code!=200 返回 null
+  ok   只有翻译没有主歌词返回 null
+  ok   占位文本返回 null
+  ok   过短歌词返回 null
+  ok   网络失败返回 null 不抛出
+  ok   signal 已中止时取词直接返回 null
+  ok   signal 已中止时不发取词请求
+
+== §5 parseLyric：扩展段回读 tlyric/rlyric ==
+  ok   回读主歌词（含正文行）
+  ok   回读后不再残留 [awlrc:] 标签
+  ok   回读翻译
+  ok   回读罗马音
+  ok   无扩展段时回读无 tlyric/rlyric
+  ok   无扩展段时正文不变
+  ok   只有翻译的扩展段可回读
+
+== §6 接线：provider/超时/类型/默认值/i18n ==
+  ok   编排 provider 顺序 lrclib → qq → netease
+  ok   整体超时改为 20s
+  ok   getCandidateLyric 返回 LyricResult
+  ok   applyLrcToMusic 传递 tlyric/rlyric
+  ok   LyricsSource 增加 netease
+  ok   LyricResult 类型含 tlyric/rlyric
+  ok   LyricsCandidate 有 hasTranslation/hasRomaji
+  ok   默认配置 version 2.1
+  ok   默认打开翻译
+  ok   罗马音默认仍关
+  ok   迁移追加 <2.1 块
+  ok   迁移强制翻译 true 并写 version
+  ok   弹窗预览使用 getLyricPreviewEntries
+  ok   扩展行 size=11（主行 12）
+  ok   弹窗传递 tlyric/rlyric 取词结果
+  ok   弹窗展示含翻译/含罗马音标签
+  ok   候选来源标签识别 netease
+  ok   语言包 zh-cn.json 三个新 key 齐全且非空
+  ok   语言包 zh-tw.json 三个新 key 齐全且非空
+  ok   语言包 en-us.json 三个新 key 齐全且非空
+
+result: 112 passed, 0 failed
+[ lyrics-translation exit code: 0 ]

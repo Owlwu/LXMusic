@@ -1,0 +1,12 @@
+# Phase4 i18n check 
+
+[lx-music-desktop] 语言包: en-us.json, ko-kr.json, zh-cn.json, zh-tw.json
+  新增功能 key（以 zh-cn.json 为基准）: 90
+  代码引用新 key 数量: 72
+
+[lx-music-mobile] 语言包: en-us.json, zh-cn.json, zh-tw.json
+  新增功能 key（以 zh-cn.json 为基准）: 90
+  代码引用新 key 数量: 90
+
+i18n result: 全部通过
+[i18n exit code: 0]

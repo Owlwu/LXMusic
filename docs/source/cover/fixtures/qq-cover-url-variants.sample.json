@@ -1,0 +1,76 @@
+{
+  "_note": "同 albummid 的 photo_new 尺寸变体（1000x1000 实测 404；R800 真实 800x800）",
+  "albummid": "000bXwur3SISKP",
+  "variants": [
+    {
+      "spec": "T002R150x150M000",
+      "url": "https://y.qq.com/music/photo_new/T002R150x150M000000bXwur3SISKP.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 18237,
+      "format": "jpeg",
+      "width": 150,
+      "height": 150,
+      "sha1": "30d4143e73326895",
+      "ms": 44,
+      "error": null,
+      "finalUrl": "https://y.qq.com/music/photo_new/T002R150x150M000000bXwur3SISKP.jpg"
+    },
+    {
+      "spec": "T002R300x300M000",
+      "url": "https://y.qq.com/music/photo_new/T002R300x300M000000bXwur3SISKP.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 61846,
+      "format": "jpeg",
+      "width": 300,
+      "height": 300,
+      "sha1": "dbd6bff5ed0b7585",
+      "ms": 14,
+      "error": null,
+      "finalUrl": "https://y.qq.com/music/photo_new/T002R300x300M000000bXwur3SISKP.jpg"
+    },
+    {
+      "spec": "T002R500x500M000",
+      "url": "https://y.qq.com/music/photo_new/T002R500x500M000000bXwur3SISKP.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 155180,
+      "format": "jpeg",
+      "width": 500,
+      "height": 500,
+      "sha1": "6be2beed3420722c",
+      "ms": 20,
+      "error": null,
+      "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000000bXwur3SISKP.jpg"
+    },
+    {
+      "spec": "T002R800x800M000",
+      "url": "https://y.qq.com/music/photo_new/T002R800x800M000000bXwur3SISKP.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 359674,
+      "format": "jpeg",
+      "width": 800,
+      "height": 800,
+      "sha1": "6fce9ac16ae8c946",
+      "ms": 30,
+      "error": null,
+      "finalUrl": "https://y.qq.com/music/photo_new/T002R800x800M000000bXwur3SISKP.jpg"
+    },
+    {
+      "spec": "T002R1000x1000M000",
+      "url": "https://y.qq.com/music/photo_new/T002R1000x1000M000000bXwur3SISKP.jpg",
+      "status": 404,
+      "contentType": "text/html",
+      "bytes": 104,
+      "format": "unknown",
+      "width": null,
+      "height": null,
+      "sha1": "1efcb5b86cab18a1",
+      "ms": 23,
+      "error": null,
+      "finalUrl": "https://y.qq.com/music/photo_new/T002R1000x1000M000000bXwur3SISKP.jpg"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# mobile npm run lint 
+
+> lx-music-mobile@1.9.2 lint
+> eslint . --ext .js,.jsx,.ts,.tsx
+
+[lint exit code: 0]

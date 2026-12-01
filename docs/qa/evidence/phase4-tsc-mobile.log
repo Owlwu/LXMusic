@@ -1,0 +1,6 @@
+# mobile npm run tsc 
+
+> lx-music-mobile@1.9.2 tsc
+> tsc --noEmit
+
+[tsc exit code: 0]

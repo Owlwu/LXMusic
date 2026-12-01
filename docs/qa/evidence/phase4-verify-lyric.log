@@ -1,0 +1,120 @@
+# Phase4 A2/A3/A4 扩展段/回读/清洗/预览 独立验证 
+
+== A2-1 无扩展数据时输出与 HEAD 基线逐字节一致 ==
+  ok   桌面：同步歌词 buildLrcText 与 HEAD 逐字节一致
+  ok   移动：同步歌词 buildLrcText 与 HEAD 逐字节一致
+  ok   桌面：CRLF + 源头部 + 词级标签 buildLrcText 与 HEAD 逐字节一致
+  ok   移动：CRLF + 源头部 + 词级标签 buildLrcText 与 HEAD 逐字节一致
+  ok   桌面：无时间轴纯文本 buildLrcText 与 HEAD 逐字节一致
+  ok   移动：无时间轴纯文本 buildLrcText 与 HEAD 逐字节一致
+  ok   桌面：空元数据 buildLrcText 与 HEAD 逐字节一致
+  ok   移动：空元数据 buildLrcText 与 HEAD 逐字节一致
+  ok   桌面：词级标签剔除 buildLrcText 与 HEAD 逐字节一致
+  ok   移动：词级标签剔除 buildLrcText 与 HEAD 逐字节一致
+  ok   桌面：空歌词 buildLrcText 与 HEAD 逐字节一致
+  ok   移动：空歌词 buildLrcText 与 HEAD 逐字节一致
+  ok   桌面：buildExtendedLrcText(body) 原样返回
+  ok   桌面：buildExtendedLrcText(body, 空串扩展) 原样返回
+  ok   移动：buildExtendedLrcText(body) 原样返回
+  ok   移动：buildLrcText 空 tlyric/rlyric 输出与无扩展一致
+  ok   桌面：buildAwlrcLrcText 与 HEAD 基线逐字节一致
+  ok   桌面：buildAwlrcLrcText 空逐字时仍保留旧输出
+  ok   桌面：buildAwlrcLrcText 段顺序固定 lrc → awlrc
+
+== A2-2 扩展段：存在性 / base64 / 顺序 / 空段 ==
+  ok   桌面：扩展标签独占一行并以换行结尾
+  ok   桌面：段顺序 lrc → tlrc → rlrc
+  ok   桌面：lrc 段 = 正文去尾部空白
+  ok   桌面：tlrc 段 = 清洗后的翻译
+  ok   桌面：rlrc 段 = 清洗后的罗马音
+  ok   桌面：扩展文件正文前缀与基线一致
+  ok   桌面：扩展标签只出现一次
+  ok   移动：扩展标签独占一行并以换行结尾
+  ok   移动：段顺序 lrc → tlrc → rlrc
+  ok   移动：lrc 段 = 正文去尾部空白
+  ok   移动：tlrc 段 = 清洗后的翻译
+  ok   移动：rlrc 段 = 清洗后的罗马音
+  ok   移动：扩展文件正文前缀与基线一致
+  ok   移动：扩展标签只出现一次
+  ok   桌面：只有翻译时只写 lrc + tlrc
+  ok   桌面：只有罗马音时只写 lrc + rlrc
+  ok   桌面：空扩展数据不写 [awlrc:] 且与基线逐字节一致
+  ok   移动：只有翻译时只写 lrc + tlrc
+  ok   移动：只有罗马音时只写 lrc + rlrc
+  ok   移动：空扩展数据不写 [awlrc:] 且与基线逐字节一致
+  ok   桌面：逐字 + 翻译 + 罗马音顺序 lrc → tlrc → rlrc → awlrc
+  ok   桌面：逐字段值正确
+
+== A2-3 真实 parseLyric 回读（桌面 / 移动 / 交叉） ==
+  ok   桌面写入 → 桌面解析：正文回读
+  ok   桌面写入 → 桌面解析：tlyric 回读
+  ok   桌面写入 → 桌面解析：rlyric 回读
+  ok   桌面写入 → 桌面解析：正文不残留 [awlrc:]
+  ok   桌面写入 → 移动解析：正文回读
+  ok   桌面写入 → 移动解析：tlyric 回读
+  ok   桌面写入 → 移动解析：rlyric 回读
+  ok   桌面写入 → 移动解析：正文不残留 [awlrc:]
+  ok   移动写入 → 桌面解析：正文回读
+  ok   移动写入 → 桌面解析：tlyric 回读
+  ok   移动写入 → 桌面解析：rlyric 回读
+  ok   移动写入 → 桌面解析：正文不残留 [awlrc:]
+  ok   移动写入 → 移动解析：正文回读
+  ok   移动写入 → 移动解析：tlyric 回读
+  ok   移动写入 → 移动解析：rlyric 回读
+  ok   移动写入 → 移动解析：正文不残留 [awlrc:]
+  ok   无扩展段：移动解析无 tlyric
+  ok   无扩展段：移动解析无 rlyric
+  ok   无扩展段：移动解析正文为基线正文
+  ok   无扩展段：桌面解析无 tlyric
+  ok   无扩展段：桌面解析无 rlyric
+  ok   桌面逐字文件 → 移动解析 lxlyric
+  ok   桌面逐字文件 → 移动解析无 tlyric
+  ok   桌面逐字文件 → 移动解析正文
+  ok   交叉回读：mobile 写 → desktop 解析 = desktop 写 → mobile 解析（正文）
+  ok   交叉回读：tlyric 一致
+  ok   交叉回读：rlyric 一致
+
+== A2-3 残余风险：tlrc 时间标签格式与既有 parseLyric 校验 ==
+  ok   既有行为：tlrc 全部行无小数时间 → verifylrc 拒绝整个段（翻译丢失）
+  ok   既有行为：tlrc 至少一行有小数时间 → 整段可回读
+  ok   两/三位小数时间标签均可回读
+
+== A3 sanitizeExtendedLyric 清洗（两端对照） ==
+  ok   桌面：只保留时间轴行 + 正文非空 + 保留原时间标签/顺序
+  ok   移动：只保留时间轴行 + 正文非空 + 保留原时间标签/顺序
+  ok   既有差异：三位分钟 [100:00.00] 桌面保留 / 移动丢弃（记录，不影响正常数据）
+  ok   桌面：空输入返回空串
+  ok   移动：空输入返回空串
+  ok   桌面：仅元信息/占位返回空串
+  ok   移动：仅元信息/占位返回空串
+
+== A4 getLyricPreviewEntries 插行 / 上限 / 时间归一（两端对照） ==
+  ok   桌面：主行后插翻译再罗马音、无对应不插（末尾补空行 = 既有行为）
+  ok   移动：主行后插翻译再罗马音、无对应不插
+  ok   两端：去掉桌面尾部空行后输出完全一致
+  ok   桌面：输入不以 \n 结尾时不补尾部空行
+  ok   桌面：主行无时间标签不插（末尾补空行）
+  ok   移动：主行无时间标签不插
+  ok   桌面：最多 30 行（含扩展行）
+  ok   移动：最多 30 行（含扩展行）
+  ok   桌面：第 30 行为翻译行（截断在扩展行）
+  ok   移动：第 30 行为翻译行（截断在扩展行）
+  ok   桌面：maxLines=0 返回空
+  ok   移动：maxLines=0 返回空
+  ok   桌面：maxLines=5 含扩展行
+  ok   移动：maxLines=5 含扩展行
+  ok   桌面：.xx 与 .xxx 按毫秒归一（末尾补空行）
+  ok   移动：.xx 与 .xxx 按毫秒归一
+
+== A4 既有差异：offset / 空行（记录） ==
+  ok   桌面：预览保留 [offset:0] 与空行（既有行为，含末尾空行）
+  ok   移动：预览剔除 [offset:] 与空行（既有行为）
+  ok   两端：同一干净输入去掉桌面尾部空行后完全一致
+  ok   两端：真实风格夹具去掉尾部空行后输出一致
+  ok   真实风格夹具：扩展行数量（3 翻译 + 3 罗马音）
+  ok   真实风格夹具：移动端同样 6 条扩展行
+  ok   桌面：预览不包含扩展标签
+  ok   移动：预览不包含扩展标签
+
+result: 102 passed, 0 failed
+[lyric exit code: 0]

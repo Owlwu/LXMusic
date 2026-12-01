@@ -1,0 +1,410 @@
+# desktop tests (4 suites) 
+ 
+===== node tests/media-match.test.ts ===== 
+
+== normalize ==
+  ok   全角转半角 + 全角空格
+  ok   打分归一化去空白标点并小写
+  ok   清洗去括号内容与 feat.
+  ok   清洗去 Off Vocal
+  ok   清洗去尖括号版本标记
+  ok   纯音乐标记识别（Off Vocal）
+  ok   纯音乐标记识别（Inst_）
+  ok   普通歌名不误判
+
+== query ==
+  ok   时长解析
+  ok   文件名去扩展名
+  ok   查询变体顺序
+  ok   无效时长返回 null
+  ok   关键词查询变体
+  ok   LRCLIB q 回退首项固定为 name singer
+  ok   LRCLIB q 回退无歌手时退化为 name
+  ok   LRCLIB q 回退追加清洗后的歌名
+
+== retry ==
+  ok   Retry-After 秒解析
+  ok   Retry-After HTTP-date 解析
+  ok   Retry-After 非法值
+  ok   Retry-After >30s 放弃重试
+  ok   Retry-After 30s 按服务端值等待
+  ok   无 Retry-After 指数退避
+
+== score ==
+  ok   完全一致 = 1
+  ok   标题包含 + 歌手不匹配 + 时长差 5s
+  ok   缺时长给中性 0.5
+  ok   候选标题带 Off Vocal 且查询不带 → 减半
+  ok   查询本身带标记时不扣分
+  ok   isInstrumentalQuery 识别文件名标记
+  ok   按 id/名/歌手/时长去重
+  ok   去重保留分数高者
+  ok   最多返回 30 条
+
+== lrcText ==
+  ok   LRC 头部 + 正文合并空行 + 结尾换行
+  ok   空元数据不写头部
+  ok   LRC 剔除词级时间标签
+  ok   纯文本去掉时间标签
+  ok   QQ 风格歌词剔除自带头部并保留 offset/时间标签
+  ok   输出恰好一组 [ti:]
+  ok   输出恰好一组 [ar:]
+  ok   输出不保留源 [by:]
+  ok   保留 [offset:0]
+  ok   保留正文时间标签
+  ok   有效同步歌词
+  ok   过短歌词无效
+  ok   占位文本无效
+  ok   无时间轴但长度足够可用
+
+== qqParse ==
+  ok   QQ 搜索结果条数
+  ok   QQ 结果字段映射
+  ok   QQ 搜索错误码返回空
+  ok   HTML 实体解码
+  ok   QQ 歌词解析（同步）
+  ok   QQ 歌词解析（无歌词 -1901）
+  ok   QQ 占位文本
+  ok   QQ 无时间轴纯文本可用
+  ok   QQ base64 占位文本不当作歌词
+  ok   QQ base64 歌词兜底解码
+
+== source ==
+  ok   默认内嵌
+  ok   单曲覆盖优先
+  ok   全局默认兜底
+  ok   内嵌存在用内嵌
+  ok   内嵌缺失回退 LRC
+  ok   LRC 缺失回退内嵌
+  ok   都不存在为空
+
+== lrcFile（临时目录） ==
+  ok   首次写入生成同名 lrc
+  ok   首次写入不产生备份
+  ok   首次写入内容正确
+  ok   已存在 lrc 先备份
+  ok   备份保留原始内容
+  ok   新 lrc 写入成功
+  ok   已有备份时不再覆盖备份
+  ok   备份内容保持不变
+  ok   lrc 被覆盖
+  ok   状态查询
+  ok   回退 rename 失败抛错
+  ok   回退失败时当前 lrc 未丢
+  ok   回退失败时备份保留
+  ok   回退失败不残留临时文件
+  ok   回退可重试并成功
+  ok   回退恢复原始备份
+  ok   回退后备份消失
+  ok   无备份时回退返回 false
+  ok   音频文件内容未变化
+  ok   写入失败抛错
+  ok   失败后原 lrc 恢复
+  ok   失败后不残留备份
+  ok   失败后不残留临时文件
+  ok   不存在的音频路径拒绝写入
+  ok   lrc 扩展名路径拒绝写入
+
+result: 87 passed, 0 failed
+[ media-match exit code: 0 ] 
+ 
+===== node tests/word-sync.test.ts ===== 
+
+== QRC 解析（晴天真实样本） ==
+  ok   lxlyric 与勘察夹具逐字节一致
+  ok   行级歌词与勘察夹具一致（去掉源头部标签）
+  ok   isUsableWordSync = true
+  ok   lineCount = 时间轴行数
+  ok   wordLineCount = 时间轴行数
+  ok   wordTagCount = lxlyric 词标签数
+  ok   [offset:0] 保留在行级
+  ok   [offset:0] 保留在逐字
+  ok   源头部标签未进入行级
+  ok   行级不包含词级标签
+  ok   行标签统一为 3 位小数
+  ok   逐字无空行（不插间奏空行）
+  ok   首个时间轴行以 <a,b> 开头
+  ok   首行首词相对行首为 0
+  ok   绝对毫秒换算为相对行首
+
+== QRC 解析（打上花火，含 [kana:] 幽灵标签） ==
+  ok   夹具确实含 [kana:] 行
+  ok   lxlyric 与勘察夹具逐字节一致
+  ok   行级歌词与勘察夹具一致（去掉源头部标签）
+  ok   wordTagCount 与夹具一致（kana 未混入）
+  ok   lineCount = 57
+  ok   [kana:] 不产出文字
+  ok   [kana:] 里的时间戳未产出幽灵字
+  ok   kana 行里的 (a,b) 不进入词标签计数
+
+== 转换规则（构造样本） ==
+  ok   词级标签移到文字之前并转相对行首
+  ok   行级正文去掉词级标签
+  ok   构造样本可用
+  ok   词 start 早于行 start 截断为 0
+  ok   分钟与毫秒标签格式
+  ok   分钟与毫秒逐字格式
+  ok   无词级标签的 timed 行只进行级
+  ok   无词级标签的 timed 行不进 lxlyric
+  ok   混合行统计
+  ok   混合行仍可用
+  ok   空文本 token 丢弃
+  ok   空文本 token 不计入 wordTagCount
+  ok   纯空白行丢弃
+  ok   纯空白行不进逐字
+  ok   头部/假时间轴标签全部丢弃，只保留 [offset:]
+  ok   逐字同样只保留 [offset:]
+  ok   CRLF 归一为 LF
+  ok   空输入返回空结果
+
+== 可用性判定 ==
+  ok   纯音乐占位文本不可用
+  ok   无时间轴歌词不可用
+  ok   只有行级无词标签不可用
+  ok   空结果不可用
+  ok   首行没有词级标签则整份不可用
+  ok   首行有词级标签可用
+
+== QRC 明文提取（XML / 纯文本） ==
+  ok   XML 取 LyricContent 并反转义实体
+  ok   XML 支持 &lt; / &#39; / &#13;
+  ok   纯文本原样返回
+  ok   空明文返回空串
+
+== musicu 响应解析（两级 code） ==
+  ok   正常逐字响应
+  ok   req.code 非 0（伪造 songID）判失败
+  ok   外层 code 非 0 判失败
+  ok   qrc=0 退化为行级 base64 判失败
+  ok   无 lyric 字段判失败
+  ok   非对象响应判失败
+
+== QQ 搜索 songid ==
+  ok   songid（number）映射为字符串
+  ok   缺 songid 时为空串
+  ok   排序/去重后 trackId 不丢
+
+== [awlrc:] 拼装 + 桌面 parseLyric 回读 ==
+  ok   正文 = 本地头部 + QRC 转出的行级歌词
+  ok   文件以换行结尾
+  ok   正文与标签之间是空行
+  ok   标签独占一行且以 ] 结尾
+  ok   payload 恰好两段（lrc + awlrc）
+  ok   lrc 段与正文完全一致
+  ok   awlrc 段与 lxlyric 完全一致
+  ok   回读正文（[awlrc:] 被剥掉）
+  ok   回读 lxlyric
+  ok   回读正文不含 [awlrc:] 文本
+  ok   回读正文不含词级标签
+  ok   回读 lxlyric 通过桌面 verifyAwlrc
+  ok   正文与逐字行标签一一对应（切换不跳行）
+  ok   正文行数 = 头部 3 + offset + 时间轴行
+
+== QRC 解码器（恢复校验） ==
+  ok   空 hex 返回空串
+  ok   奇数长度 hex 返回空串
+  ok   非 zlib 数据返回空串
+
+result: 77 passed, 0 failed
+[ word-sync exit code: 0 ] 
+ 
+===== node tests/cover-match.test.ts ===== 
+
+== score ==
+  ok   完全一致且专辑相同 = 1（封顶）
+  ok   专辑相同 +0.05
+  ok   专辑不同不加分
+  ok   专辑包含 +0.05
+  ok   本地专辑为空不加分
+  ok   候选标题带伴奏标记 → 减半
+  ok   查询本身带伴奏标记时不扣分
+  ok   isInstrumentalQuery 识别文件名标记
+  ok   专辑维度去重（source+id）
+  ok   去重保留分数最高者
+  ok   去重保留最高分候选的曲名
+  ok   按分数降序
+  ok   不同源同 id 不去重
+  ok   最多返回 20 条
+
+== coverFile 图片头解析 ==
+  ok   JPEG magic + 尺寸
+  ok   PNG magic + 尺寸
+  ok   未知格式返回 null
+  ok   PNG 签名长度不足返回 null
+  ok   JPEG 截断返回 null
+  ok   尺寸下限 200 合法
+  ok   尺寸上限 4000 合法
+  ok   宽 199 非法
+  ok   高 4001 非法
+  ok   validateImageData 拒绝过小图片
+  ok   validateImageData 拒绝超 8MB 图片
+
+== coverFile 文件规则（临时目录） ==
+  ok   音频路径校验通过
+  ok   首次写入 JPEG → .jpg
+  ok   首次写入不产生备份
+  ok   首次写入内容正确
+  ok   音频文件内容未变化
+  ok   已存在 jpg 先备份
+  ok   备份保留原始内容
+  ok   新 jpg 写入成功
+  ok   已有 .bak 时不再覆盖备份
+  ok   备份内容保持不变
+  ok   当前 jpg 被覆盖
+  ok   状态：图片存在
+  ok   状态：格式 jpg
+  ok   状态：备份存在
+  ok   状态：尺寸正确
+  ok   状态：mtime 为数字
+  ok   回退成功
+  ok   回退恢复原始备份
+  ok   回退后 .bak 消失
+  ok   无备份时回退返回 false
+  ok   PNG 写入 .png
+  ok   旧 jpg 备份为 jpg.bak
+  ok   旧 jpg 不再可见
+  ok   PNG 覆盖不产生 png.bak
+  ok   新 png 内容正确
+  ok   状态：当前可见图为 png
+  ok   状态：备份存在（jpg.bak）
+  ok   PNG 回退成功
+  ok   回退后 png 被删除
+  ok   回退恢复旧 jpg
+  ok   回退后 jpg.bak 消失
+  ok   jpg+jpg.bak 已存在时应用 png 成功
+  ok   旧 jpg 被移走（仅 png 可见）
+  ok   新 png 内容正确
+  ok   旧 jpg.bak 保留不动
+  ok   无 .bak.replaced.tmp 残留
+  ok   状态：可见图为 png（不再被 jpg 遮住）
+  ok   该场景回退成功
+  ok   回退恢复 jpg.bak 内容
+  ok   回退清理新 png
+  ok   回退后 jpg.bak 被删除
+  ok   暂存旧图后写入失败抛 disk_full
+  ok   失败后旧 jpg 改回原名
+  ok   失败后不残留新 png
+  ok   失败后不残留 png.tmp
+  ok   失败后不残留 .bak.replaced.tmp
+  ok   失败后旧 jpg.bak 保持不动
+  ok   写入失败抛 disk_full
+  ok   失败后原 jpg 恢复
+  ok   失败后不残留备份
+  ok   失败后不残留临时文件
+  ok   回退失败测试前备份存在
+  ok   回退 rename 失败抛 no_permission
+  ok   回退失败时当前图未丢
+  ok   回退失败时备份保留
+  ok   回退失败不残留 rollback 临时文件
+  ok   回退可重试并成功
+  ok   回退后恢复原始备份内容
+  ok   不存在的音频路径拒绝写入
+  ok   lrc 扩展名路径拒绝
+  ok   图片扩展名路径拒绝
+  ok   相对路径拒绝
+  ok   像素过小图片拒绝写入
+  ok   无效路径状态为空
+  ok   音频文件仍未被修改
+
+result: 90 passed, 0 failed
+[ cover-match exit code: 0 ] 
+ 
+===== node tests/lyrics-translation.test.ts ===== 
+
+== buildLrcText 回归 ==
+  ok   头部 + 合并空行 + 结尾换行
+  ok   空元数据不写头部
+  ok   剔除源 [ti]/[ar]/[al]/[by] 行
+  ok   无扩展数据时 buildExtendedLrcText 输出逐字节不变
+  ok   undefined 扩展数据同样不变
+  ok   buildAwlrcLrcText 之外不产生 [awlrc:] 标签
+
+== sanitizeExtendedLyric ==
+  ok   CRLF/trim + 只留时间行 + 丢弃 //
+  ok   空输入返回空串
+  ok   只有元信息/占位返回空串
+  ok   无时间轴纯文本丢弃
+
+== buildExtendedLrcText 扩展段 ==
+  ok   扩展段存在且标签独占一行
+  ok   扩展段段数与顺序（lrc → tlrc → rlrc）
+  ok   lrc 段与正文完全一致
+  ok   tlrc 段经清洗后的翻译
+  ok   rlrc 段为罗马音
+  ok   文件以换行结尾
+  ok   只有翻译时只写 lrc + tlrc
+  ok   空翻译不写 tlrc 且输出不变
+  ok   空罗马音不写 rlrc 且输出不变
+
+== buildAwlrcLrcText 兼容 ==
+  ok   逐字段恰好 lrc + awlrc 两段
+  ok   lrc 段与正文一致
+  ok   awlrc 段与 lxlyric 一致
+  ok   与旧版拼装公式逐字节一致
+  ok   buildAwlrcLrcText = buildExtendedLrcText(lxlyric)
+  ok   空 lxlyric 仍保留旧输出（空 awlrc 段）
+  ok   翻译/罗马音/逐字共存顺序 lrc → tlrc → rlrc → awlrc
+
+== getLyricPreviewEntries ==
+  ok   翻译插主行后、再插罗马音
+  ok   时间标签 .xx 与 .xxx 按毫秒归一
+  ok   无对应翻译不插行
+  ok   翻译的元信息行/占位行被忽略
+  ok   预览最多 30 行（含扩展行）
+  ok   上限截断在扩展行
+  ok   无时间轴主歌词不插翻译
+
+== netease provider（stub request） ==
+  ok   搜索映射已去重、丢弃空歌名
+  ok   网易云字段映射
+  ok   无效时长返回 null + 纯音乐标记
+  ok   搜索 URL
+  ok   搜索参数 limit/type/offset
+  ok   请求头带 UA/Referer 且无 Cookie
+  ok   关键词上限 2、命中首个即停止
+  ok   首个关键词 0 条继续下一个
+  ok   最多请求 2 个关键词
+  ok   第二个关键词内容
+  ok   全部 code!=200 抛错（交给 allSettled 降级）
+  ok   全部请求异常抛错
+  ok   部分失败但 0 条不抛错
+  ok   取词映射主歌词/翻译/罗马音
+  ok   取词 URL
+  ok   取词参数 lv/kv/tv/rv
+  ok   取词请求无 Cookie
+  ok   重复取词命中缓存不再请求
+  ok   romalrc 为空回退 yromalrc
+  ok   无翻译返回空串
+  ok   nolyric 返回 null
+  ok   code!=200 返回 null
+  ok   只有翻译无主歌词返回 null
+  ok   占位主歌词返回 null
+  ok   uncollected 返回 null
+  ok   非 netease 候选返回 null
+  ok   日志不含歌词正文
+  ok   日志不含请求 URL
+  ok   日志含 source/cost/count/code 字段
+
+== 真实 parseLyric 回读 ==
+  ok   回读正文（扩展标签被剥离）
+  ok   回读 tlyric
+  ok   回读 rlyric
+  ok   回读正文不含扩展标签
+  ok   无扩展段时回读只有正文
+  ok   无扩展段不产生翻译/罗马音
+
+== 默认值 / 迁移 ==
+  ok   默认 version
+  ok   默认打开翻译
+  ok   罗马音保持关闭
+  ok   2.1.0 迁移后强制翻译 true
+  ok   2.1.0 迁移后 version
+  ok   2.1.0 迁移不碰罗马音
+  ok   2.0.0 连续迁移后翻译 true
+  ok   2.0.0 连续迁移后 version
+  ok   旧配置迁移后翻译 true
+  ok   旧配置迁移后 version
+  ok   已迁移版本不覆盖用户 false
+
+result: 79 passed, 0 failed
+[ lyrics-translation exit code: 0 ]

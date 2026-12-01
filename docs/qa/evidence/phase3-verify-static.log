@@ -1,0 +1,185 @@
+
+== A5 provider URL 构造与白名单 ==
+  ok   QQ 500 URL
+  ok   QQ 150 URL
+  ok   QQ 白名单正反例（12 例）
+  ok   iTunes 100→600x600bb
+  ok   iTunes 非 100x100bb 原样返回
+  ok   iTunes 白名单正反例（9 例）
+
+== A5 QQ search 运行时 ==
+  ok   QQ 首变体命中即返回：候选数（空 albummid/非法 albummid/重复 albummid 被跳过）
+  ok   QQ 候选字段映射
+  ok   QQ HTML 实体反转义 + 多歌手拼接
+  ok   QQ 命中后不再请求第二变体
+  ok   QQ 搜索 URL 参数
+  ok   QQ 请求不发送 Cookie
+  ok   QQ 请求 Referer / Accept
+  ok   QQ 首个 code!=0 后退到第二变体
+  ok   QQ 失败变体后共请求 2 次
+  ok   QQ 全部成功但 0 条 → 返回 []
+  ok   QQ 最多 2 个 query variant
+  ok   QQ 所有请求失败 → 向上抛错（供 allSettled 降级）
+  ok   QQ 预中止 signal → 返回 []
+  ok   QQ 预中止 signal → 不发起请求
+  ok   QQ body >2MB → 抛错
+
+== A5 iTunes search 运行时 ==
+  ok   iTunes CJK 歌名 → jp
+  ok   iTunes CJK 歌手 → jp
+  ok   iTunes CJK 专辑 → jp
+  ok   iTunes 韩文 → jp
+  ok   iTunes 纯 ASCII → us
+  ok   iTunes 全角标点不算 CJK → us
+  ok   iTunes 候选映射
+  ok   iTunes 默认 us store 且只请求一次
+  ok   iTunes 搜索 URL 参数
+  ok   iTunes 请求不发送 Cookie
+  ok   iTunes 0 结果换另一 store 命中
+  ok   iTunes 0 结果换 store：请求 2 次
+  ok   iTunes 先 us（ASCII）再 jp
+  ok   iTunes CJK 0 结果换 us 命中
+  ok   iTunes 先 jp（CJK）再 us
+  ok   iTunes 全部 0 条 → []
+  ok   iTunes 最多 2 个 variant × 2 store
+  ok   iTunes 首个 store 异常后换 store 成功
+  ok   iTunes 异常后共请求 2 次
+  ok   iTunes 所有请求失败 → 抛错
+  ok   iTunes 同 collectionId 去重 + 非法条目跳过
+
+== A5 编排 searchCoverCandidates ==
+  ok   两源结果合并
+  ok   结果按分数降序
+  ok   两源都只调用一次
+  ok   单源失败降级：另一源结果仍返回
+  ok   两源都失败且 0 条 → 抛错
+  ok   两源成功但 0 条 → 返回 []（不抛错）
+  ok   搜索结果最多 20 条
+  ok   预中止 signal 且无候选 → 返回 []
+
+== A5 编排 applyCoverCandidate ==
+  ok   apply：非绝对路径 → CoverFileError invalid_file
+  ok   apply：路径非法时不发起下载
+  ok   apply：QQ 候选 URL 不在白名单 → invalid_file
+  ok   apply：候选非法时不发起下载
+  ok   apply：未知来源 → invalid_file
+  ok   apply：成功返回 jpg 路径
+  ok   apply：下载 URL 用 albummid 重建 R500
+  ok   apply：下载参数（binary/超时/Accept）
+  ok   apply：同名 jpg 已写入且内容正确
+  ok   apply：Content-Type 非图片 → download_failed
+  ok   apply：下载失败重试 1 次（共 2 次请求）
+  ok   apply：首次 500 重试后成功
+  ok   apply：>8MB → image_too_large
+  ok   apply：体积超限不重试（1 次请求）
+  ok   apply：100px 图片 → image_invalid
+  ok   apply：音频不存在 → invalid_file
+  ok   apply：iTunes 下载使用候选 coverUrl
+
+== A5 编排 getCoverState / rollbackCover / refreshPlayingCover ==
+  ok   getCoverState：content:// 路径直接空状态（不碰 fs）
+  ok   rollbackCover：缓存目录路径直接 false
+  ok   refresh：命中当前播放 → true
+  ok   refresh：重新 getPicPath（同一 listId）
+  ok   refresh：setMusicInfo({ pic })
+  ok   refresh：触发 picUpdated 一次
+  ok   refresh：非当前播放 → false 且不刷新
+  ok   refresh：取不到封面 → false
+
+== A6 getPicUrl 读链路（真实 local.ts） ==
+  ok   无同名图且无内嵌/无 picUrl → 空字符串
+  ok   同名 jpg 优先，URL 带 ?v=Math.round(mtime)
+  ok   命中同名图时不读内嵌 readPic
+  ok   覆盖同名 jpg 后 ?v= 随 mtime 变化（击穿缓存）
+  ok   覆盖后 ?v= 等于新 mtime
+  ok   无 jpg 时读同名 png
+  ok   无同名图回退内嵌 readPic（本地路径转 URL）
+  ok   回退内嵌时以音频路径调用 readPic
+  ok   内嵌返回远程 URL 时原样返回
+  ok   无内嵌时回退 meta.picUrl
+  ok   readPic 抛错时回退 meta.picUrl
+  ok   isRefresh=true 时直接返回空（不复用缓存）
+  ok   getCoverImagePathIfExists 无同名图返回 null
+  ok   getPicUrl 顺序：同名图 → readPic → meta.picUrl
+  ok   getPicUrl ?v= 由 mtime 生成
+  ok   getPicUrl 同名图读取有 catch 兜底
+  ok   编排：15s 整体超时
+  ok   编排：两源 allSettled
+  ok   编排：全失败抛错
+  ok   编排：结果截断 20
+  ok   编排：下载 10s / 重试 1 次 / 300ms
+  ok   编排：Content-Type + 8MB 校验
+  ok   编排：image_too_large 不重试
+  ok   编排：apply 先路径校验再 existsFile 再白名单再下载
+  ok   编排：QQ 候选用 albummid 重建 URL
+  ok   编排：refreshPlayingCover 命中判断 + setMusicInfo + picUpdated
+  ok   编排：refreshPlayingCover 不重启/暂停播放
+  ok   编排：下载错误用自定义 CoverMatchError（code=download_failed/img_too_large）
+
+== A8 i18n 三语与代码引用 ==
+  ok   zh-cn cover_match_* key 数量 = 37
+  ok   zh-cn cover_match_* key 数量 = 37
+  ok   zh-cn key 集合与 zh-cn 完全一致（无缺失/无多出）
+  ok   zh-tw cover_match_* key 数量 = 37
+  ok   zh-tw key 集合与 zh-cn 完全一致（无缺失/无多出）
+  ok   en-us cover_match_* key 数量 = 37
+  ok   en-us key 集合与 zh-cn 完全一致（无缺失/无多出）
+  ok   关键 key 占位符三语齐全
+  ok   代码引用的 cover_match key 全部属于 37 个（无拼写错误/未预置 key）
+  ok   代码引用 cover_match key 数量
+  ok   动态来源 key cover_match_source_qq / cover_match_source_itunes 均被引用
+  ok   CoverMatchModal 额外复用的公共 key 仅 cancel（非 cover_match 前缀）
+  ok   CoverMatchModal 引用公共 key 集合
+  note 未被代码直接引用（动态/预留）: (无)
+  ok   37 个 key 全部被直接引用或动态来源使用
+
+== A9 回归：local.ts diff / parseLyric / 写盘面 / SAF / 依赖 ==
+  ok   local.ts diff 统计 = 7 行新增 / 0 行删除
+  ok   local.ts 新增行仅 import + getPicUrl 同名图分支
+  ok   local.ts diff 不触碰 parseLyric / awlrc
+  ok   parseLyric 源码与 HEAD 完全一致（含 [awlrc:] 只读兼容）
+  ok   parseLyric 仍保留 [awlrc:] 标签剥离
+  ok   移动端回读：正文不含 [awlrc:] 标签
+  ok   移动端回读：正文仍为行级歌词
+  ok   移动端回读：lxlyric 可解码（只读兼容，不参与行级显示）
+  ok   coverMatch/** 与 coverFile.ts 无「直接对音频 filePath 写/删/改名」调用
+  ok   写盘目标不出现音频扩展名
+  ok   封面新代码无 SAF / content:// 写回逻辑
+  ok   无新增 npm 依赖（package.json / lock 无 diff）
+  ok   package.json dependencies 与 HEAD 一致
+  ok   package.json devDependencies 与 HEAD 一致
+  ok   git status 恰为 14 项预期改动
+
+== UI 走查 ==
+  ok   UI 错误码映射齐全（含 permission/no_permission/no_space/disk_full/image_invalid/image_too_large/download_failed/default）
+  ok   UI 错误码映射目标 key 全部存在
+  ok   打开前先做路径拦截（checkCoverMatchablePath）
+  ok   打开前校验文件存在（existsFile）
+  ok   路径拦截失败时不打开弹窗（先 toast 后 return）
+  ok   非 local 直接拒绝
+  ok   应用前已有封面时二次确认
+  ok   应用成功后 await refreshPlayingCover
+  ok   应用成功后才关闭弹窗
+  ok   回退前 confirmDialog + 回退后 await refreshPlayingCover
+  ok   候选列表高度按屏幕 30% 收缩
+  ok   搜索列表初始占位按 32%
+  ok   缩略图 64dp（56–72 区间）
+  ok   候选显示来源/匹配度
+  ok   列表菜单仅 local 插入「匹配封面」
+  ok   列表菜单 case matchCover 分发
+  ok   MusicList 挂载 CoverMatchModal + handleMatchCover
+  ok   handleMatchCover 仅 local 打开
+  ok   弹窗卸载/关闭时 abort 搜索
+
+== 契约偏差确认 ==
+  ok   偏差 1：score 复用一期伴奏标记语义（hasInstrumentalMarker）
+  ok   偏差 1b：查询本身带标记时不扣分
+  ok   偏差 2：checkWritableLocalPath dirs 可选（默认平台目录）
+  ok   偏差 3：rename 不能覆盖时 unlink 后重试一次
+  ok   偏差 4：未知错误文本兜底（classifyError + message）
+  ok   偏差 5：CoverImageError → CoverFileError 透传（错误码不变）
+  ok   偏差 6：候选非法统一 invalid_file（而非 invalid_candidate）
+  ok   偏差 7：回退覆盖最早 .bak（单备份语义）
+
+A5/A6/A8/A9/UI result: 159 passed, 0 failed
+VERIFY_STATIC_EXIT=0 

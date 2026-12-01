@@ -1,0 +1,66 @@
+# Phase4 A5 默认值/迁移 独立验证 
+
+== A5-1 默认显示开关（两端真实 defaultSetting） ==
+  ok   桌面：默认 version
+  ok   桌面：默认打开翻译
+  ok   桌面：罗马音默认仍关
+  ok   桌面：翻译/罗马音值均为 boolean
+  ok   移动：默认 version
+  ok   移动：默认打开翻译
+  ok   移动：罗马音默认仍关
+  ok   移动：翻译/罗马音值均为 boolean
+
+== A5-1 compareVer 行为前提 ==
+  ok   桌面：compareVer(2.1.0, 2.1.1) = -1
+  ok   桌面：compareVer(2.1.1, 2.1.1) = 0
+  ok   桌面：compareVer(2.1.1, 2.1.0) = 1
+  ok   移动：compareVer(2.0, 2.1) = -1
+  ok   移动：compareVer(2.1, 2.1) = 0
+  ok   移动：compareVer(2.1, 2.0) = 1
+
+== A5-2 桌面：老配置 2.1.0 迁移 ==
+  ok   HEAD 基线 version = 2.1.0
+  ok   HEAD 基线翻译默认关闭（老用户配置）
+  ok   迁移后翻译 = true（覆盖老的 false）
+  ok   迁移后 version = 2.1.1
+  ok   迁移后罗马音保持 false
+  ok   迁移仅改动 version + 翻译开关
+  ok   老配置已开罗马音：迁移后罗马音仍 true（不被覆盖）
+  ok   老配置已开罗马音：迁移后翻译 true
+  ok   2.0.0 连续迁移后翻译 true
+  ok   2.0.0 连续迁移后 version 2.1.1
+  ok   2.0.0 连续迁移后罗马音仍 true
+
+== A5-3 桌面：新装 / 已迁移版本不重复迁移 ==
+  ok   新装默认配置迁移：version 不变
+  ok   新装默认配置迁移：翻译保持 true
+  ok   新装默认配置迁移：无任何键变化
+  ok   已是 2.1.1 且用户关闭翻译：不被强制改回 true（不重复迁移）
+  ok   已是 2.1.1：version 不变
+
+== A5-4 移动：老配置 2.0 迁移 ==
+  ok   HEAD 基线 version = 2.0
+  ok   HEAD 基线翻译默认关闭（老用户配置）
+  ok   迁移后翻译 = true（覆盖老的 false）
+  ok   迁移后 version = 2.1
+  ok   迁移后罗马音保持 false
+  ok   迁移仅改动 version + 翻译开关
+  ok   老配置已开罗马音：迁移后罗马音仍 true
+  ok   老配置已开罗马音：迁移后翻译 true
+  ok   1.9.2 连续迁移后翻译 true
+  ok   1.9.2 连续迁移后 version 2.1
+  ok   1.9.2 连续迁移后罗马音仍 true（先搬旧字段后不被覆盖）
+
+== A5-5 移动：新装 / 已迁移版本不重复迁移 ==
+  ok   新装默认配置迁移：version 不变
+  ok   新装默认配置迁移：翻译保持 true
+  ok   新装默认配置迁移：无任何键变化
+  ok   已是 2.1 且用户关闭翻译：不被强制改回 true（不重复迁移）
+  ok   已是 2.1：version 不变
+
+== A5-6 迁移不改动传入对象 ==
+  ok   桌面：migrateSetting 不修改传入对象
+  ok   移动：migrateSetting 不修改传入对象
+
+result: 48 passed, 0 failed
+[settings exit code: 0]

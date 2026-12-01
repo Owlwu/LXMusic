@@ -1,0 +1,1810 @@
+{
+  "generatedAt": "2026-11-12T13:55:43.554Z",
+  "songs": [
+    {
+      "song": {
+        "id": "zh-1",
+        "lang": "zh",
+        "category": "华语流行",
+        "name": "晴天",
+        "singer": "周杰伦",
+        "album": "葉惠美",
+        "durationSec": 270
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "晴天",
+            "singer": "Jay Chou",
+            "album": "葉惠美",
+            "score": 0.7,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 127692,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "6b9001d7a09458c9",
+            "ms": 50,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/8c/47/86/8c47862d-e254-8b49-30cf-d1f05ebba05b/23UM1IM56855.rgb.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/8c/47/86/8c47862d-e254-8b49-30cf-d1f05ebba05b/23UM1IM56855.rgb.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-zh-1-itunes.jpg"
+          },
+          "searchMs": 162
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 8,
+          "uniqueAlbums": 7,
+          "top": {
+            "name": "晴天",
+            "singer": "周杰伦",
+            "album": "叶惠美",
+            "score": 1,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 81427,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "375a0e784f9bff0a",
+            "ms": 56,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000000MkMni19ClKG.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000000MkMni19ClKG.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-zh-1-qq.jpg"
+          },
+          "searchMs": 473
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 7,
+          "uniqueAlbums": 6,
+          "top": {
+            "name": "晴天",
+            "singer": "周杰倫",
+            "album": "Jay Chou Carnival World Tour Japan Special Edition",
+            "score": 0.82,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 7005,
+            "finalUrl": "https://coverartarchive.org/release/9adfbc8d-d3ad-4232-b0d1-fbfd2d6441cd/front-500",
+            "error": "Error",
+            "requestedUrl": "https://coverartarchive.org/release/9adfbc8d-d3ad-4232-b0d1-fbfd2d6441cd/front-500"
+          },
+          "searchMs": 1100
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "zh-2",
+        "lang": "zh",
+        "category": "华语流行",
+        "name": "富士山下",
+        "singer": "陈奕迅",
+        "album": "What's Going On...?",
+        "durationSec": 259
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 9,
+          "top": {
+            "name": "富士山下",
+            "singer": "陳奕迅",
+            "album": "What's Going On...? (2nd Edition)",
+            "score": 0.82,
+            "albumMatch": "partial"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 108050,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "5477fce5a642c250",
+            "ms": 12,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/03/11/bf/0311bf1b-3b72-6b4f-6f24-499a0ad14419/23UM1IM63624.rgb.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/03/11/bf/0311bf1b-3b72-6b4f-6f24-499a0ad14419/23UM1IM63624.rgb.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-zh-2-itunes.jpg"
+          },
+          "searchMs": 440
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 8,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "富士山下",
+            "singer": "陈奕迅",
+            "album": "What's Going On...?",
+            "score": 1,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 76642,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "47e22484c89d37c8",
+            "ms": 44,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000004Z85XP1c25b7.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000004Z85XP1c25b7.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-zh-2-qq.jpg"
+          },
+          "searchMs": 477
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "富士山下",
+            "singer": "陳奕迅",
+            "album": "What's Going On...?",
+            "score": 0.82,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 7000,
+            "finalUrl": "https://coverartarchive.org/release/683b884d-f744-43df-a45a-21fecb6ec81b/front-500",
+            "error": "Error",
+            "requestedUrl": "https://coverartarchive.org/release/683b884d-f744-43df-a45a-21fecb6ec81b/front-500"
+          },
+          "searchMs": 829
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "zh-3",
+        "lang": "zh",
+        "category": "华语流行",
+        "name": "光年之外",
+        "singer": "邓紫棋",
+        "album": "光年之外",
+        "durationSec": 235
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "光年之外 (電影《Passengers》中國區主題曲)",
+            "singer": "G.E.M.",
+            "album": "光年之外 (電影《Passengers》中國區主題曲) - Single",
+            "score": 0.625,
+            "albumMatch": "partial"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 70793,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "f3120114dcd4ad04",
+            "ms": 12,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/23/65/4a/23654a78-6769-a2ec-bfd7-e032ea71c65a/191018640989.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/23/65/4a/23654a78-6769-a2ec-bfd7-e032ea71c65a/191018640989.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-zh-3-itunes.jpg"
+          },
+          "searchMs": 406
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 6,
+          "uniqueAlbums": 6,
+          "top": {
+            "name": "光年之外",
+            "singer": "G.E.M.邓紫棋",
+            "album": "光年之外",
+            "score": 0.955,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 31055,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "f062c47390c8b8b4",
+            "ms": 37,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001mTkmb4GJlh4.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001mTkmb4GJlh4.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-zh-3-qq.jpg"
+          },
+          "searchMs": 579
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 2,
+          "withCover": 2,
+          "uniqueAlbums": 2,
+          "top": {
+            "name": "光年之外",
+            "singer": "G.E.M. 鄧紫棋",
+            "album": "抖音新歌榜",
+            "score": 0.7686,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 404,
+            "contentType": "text/html; charset=utf-8",
+            "bytes": 178,
+            "format": "unknown",
+            "width": null,
+            "height": null,
+            "sha1": "adf5e4219b766b2b",
+            "ms": 170,
+            "finalUrl": "https://coverartarchive.org/release/bc05a34f-7dc9-4a24-8102-8d123e397093/front-500",
+            "error": null,
+            "requestedUrl": "https://coverartarchive.org/release/bc05a34f-7dc9-4a24-8102-8d123e397093/front-500",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-zh-3-musicbrainz.jpg"
+          },
+          "searchMs": 279
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "jp-1",
+        "lang": "jp",
+        "category": "日系 ACG/J-Pop",
+        "name": "夜に駆ける",
+        "singer": "YOASOBI",
+        "album": "THE BOOK",
+        "durationSec": 262
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "夜に駆ける",
+            "singer": "YOASOBI",
+            "album": "夜に駆ける - Single",
+            "score": 1,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 63978,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "1edea7d933dda5a1",
+            "ms": 14,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/fe/58/79/fe58795c-1628-230a-9ffe-300c04b6627c/194491717186.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/fe/58/79/fe58795c-1628-230a-9ffe-300c04b6627c/194491717186.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-1-itunes.jpg"
+          },
+          "searchMs": 145
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 8,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "夜に駆ける (向夜晚奔去)",
+            "singer": "YOASOBI (ヨアソビ)",
+            "album": "夜に駆ける (向夜晚奔去)",
+            "score": 0.88,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 59641,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "a27d97f4612b9cf9",
+            "ms": 16,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000002k2G8Z0j3wcO.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000002k2G8Z0j3wcO.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-1-qq.jpg"
+          },
+          "searchMs": 214
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 4,
+          "top": {
+            "name": "夜に駆ける",
+            "singer": "YOASOBI",
+            "album": "THE FILM",
+            "score": 1,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 404,
+            "contentType": "text/html; charset=utf-8",
+            "bytes": 178,
+            "format": "unknown",
+            "width": null,
+            "height": null,
+            "sha1": "d6f5bb5c7dcfb486",
+            "ms": 177,
+            "finalUrl": "https://coverartarchive.org/release/b442486e-d8ef-46e4-9daf-192269f3675c/front-500",
+            "error": null,
+            "requestedUrl": "https://coverartarchive.org/release/b442486e-d8ef-46e4-9daf-192269f3675c/front-500",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-1-musicbrainz.jpg"
+          },
+          "searchMs": 598
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "jp-2",
+        "lang": "jp",
+        "category": "日系 ACG",
+        "name": "打上花火",
+        "singer": "DAOKO×米津玄師",
+        "album": "THANK YOU BLUE",
+        "durationSec": 289
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "打上花火",
+            "singer": "DAOKO×米津玄師",
+            "album": "打上花火 - Single",
+            "score": 1,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 123131,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "f02271d1ac5da322",
+            "ms": 16,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a8/cf/1f/a8cf1f9a-d988-7c3d-b618-6ab53d12bc0d/TFCC-89632WW.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a8/cf/1f/a8cf1f9a-d988-7c3d-b618-6ab53d12bc0d/TFCC-89632WW.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-2-itunes.jpg"
+          },
+          "searchMs": 439
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 7,
+          "uniqueAlbums": 7,
+          "top": {
+            "name": "打上花火",
+            "singer": "Daoko / 米津玄師",
+            "album": "打上花火 (通常盤)",
+            "score": 0.955,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 155180,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "6be2beed3420722c",
+            "ms": 46,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000000bXwur3SISKP.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000000bXwur3SISKP.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-2-qq.jpg"
+          },
+          "searchMs": 424
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 1,
+          "withCover": 1,
+          "uniqueAlbums": 1,
+          "top": {
+            "name": "打上花火",
+            "singer": "DAOKO×米津玄師",
+            "album": "THANK YOU BLUE",
+            "score": 1,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 7004,
+            "finalUrl": "https://coverartarchive.org/release/ced306d2-602d-48c9-acc7-80d313dc7f42/front-500",
+            "error": "Error",
+            "requestedUrl": "https://coverartarchive.org/release/ced306d2-602d-48c9-acc7-80d313dc7f42/front-500"
+          },
+          "searchMs": 524
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "jp-3",
+        "lang": "jp",
+        "category": "日系 ACG",
+        "name": "Magia",
+        "singer": "Kalafina",
+        "album": "",
+        "durationSec": null
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 9,
+          "top": {
+            "name": "Magia",
+            "singer": "Kalafina",
+            "album": "「魔法少女まどか☆マギカ」 Music Collection",
+            "score": 0.9,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 101139,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "f8c6776ce72b5561",
+            "ms": 37,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e0/b4/65/e0b46571-e7ed-930c-2371-17ef2482fb99/4534530131737.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e0/b4/65/e0b46571-e7ed-930c-2371-17ef2482fb99/4534530131737.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-3-itunes.jpg"
+          },
+          "searchMs": 493
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "Magia",
+            "singer": "Kalafina (カラフィナ)",
+            "album": "THE BEST “Blue”",
+            "score": 0.855,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 80763,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "fa6948bad8223465",
+            "ms": 185,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000003molhN1ImcWA.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000003molhN1ImcWA.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-3-qq.jpg"
+          },
+          "searchMs": 672
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "Magia",
+            "singer": "Kalafina",
+            "album": "Best of Anime OST's vol.12",
+            "score": 0.9,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 404,
+            "contentType": "text/html; charset=utf-8",
+            "bytes": 178,
+            "format": "unknown",
+            "width": null,
+            "height": null,
+            "sha1": "1b6159af9cc758d9",
+            "ms": 158,
+            "finalUrl": "https://coverartarchive.org/release/76dd8e83-80fc-4940-b9ae-c7879e7f4823/front-500",
+            "error": null,
+            "requestedUrl": "https://coverartarchive.org/release/76dd8e83-80fc-4940-b9ae-c7879e7f4823/front-500",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-3-musicbrainz.jpg"
+          },
+          "searchMs": 773
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "jp-4",
+        "lang": "jp",
+        "category": "日系 ACG",
+        "name": "残酷な天使のテーゼ",
+        "singer": "高橋洋子",
+        "album": "",
+        "durationSec": null
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 9,
+          "top": {
+            "name": "残酷な天使のテーゼ",
+            "singer": "高橋洋子",
+            "album": "残酷な天使のテーゼ/魂のルフラン - EP",
+            "score": 0.9,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 133050,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "cc17c82e6b12a7af",
+            "ms": 50,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/03/6f/0c/036f0c36-5dc0-a4c6-e2ab-42f09c93cbe7/KICM-3340.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/03/6f/0c/036f0c36-5dc0-a4c6-e2ab-42f09c93cbe7/KICM-3340.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-4-itunes.jpg"
+          },
+          "searchMs": 77
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "残酷な天使のテーゼ (残酷天使的行动纲领)",
+            "singer": "鹭巣诗郎 / 高橋洋子",
+            "album": "NEON GENESIS EVANGELION",
+            "score": 0.825,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 54600,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "4e80caef85ca43fd",
+            "ms": 212,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000003dn1ae0OlmS0.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000003dn1ae0OlmS0.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-4-qq.jpg"
+          },
+          "searchMs": 287
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "残酷な天使のテーゼ",
+            "singer": "高橋洋子",
+            "album": "EVANGELION FINALLY",
+            "score": 0.9,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 7005,
+            "finalUrl": "https://coverartarchive.org/release/75396a57-9639-49ea-9153-e588b578b7ec/front-500",
+            "error": "Error",
+            "requestedUrl": "https://coverartarchive.org/release/75396a57-9639-49ea-9153-e588b578b7ec/front-500"
+          },
+          "searchMs": 1396
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "jp-5",
+        "lang": "jp",
+        "category": "日系偶像",
+        "name": "シンクロニシティ",
+        "singer": "乃木坂46",
+        "album": "",
+        "durationSec": null
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 4,
+          "top": {
+            "name": "シンクロニシティ",
+            "singer": "乃木坂46",
+            "album": "今が思い出になるまで (Complete Edition)",
+            "score": 0.9,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 128469,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "3138123894d4e1a9",
+            "ms": 67,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/8d/0c/83/8d0c8353-8a1e-4d97-5412-924d7ee68a74/jacket_SRXX03094B00Z_550.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/8d/0c/83/8d0c8353-8a1e-4d97-5412-924d7ee68a74/jacket_SRXX03094B00Z_550.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-5-itunes.jpg"
+          },
+          "searchMs": 429
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 6,
+          "top": {
+            "name": "シンクロニシティ (同步巧合)",
+            "singer": "乃木坂46",
+            "album": "シンクロニシティ (Special Edition) (同步巧合 (special edition))",
+            "score": 0.825,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 116166,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "ddb1a2a6054eb345",
+            "ms": 276,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001hAqUU2Vhr7W.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001hAqUU2Vhr7W.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-5-qq.jpg"
+          },
+          "searchMs": 437
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 5,
+          "withCover": 5,
+          "uniqueAlbums": 4,
+          "top": {
+            "name": "シンクロニシティ",
+            "singer": "乃木坂46",
+            "album": "シンクロニシティ",
+            "score": 0.9,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 7014,
+            "finalUrl": "https://coverartarchive.org/release/5b3c1f89-5908-4cfc-868a-bdc5c5f2609d/front-500",
+            "error": "Error",
+            "requestedUrl": "https://coverartarchive.org/release/5b3c1f89-5908-4cfc-868a-bdc5c5f2609d/front-500"
+          },
+          "searchMs": 544
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "jp-6",
+        "lang": "jp",
+        "category": "日系 ACG(无歌手标签)",
+        "name": "なかよし!〇!なかよし!",
+        "singer": "",
+        "album": "",
+        "durationSec": null
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 4,
+          "top": {
+            "name": "なかよし!〇!なかよし!",
+            "singer": "チマメ隊",
+            "album": "なかよし!〇!なかよし!",
+            "score": 0.75,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 123205,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "64dd822abe16e150",
+            "ms": 55,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/be/0b/56/be0b56db-7cf8-58c6-e14a-852e0f5af783/5021732654847.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/be/0b/56/be0b56db-7cf8-58c6-e14a-852e0f5af783/5021732654847.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-6-itunes.jpg"
+          },
+          "searchMs": 432
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 8,
+          "uniqueAlbums": 5,
+          "top": {
+            "name": "なかよし!〇!なかよし!",
+            "singer": "チマメ隊",
+            "album": "なかよし!〇!なかよし!",
+            "score": 0.75,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 107922,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "1b587d6c61f3ca4c",
+            "ms": 267,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M0000003ygrp4E55Ht.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M0000003ygrp4E55Ht.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-6-qq.jpg"
+          },
+          "searchMs": 308
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 5,
+          "top": {
+            "name": "なかよし!〇!なかよし!<TVサイズ>",
+            "singer": "チマメ隊",
+            "album": "なかよし!〇!なかよし!<TVサイズ>",
+            "score": 0.675,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 404,
+            "contentType": "text/html; charset=utf-8",
+            "bytes": 178,
+            "format": "unknown",
+            "width": null,
+            "height": null,
+            "sha1": "28bbfd6449a35a3c",
+            "ms": 146,
+            "finalUrl": "https://coverartarchive.org/release/e1463acd-6770-40a8-b715-c312a5775059/front-500",
+            "error": null,
+            "requestedUrl": "https://coverartarchive.org/release/e1463acd-6770-40a8-b715-c312a5775059/front-500",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-jp-6-musicbrainz.jpg"
+          },
+          "searchMs": 604
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "en-1",
+        "lang": "en",
+        "category": "欧美流行",
+        "name": "Shape of You",
+        "singer": "Ed Sheeran",
+        "album": "÷ (Deluxe)",
+        "durationSec": 234
+      },
+      "itunesStore": "us",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "Shape of You",
+            "singer": "Ed Sheeran",
+            "album": "÷ (Deluxe)",
+            "score": 1,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 154215,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "6345062e4e178f93",
+            "ms": 16,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/15/e6/e8/15e6e8a4-4190-6a8b-86c3-ab4a51b88288/190295851286.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/15/e6/e8/15e6e8a4-4190-6a8b-86c3-ab4a51b88288/190295851286.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-en-1-itunes.jpg"
+          },
+          "searchMs": 115
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 9,
+          "uniqueAlbums": 9,
+          "top": {
+            "name": "Shape of You",
+            "singer": "Ed Sheeran",
+            "album": "Shape of You",
+            "score": 1,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 67486,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "6d510aa51358d291",
+            "ms": 25,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001uSQEE2WdFLN.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001uSQEE2WdFLN.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-en-1-qq.jpg"
+          },
+          "searchMs": 557
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 9,
+          "top": {
+            "name": "Shape of You",
+            "singer": "Ed Sheeran",
+            "album": "÷",
+            "score": 1,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 7005,
+            "finalUrl": "https://coverartarchive.org/release/8caf90eb-8ad5-43be-b0d6-6a2049aee503/front-500",
+            "error": "Error",
+            "requestedUrl": "https://coverartarchive.org/release/8caf90eb-8ad5-43be-b0d6-6a2049aee503/front-500"
+          },
+          "searchMs": 1285
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "en-2",
+        "lang": "en",
+        "category": "欧美流行",
+        "name": "Blinding Lights",
+        "singer": "The Weeknd",
+        "album": "After Hours",
+        "durationSec": 200
+      },
+      "itunesStore": "us",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 7,
+          "withCover": 7,
+          "uniqueAlbums": 7,
+          "top": {
+            "name": "Blinding Lights",
+            "singer": "The Weeknd",
+            "album": "After Hours",
+            "score": 1,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 89521,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "7bf3b92176371cca",
+            "ms": 33,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6f/bc/e6/6fbce6c4-c38c-72d8-4fd0-66cfff32f679/20UMGIM12176.rgb.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6f/bc/e6/6fbce6c4-c38c-72d8-4fd0-66cfff32f679/20UMGIM12176.rgb.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-en-2-itunes.jpg"
+          },
+          "searchMs": 490
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 9,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "Blinding Lights",
+            "singer": "The Weeknd",
+            "album": "After Hours (Explicit)",
+            "score": 1,
+            "albumMatch": "partial"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 62454,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "eb604c02489b1bde",
+            "ms": 203,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000004ZFMF50m1Jg1.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000004ZFMF50m1Jg1.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-en-2-qq.jpg"
+          },
+          "searchMs": 443
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 8,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "Blinding Lights",
+            "singer": "The Weeknd",
+            "album": "After Hours",
+            "score": 1,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 7006,
+            "finalUrl": "https://coverartarchive.org/release/fd7ebee8-8c64-4127-a9be-8e31ed6364e3/front-500",
+            "error": "Error",
+            "requestedUrl": "https://coverartarchive.org/release/fd7ebee8-8c64-4127-a9be-8e31ed6364e3/front-500"
+          },
+          "searchMs": 1797
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "en-3",
+        "lang": "en",
+        "category": "欧美经典",
+        "name": "Bohemian Rhapsody",
+        "singer": "Queen",
+        "album": "A Night at the Opera",
+        "durationSec": 355
+      },
+      "itunesStore": "us",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "Bohemian Rhapsody",
+            "singer": "Queen",
+            "album": "A Night At The Opera (Deluxe Edition)",
+            "score": 1,
+            "albumMatch": "partial"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 62562,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "079aa04977e2634d",
+            "ms": 11,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8b/0a/ea/8b0aea60-6f4a-195b-5958-cdf459c2333b/602527644271.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8b/0a/ea/8b0aea60-6f4a-195b-5958-cdf459c2333b/602527644271.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-en-3-itunes.jpg"
+          },
+          "searchMs": 490
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 7,
+          "top": {
+            "name": "Bohemian Rhapsody",
+            "singer": "Queen",
+            "album": "Wayne's World (Music From The Motion Picture) [Explicit]",
+            "score": 1,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 43781,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "9707ebbc02dcb301",
+            "ms": 192,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001vA9af1QNUZQ.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001vA9af1QNUZQ.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-en-3-qq.jpg"
+          },
+          "searchMs": 807
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "Bohemian Rhapsody",
+            "singer": "Queen",
+            "album": "We Will Rock You: Original London Cast Recording",
+            "score": 1,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 7005,
+            "finalUrl": "https://coverartarchive.org/release/cacb2b70-b84d-4852-a026-eabcf86bfcee/front-500",
+            "error": "Error",
+            "requestedUrl": "https://coverartarchive.org/release/cacb2b70-b84d-4852-a026-eabcf86bfcee/front-500"
+          },
+          "searchMs": 327
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "en-4",
+        "lang": "en",
+        "category": "欧美流行",
+        "name": "Rolling in the Deep",
+        "singer": "Adele",
+        "album": "21",
+        "durationSec": 228
+      },
+      "itunesStore": "us",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "Rolling in the Deep",
+            "singer": "Adele",
+            "album": "21",
+            "score": 1,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 72468,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "7fe2a1367ea34aba",
+            "ms": 17,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-en-4-itunes.jpg"
+          },
+          "searchMs": 576
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 8,
+          "uniqueAlbums": 7,
+          "top": {
+            "name": "Rolling in the Deep (Explicit)",
+            "singer": "Adele",
+            "album": "Rolling in the Deep (Explicit)",
+            "score": 0.925,
+            "albumMatch": "no"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 31273,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "3d401c232679d19d",
+            "ms": 38,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000000VSeij2cyvtk.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000000VSeij2cyvtk.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-en-4-qq.jpg"
+          },
+          "searchMs": 464
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "Rolling in the Deep",
+            "singer": "Adele",
+            "album": "21",
+            "score": 1,
+            "albumMatch": "yes"
+          },
+          "cover": {
+            "status": 404,
+            "contentType": "text/html; charset=utf-8",
+            "bytes": 178,
+            "format": "unknown",
+            "width": null,
+            "height": null,
+            "sha1": "4df3a141e8b5f62f",
+            "ms": 249,
+            "finalUrl": "https://coverartarchive.org/release/7c01f4fc-ae9e-4c62-8e04-efb86ec8ef02/front-500",
+            "error": null,
+            "requestedUrl": "https://coverartarchive.org/release/7c01f4fc-ae9e-4c62-8e04-efb86ec8ef02/front-500",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-en-4-musicbrainz.jpg"
+          },
+          "searchMs": 3669
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "ot-1",
+        "lang": "other",
+        "category": "冷门 galgame(本地样本)",
+        "name": "雪のエルフィンリート",
+        "singer": "星辰恋曲的白色永恒",
+        "album": "",
+        "durationSec": null
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 0,
+          "withCover": 0,
+          "uniqueAlbums": 0,
+          "top": null,
+          "cover": null,
+          "searchMs": 408
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 5,
+          "top": {
+            "name": "雪のエルフィンリート",
+            "singer": "桃園にな",
+            "album": "ASTRAL ARIA",
+            "score": 0.6,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 106285,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "0a341e87add0a3f1",
+            "ms": 219,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M0000003skUe0k5okN.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M0000003skUe0k5okN.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-ot-1-qq.jpg"
+          },
+          "searchMs": 373
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 0,
+          "withCover": 0,
+          "uniqueAlbums": 0,
+          "top": null,
+          "cover": null,
+          "searchMs": 279
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "ot-2",
+        "lang": "other",
+        "category": "冷门 ACG(本地样本)",
+        "name": "さいきょうのあそび",
+        "singer": "小岩井ことり",
+        "album": "",
+        "durationSec": null
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 10,
+          "top": {
+            "name": "ミスティック・セレモニーへの招待状",
+            "singer": "矢吹可奈 (CV.木戸衣吹), 伊吹 翼 (CV.Machico), 双海真美 (CV: 下田麻美), 北上麗花 (CV.平山笑美) & 天空橋朋花 (CV.小岩井ことり)",
+            "album": "THE IDOLM@STER MILLION THE@TER VARIETY 02",
+            "score": 0.355,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 203309,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "93870006af0ef7a2",
+            "ms": 96,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/90/f7/93/90f79341-62d4-2d26-17b3-e9cae4d44250/4540774243297.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/90/f7/93/90f79341-62d4-2d26-17b3-e9cae4d44250/4540774243297.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-ot-2-itunes.jpg"
+          },
+          "searchMs": 394
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 9,
+          "top": {
+            "name": "さいきょうのあそび",
+            "singer": "小岩井ことり / 佐仓绫音",
+            "album": "のんのんびより のんすとっぷ キャラクターソング1",
+            "score": 0.9,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 66211,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "fa62fa7449d456cd",
+            "ms": 198,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001UlP0e4MgLmG.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000001UlP0e4MgLmG.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-ot-2-qq.jpg"
+          },
+          "searchMs": 383
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 2,
+          "withCover": 2,
+          "uniqueAlbums": 1,
+          "top": {
+            "name": "さいきょうのあそび",
+            "singer": "宮内れんげ(CV.小岩井ことり)&越谷夏海(CV.佐倉綾音)",
+            "album": "のんのんびより のんすとっぷ スペシャルCD2: キャラクターソング1",
+            "score": 0.855,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 404,
+            "contentType": "text/html; charset=utf-8",
+            "bytes": 178,
+            "format": "unknown",
+            "width": null,
+            "height": null,
+            "sha1": "98819c5426cb96fb",
+            "ms": 250,
+            "finalUrl": "https://coverartarchive.org/release/378a377c-2c4a-422d-8061-03105d31f7f7/front-500",
+            "error": null,
+            "requestedUrl": "https://coverartarchive.org/release/378a377c-2c4a-422d-8061-03105d31f7f7/front-500",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-ot-2-musicbrainz.jpg"
+          },
+          "searchMs": 294
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "ot-3",
+        "lang": "other",
+        "category": "冷门 ACG(本地样本)",
+        "name": "となりっこいなかっこ",
+        "singer": "佐仓绫音",
+        "album": "",
+        "durationSec": null
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 9,
+          "withCover": 9,
+          "uniqueAlbums": 6,
+          "top": {
+            "name": "うちら、恋人宣言! (feat. 服部樹里(CV:佐倉綾音))",
+            "singer": "HoneyWorks",
+            "album": "ねぇ、好きって痛いよ。～告白実行委員会キャラクターソング集～",
+            "score": 0.1,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 166768,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "233dbde0728f1b7c",
+            "ms": 58,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/47/e9/d2/47e9d25b-ef1a-5ddd-cd5f-5726cd71a4af/4580074477824.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/47/e9/d2/47e9d25b-ef1a-5ddd-cd5f-5726cd71a4af/4580074477824.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-ot-3-itunes.jpg"
+          },
+          "searchMs": 519
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 9,
+          "top": {
+            "name": "となりっこいなかっこ (乡间邻人日常)",
+            "singer": "佐仓绫音 / 阿澄佳奈 / 新谷良子",
+            "album": "のんのんびより りぴーと スペシャルCD6 (悠哉日常大王 repeat special cd6)",
+            "score": 0.825,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 73611,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "5cc3a1575497b078",
+            "ms": 149,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000002SVDym2usYj1.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000002SVDym2usYj1.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-ot-3-qq.jpg"
+          },
+          "searchMs": 365
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 2,
+          "withCover": 2,
+          "uniqueAlbums": 1,
+          "top": {
+            "name": "となりっこいなかっこ",
+            "singer": "越谷夏海、越谷小鞠、富士宮このみ(CV.佐倉綾音、阿澄佳奈、新谷良子)",
+            "album": "のんのんびより りぴーと ろくなのん スペシャルCD",
+            "score": 0.6,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 3171,
+            "finalUrl": "https://coverartarchive.org/release/7e691118-ce93-481d-83df-11a40d2fbef1/front-500",
+            "error": "ETIMEDOUT",
+            "requestedUrl": "https://coverartarchive.org/release/7e691118-ce93-481d-83df-11a40d2fbef1/front-500"
+          },
+          "searchMs": 279
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    },
+    {
+      "song": {
+        "id": "ot-4",
+        "lang": "other",
+        "category": "同人(东方)",
+        "name": "Bad Apple!!",
+        "singer": "nomico",
+        "album": "",
+        "durationSec": null
+      },
+      "itunesStore": "jp",
+      "sources": {
+        "itunes": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "Bad Apple!!",
+            "singer": "のみこ",
+            "album": "μοναξιά",
+            "score": 0.6,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 184081,
+            "format": "jpeg",
+            "width": 600,
+            "height": 600,
+            "sha1": "1f2c94ec09cbcdc0",
+            "ms": 70,
+            "finalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/5f/be/9c/5fbe9c14-5145-59d7-9295-2ccd4d3a1295/4580547311594.jpg/600x600bb.jpg",
+            "error": null,
+            "requestedUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/5f/be/9c/5fbe9c14-5145-59d7-9295-2ccd4d3a1295/4580547311594.jpg/600x600bb.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-ot-4-itunes.jpg"
+          },
+          "searchMs": 442
+        },
+        "qq": {
+          "status": 200,
+          "code": 0,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 10,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "Bad Apple!! feat. nomico",
+            "singer": "Alstroemeria Records / nomico",
+            "album": "EXSERENS (A Selection of Alstroemeria Records)",
+            "score": 0.825,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 200,
+            "contentType": "image/jpeg",
+            "bytes": 121779,
+            "format": "jpeg",
+            "width": 500,
+            "height": 500,
+            "sha1": "c4b5124fcf8a04fc",
+            "ms": 287,
+            "finalUrl": "https://y.qq.com/music/photo_new/T002R500x500M000002aUTkw0y32K0.jpg",
+            "error": null,
+            "requestedUrl": "https://y.qq.com/music/photo_new/T002R500x500M000002aUTkw0y32K0.jpg",
+            "tempPath": "E:\\LocalTemp\\lx-cover-probe\\cov-ot-4-qq.jpg"
+          },
+          "searchMs": 424
+        },
+        "musicbrainz": {
+          "status": 200,
+          "code": null,
+          "error": null,
+          "rawCount": 10,
+          "withCover": 9,
+          "uniqueAlbums": 8,
+          "top": {
+            "name": "Bad Apple!!",
+            "singer": "nomico",
+            "album": "ブチアゲ♂トウホウ",
+            "score": 0.9,
+            "albumMatch": "n/a"
+          },
+          "cover": {
+            "status": 0,
+            "contentType": "",
+            "bytes": 0,
+            "format": "empty",
+            "width": null,
+            "height": null,
+            "sha1": null,
+            "ms": 7015,
+            "finalUrl": "https://coverartarchive.org/release/a7528f52-d8e0-4ff5-97e1-7aaa8b18dacc/front-500",
+            "error": "Error",
+            "requestedUrl": "https://coverartarchive.org/release/a7528f52-d8e0-4ff5-97e1-7aaa8b18dacc/front-500"
+          },
+          "searchMs": 1310
+        },
+        "deezer": {
+          "status": null,
+          "error": "network-unreachable",
+          "note": "api.deezer.com connect timeout"
+        }
+      }
+    }
+  ]
+}

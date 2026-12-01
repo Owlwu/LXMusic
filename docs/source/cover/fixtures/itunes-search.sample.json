@@ -1,0 +1,30 @@
+{
+  "_note": "iTunes Search API 响应（裁剪：只保留封面与匹配相关字段）",
+  "request": {
+    "url": "https://itunes.apple.com/search?term=%E5%A4%9C%E3%81%AB%E9%A7%86%E3%81%91%E3%82%8B%20YOASOBI&entity=song&limit=2&country=jp",
+    "status": 200,
+    "contentType": "text/javascript; charset=utf-8",
+    "bytes": 3552,
+    "ms": 161
+  },
+  "response": {
+    "resultCount": 2,
+    "results": [
+      {
+        "wrapperType": "track",
+        "kind": "song",
+        "trackId": 6826993851,
+        "trackName": "夜に駆ける (YOASOBI 5th ANNIVERSARY DOME LIVE 2024 “超現実”)",
+        "artistName": "YOASOBI",
+        "collectionId": 6826993131,
+        "collectionName": "YOASOBI 5th ANNIVERSARY DOME LIVE 2024 “超現実” at TOKYO DOME",
+        "trackTimeMillis": 293100,
+        "country": "JPN",
+        "primaryGenreName": "J-Pop",
+        "artworkUrl30": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/30x30bb.jpg",
+        "artworkUrl60": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/60x60bb.jpg",
+        "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f7/a3/81/f7a381e9-cc40-58c9-02a5-55ffc59aeece/711641100775.jpg/100x100bb.jpg"
+      }
+    ]
+  }
+}

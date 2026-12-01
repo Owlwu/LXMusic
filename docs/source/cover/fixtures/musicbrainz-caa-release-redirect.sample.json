@@ -1,0 +1,12 @@
+{
+  "_note": "CAA /release/<mbid> 不直接返回 JSON：307 → archive.org/download/mbid-<id>/index.json；本机 archive.org 不可达",
+  "release": "61d03a4b-be0c-452d-8344-7c473ad7bfe8",
+  "request": {
+    "url": "https://coverartarchive.org/release/61d03a4b-be0c-452d-8344-7c473ad7bfe8",
+    "status": 307,
+    "contentType": "text/plain; charset=utf-8",
+    "ms": 871
+  },
+  "location": "https://archive.org/download/mbid-61d03a4b-be0c-452d-8344-7c473ad7bfe8/index.json",
+  "directFetchError": "redirect-not-followed"
+}

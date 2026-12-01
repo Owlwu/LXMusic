@@ -1,0 +1,127 @@
+== Phase 3 mobile cover-match QA snapshot ==
+time: 2026-11-13T14:28:40.064Z (Fri Nov 13 2026 22:28:40 GMT+0800 (中国标准时间))
+workspace: E:\WorkSpace\LXMusic
+repo:      E:\WorkSpace\LXMusic\lx-music-mobile
+
+== git ==
+HEAD: 7eece7f5c7f3e046b4988d3102fcd8b8a880151e
+short: 7eece7f5
+branch: master
+recent commits:
+7eece7f5 fix(mobile): 修复歌词匹配弹窗搜索行被撑高与尺寸跳动
+2d90c123 fix(mobile): 播放进度卡死看门狗，缓冲不再伪装为暂停
+c3095eb1 feat(mobile): 在线歌词匹配（外挂 LRC）与歌词来源切换
+
+status entries: 14
+   M src/core/music/local.ts
+   M src/lang/en-us.json
+   M src/lang/zh-cn.json
+   M src/lang/zh-tw.json
+   M src/screens/Home/Views/Mylist/MusicList/ListMenu.tsx
+   M src/screens/Home/Views/Mylist/MusicList/index.tsx
+   M src/types/music.d.ts
+   M src/utils/lrcFile.ts
+  ?? src/components/CoverMatchModal/
+  ?? src/core/coverMatch/
+  ?? src/utils/coverFile.ts
+  ?? src/utils/coverMatch/
+  ?? src/utils/localPathCheck.ts
+  ?? tests/
+
+diff --stat:
+warning: in the working copy of 'src/utils/lrcFile.ts', LF will be replaced by CRLF the next time Git touches it
+ src/core/music/local.ts                            |  7 ++++
+ src/lang/en-us.json                                | 37 +++++++++++++++++
+ src/lang/zh-cn.json                                | 37 +++++++++++++++++
+ src/lang/zh-tw.json                                | 37 +++++++++++++++++
+ .../Home/Views/Mylist/MusicList/ListMenu.tsx       |  6 ++-
+ src/screens/Home/Views/Mylist/MusicList/index.tsx  |  8 ++++
+ src/types/music.d.ts                               | 47 ++++++++++++++++++++++
+ src/utils/lrcFile.ts                               | 19 ++-------
+ 8 files changed, 181 insertions(+), 17 deletions(-)
+
+untracked files:
+  src/components/CoverMatchModal/CandidateItem.tsx (2408 bytes)
+  src/components/CoverMatchModal/index.tsx (17756 bytes)
+  src/core/coverMatch/index.ts (10401 bytes)
+  src/core/coverMatch/providers/itunes.ts (6976 bytes)
+  src/core/coverMatch/providers/qq.ts (7263 bytes)
+  src/utils/coverFile.ts (13049 bytes)
+  src/utils/coverMatch/image.ts (4276 bytes)
+  src/utils/coverMatch/score.ts (4445 bytes)
+  src/utils/localPathCheck.ts (1694 bytes)
+  tests/cover-match.test.mjs (33832 bytes)
+
+== product file SHA256 (changed + new) ==
+warning: in the working copy of 'src/utils/lrcFile.ts', LF will be replaced by CRLF the next time Git touches it
+9293ac0f3958a7803fe7e491954b2c6d4b7cd834625f1aab2b9456ef83d8135f  src/components/CoverMatchModal/CandidateItem.tsx  (2408 bytes)
+dc76a0c11cd7e55a0e12881ca3d26aa71704379360e5a48ab070ab3cd608f53b  src/components/CoverMatchModal/index.tsx  (17756 bytes)
+47e8e7cf64da09eb8b50521616c31b99e61f1ff2ae9a431329d78fee63b31610  src/core/coverMatch/index.ts  (10401 bytes)
+2b39654b08ce465187319afe28c16274da5568fe508cf1984f1321cbb8f6c1d8  src/core/coverMatch/providers/itunes.ts  (6976 bytes)
+42f124021d64da5c3fd6d45a0002b27e0eac21a3353673a47602dacf79693982  src/core/coverMatch/providers/qq.ts  (7263 bytes)
+21e729aa262de18644a42ad4d5a76dcf22e2137f2ebddd3088b795e441cc3d9c  src/core/music/local.ts  (5707 bytes)
+7a37f0074577be403b7109a76233f426a6fb17483b0e02f5c758989f476f4ded  src/lang/en-us.json  (41950 bytes)
+244fb36979942f3346b84368e73b1ee3ccbd2ec77654ee47fc2b6829fb1d683a  src/lang/zh-cn.json  (40378 bytes)
+4d7daed9312a6eef296082dee6241e2a616c75cde17f977fea393740480c4a73  src/lang/zh-tw.json  (40532 bytes)
+cfdad7482026f27d550b34cd78f24b03dae2604cfe1556b5199ddc6875d4917d  src/screens/Home/Views/Mylist/MusicList/ListMenu.tsx  (4869 bytes)
+faebcf6b33efcf8cfdfe3ce45ed1f004105724f21a0032558e3cd1a472604b1c  src/screens/Home/Views/Mylist/MusicList/index.tsx  (8966 bytes)
+b3e264821280cf27d465184acd409ac36a9ca290c19501f7548baae34b72bbb3  src/types/music.d.ts  (3884 bytes)
+6cac3f3bdf5aa5f41a131c2171a2d581be0df12886f9e4f6f65c2228a939a5e3  src/utils/coverFile.ts  (13049 bytes)
+49a0e41ee438ffd7a30d35f21453928f80c8f8ef949ded3acdcfb1fa8c3d866e  src/utils/coverMatch/image.ts  (4276 bytes)
+bb38a36925ab708be8c98efe2ff6cc0fb5bd12c5cea0303ba9fdabc6a1135114  src/utils/coverMatch/score.ts  (4445 bytes)
+c2e90f42543c154476c4c866e9638550b9047d643742d4e6f5c0f8e67ac03308  src/utils/localPathCheck.ts  (1694 bytes)
+a2700f84b875f3002e2d82ff7233048b4aab3900b72453762f8976f03bb75d1d  src/utils/lrcFile.ts  (8155 bytes)
+ae9ca9f42b96b8c4541d2651cf92f4b090967c8c64afb29bf0f7875f433267a7  tests/cover-match.test.mjs  (33832 bytes)
+product files hashed: 18
+
+== build artifacts cleanup ==
+index.android.bundle: absent (ok)
+res: absent (ok)
+
+== gate exit codes (from evidence logs) ==
+phase3-tsc.log: TSC_EXIT=0
+phase3-lint.log: LINT_EXIT=0
+phase3-test-cover-match.log: TEST_EXIT=0
+phase3-buildtest.log: BUILDTEST_EXIT=0
+phase3-i18n.log: I18N_EXIT=0
+phase3-verify-cover.log: A1-A4 result: 190 passed, 0 failed
+phase3-verify-static.log: A5/A6/A8/A9/UI result: 159 passed, 0 failed
+
+== evidence file SHA256 ==
+a79fa7f9dd648fd31347bf3e487f78814802ae47577967b1d0b5cd69c59fa201  i18n.log  (530 bytes)
+bdd984510fefc8ba8fe643098aa023a40524986cfebf795acfb521ad8b70ef4f  net-probe.log  (660 bytes)
+d2cda4a0f407e70301821bffdddc78a87109948fefe479a463413a3df64cae5f  phase2-build.log  (16422 bytes)
+fc1451b0993a10e49222dacd5341a27f8553f66cb9335c2c1a4bb9b4b2047991  phase2-i18n.log  (530 bytes)
+dabd76ba6984080a87052b6ef57d7f29cd21cba2d5e8888acff2081ebb27f9b6  phase2-lint.log  (1608 bytes)
+caf7b48124b866fda79ea929341403ec75243549db0c0605a4dde8c69b2bc939  phase2-snapshot.log  (11161 bytes)
+dceb49baa0f4643356f663ab48d6137ea61e5195d9aacde8d54350ab8cc4779f  phase2-test-cover-match.log  (4098 bytes)
+ff3474fe7091e4c57339753d3e3d9fd93b73748163fb2ea7ee760f7794e1f9db  phase2-test-media-match.log  (3996 bytes)
+6933b47fc3efa4d7ad7eb335bcf24c6f18def5f056220806db753c630e16b9ba  phase2-test-word-sync.log  (4300 bytes)
+fc5ad046dddf23d4b0fca16f1513aaa9a28f15045b99380b66bbf88a35c307c5  phase2-verify-awlrc.log  (20746 bytes)
+152d9098516066a1712b680d68bd24ebd1ac5b655eb1d6065d472f36ecff3fd8  phase2-verify-awlrc.mjs  (11171 bytes)
+75e94f89d1d3da8ec1b16d7f4f2ae7218c7edb9aeb2b784dd23ae44163127ed9  phase2-verify-coverfile.log  (5614 bytes)
+52e8ff41f33aefd3b39074b2ee2adb25a7ac35cd62afef072ee66b60a9964306  phase2-verify-coverfile.mjs  (19715 bytes)
+c10f9b30089b725896081aba7342ccacae193e02cfc92c8832cc1e291e515bf3  phase2-verify-lineplayer.log  (10236 bytes)
+cc45425320ad2e6e2cdd9f7ede5dba0b8b334082271595f2a71656856c8a434f  phase2-verify-lineplayer.mjs  (8171 bytes)
+775154fdd1b1ae7860f86a030b36c38d610aae5934c7b11754dc4c14bbc6de6a  phase2-verify-qrc.log  (34394 bytes)
+6adf5f4887df121dc9efefc54609d356edf102009d72fd27bec8e2b5961d742b  phase2-verify-qrc.mjs  (10331 bytes)
+bcf070a3f5595da5321659cc80c4ff11ed121e420a18365e24e97f08dd4f74c3  phase2-verify-static.log  (10160 bytes)
+9a336157a68cd8aa0035e4ca38e37984a8058d5b7573fbea87bc42105128e7cd  phase2-verify-static.mjs  (18951 bytes)
+9431866fffee84125d7531f75fb175d088c56b193b76807e1c212800f33bfb0f  phase3-buildtest.log  (409 bytes)
+db417fb71863572ce4ed18f1a6fc82085a1c4b76c73f70a005cff15954c90113  phase3-i18n.log  (356 bytes)
+f6b5eebb6b90c06879f5bfb8bd735fcd983ea5ec323f04882015331af555a60f  phase3-lint.log  (80 bytes)
+777acba6502814b416bf959e262cf619365b0083df2d771ea03250a00ec1bc71  phase3-snapshot.mjs  (5536 bytes)
+1dfb6dc36bf76008101ad3ce6089edf754efec6d44a68b53538e35ece042d30b  phase3-test-cover-match.log  (9480 bytes)
+df0f46e90afb0812386137a84b6f35f02be29dd96af1288e7b5083204a32961e  phase3-tsc.log  (58 bytes)
+4213c90822c1212a958c9520de94812bca55f9c5d57ba364cf4c2a5816de882e  phase3-verify-cover.log  (8121 bytes)
+939099583b4b679e3bcca901642439109c0b591af939655d7a972cfda21c2b62  phase3-verify-cover.mjs  (51558 bytes)
+fff1e7589fdd92b9eb4377a1a9fe66054335c844ca1cf64ce5de551a87bedabd  phase3-verify-static.log  (8612 bytes)
+420e7461aeff043fe8ed4a3d25182fccb2d01d02bbd5854ae060bec2c02229c4  phase3-verify-static.mjs  (60180 bytes)
+b4fbf3882435cd396416d61225b7fbd6a285afe624f4c0b5a2d3789582e89001  pure-logic.log  (5596 bytes)
+b431a1f4ec1f8d7cd8f63d73f66b9435a89bb33c2b361b1d311f89d72356df46  reverify.log  (2426 bytes)
+
+== snapshot result ==
+git status == 14 expected changes: true
+build artifacts removed: true
+snapshot: ok
+SNAPSHOT_EXIT=0 

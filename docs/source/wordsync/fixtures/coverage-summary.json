@@ -1,0 +1,478 @@
+[
+  {
+    "id": "jp-acg-1",
+    "tag": "日系 ACG",
+    "name": "打上花火",
+    "artist": "DAOKO 米津玄師",
+    "qq": {
+      "ok": true,
+      "picked": "打上花火 / Daoko/米津玄師",
+      "code": "0/0",
+      "qrcFlag": 1,
+      "note": "",
+      "stats": {
+        "lines": 57,
+        "wordLines": 57,
+        "wordTags": 530,
+        "chars": 665,
+        "emptyLines": 0
+      },
+      "hasTrans": true,
+      "hasRoma": true,
+      "ms": 182
+    },
+    "kg": {
+      "ok": true,
+      "picked": "打上花火 / Daoko、米津玄師",
+      "note": "",
+      "stats": {
+        "lines": 57,
+        "wordLines": 57,
+        "wordTags": 530,
+        "chars": 665,
+        "emptyLines": 0
+      },
+      "magic": "krc1",
+      "hasLanguage": true,
+      "ms": 120
+    },
+    "wy": {
+      "ok": false,
+      "picked": "打上花火 / Daoko/米津玄師",
+      "note": "无 yrc 字段（keys: sgc,sfy,qfy,transUser,lyricUser,lrc,klyric,tlyric,code）",
+      "hasYrcField": false,
+      "ms": 65
+    }
+  },
+  {
+    "id": "jp-1",
+    "tag": "日系",
+    "name": "夜に駆ける",
+    "artist": "YOASOBI",
+    "qq": {
+      "ok": true,
+      "picked": "夜に駆ける (向夜晚奔去) / YOASOBI (ヨアソビ)",
+      "code": "0/0",
+      "qrcFlag": 1,
+      "note": "",
+      "stats": {
+        "lines": 69,
+        "wordLines": 69,
+        "wordTags": 724,
+        "chars": 741,
+        "emptyLines": 0
+      },
+      "hasTrans": true,
+      "hasRoma": true,
+      "ms": 192
+    },
+    "kg": {
+      "ok": true,
+      "picked": "夜に駆ける / YOASOBI",
+      "note": "",
+      "stats": {
+        "lines": 88,
+        "wordLines": 88,
+        "wordTags": 722,
+        "chars": 738,
+        "emptyLines": 0
+      },
+      "magic": "krc1",
+      "hasLanguage": true,
+      "ms": 113
+    },
+    "wy": {
+      "ok": false,
+      "picked": "夜に駆ける / YOASOBI",
+      "note": "无 yrc 字段（keys: sgc,sfy,qfy,transUser,lyricUser,lrc,klyric,tlyric,code）",
+      "hasYrcField": false,
+      "ms": 65
+    }
+  },
+  {
+    "id": "cn-1",
+    "tag": "华语",
+    "name": "晴天",
+    "artist": "周杰伦",
+    "qq": {
+      "ok": true,
+      "picked": "晴天 / 周杰伦",
+      "code": "0/0",
+      "qrcFlag": 1,
+      "note": "",
+      "stats": {
+        "lines": 63,
+        "wordLines": 63,
+        "wordTags": 602,
+        "chars": 653,
+        "emptyLines": 0
+      },
+      "hasTrans": false,
+      "hasRoma": false,
+      "ms": 161
+    },
+    "kg": {
+      "ok": true,
+      "picked": "晴天 / 周杰伦",
+      "note": "",
+      "stats": {
+        "lines": 63,
+        "wordLines": 63,
+        "wordTags": 602,
+        "chars": 651,
+        "emptyLines": 0
+      },
+      "magic": "krc1",
+      "hasLanguage": false,
+      "ms": 88
+    },
+    "wy": {
+      "ok": false,
+      "picked": "晴天 / Jay",
+      "note": "无 yrc 字段（keys: sgc,sfy,qfy,aiMark,lrc,klyric,tlyric,code）",
+      "hasYrcField": false,
+      "ms": 62
+    }
+  },
+  {
+    "id": "cn-yue-1",
+    "tag": "粤语",
+    "name": "富士山下",
+    "artist": "陈奕迅",
+    "qq": {
+      "ok": true,
+      "picked": "富士山下 / 陈奕迅",
+      "code": "0/0",
+      "qrcFlag": 1,
+      "note": "",
+      "stats": {
+        "lines": 72,
+        "wordLines": 72,
+        "wordTags": 564,
+        "chars": 571,
+        "emptyLines": 0
+      },
+      "hasTrans": false,
+      "hasRoma": true,
+      "ms": 158
+    },
+    "kg": {
+      "ok": true,
+      "picked": "富士山下 / 陈奕迅",
+      "note": "",
+      "stats": {
+        "lines": 73,
+        "wordLines": 73,
+        "wordTags": 565,
+        "chars": 575,
+        "emptyLines": 0
+      },
+      "magic": "krc1",
+      "hasLanguage": true,
+      "ms": 104
+    },
+    "wy": {
+      "ok": true,
+      "picked": "富士山下 / 陈奕迅",
+      "note": "",
+      "stats": {
+        "lines": 63,
+        "wordLines": 63,
+        "wordTags": 785,
+        "chars": 1188,
+        "emptyLines": 0
+      },
+      "hasYrcField": true,
+      "hasYtlrc": false,
+      "hasYromalrc": true,
+      "ms": 77
+    }
+  },
+  {
+    "id": "cn-2",
+    "tag": "华语民谣",
+    "name": "成都",
+    "artist": "赵雷",
+    "qq": {
+      "ok": true,
+      "picked": "成都 / 赵雷",
+      "code": "0/0",
+      "qrcFlag": 1,
+      "note": "",
+      "stats": {
+        "lines": 58,
+        "wordLines": 58,
+        "wordTags": 479,
+        "chars": 482,
+        "emptyLines": 0
+      },
+      "hasTrans": false,
+      "hasRoma": false,
+      "ms": 45
+    },
+    "kg": {
+      "ok": true,
+      "picked": "成都 / 赵雷",
+      "note": "",
+      "stats": {
+        "lines": 58,
+        "wordLines": 58,
+        "wordTags": 477,
+        "chars": 482,
+        "emptyLines": 0
+      },
+      "magic": "krc1",
+      "hasLanguage": true,
+      "ms": 19
+    },
+    "wy": {
+      "ok": true,
+      "picked": "成都 / 赵雷",
+      "note": "",
+      "stats": {
+        "lines": 57,
+        "wordLines": 57,
+        "wordTags": 388,
+        "chars": 514,
+        "emptyLines": 0
+      },
+      "hasYrcField": true,
+      "hasYtlrc": false,
+      "hasYromalrc": false,
+      "ms": 68
+    }
+  },
+  {
+    "id": "en-1",
+    "tag": "欧美",
+    "name": "Blinding Lights",
+    "artist": "The Weeknd",
+    "qq": {
+      "ok": true,
+      "picked": "Blinding Lights / The Weeknd",
+      "code": "0/0",
+      "qrcFlag": 1,
+      "note": "",
+      "stats": {
+        "lines": 49,
+        "wordLines": 49,
+        "wordTags": 295,
+        "chars": 1424,
+        "emptyLines": 0
+      },
+      "hasTrans": true,
+      "hasRoma": false,
+      "ms": 46
+    },
+    "kg": {
+      "ok": true,
+      "picked": "Blinding Lights / The Weeknd",
+      "note": "",
+      "stats": {
+        "lines": 49,
+        "wordLines": 49,
+        "wordTags": 295,
+        "chars": 1424,
+        "emptyLines": 0
+      },
+      "magic": "krc1",
+      "hasLanguage": true,
+      "ms": 37
+    },
+    "wy": {
+      "ok": true,
+      "picked": "Blinding Lights / The Weeknd",
+      "note": "",
+      "stats": {
+        "lines": 38,
+        "wordLines": 38,
+        "wordTags": 307,
+        "chars": 1434,
+        "emptyLines": 0
+      },
+      "hasYrcField": true,
+      "hasYtlrc": true,
+      "hasYromalrc": false,
+      "ms": 49
+    }
+  },
+  {
+    "id": "en-2",
+    "tag": "欧美",
+    "name": "Shape of You",
+    "artist": "Ed Sheeran",
+    "qq": {
+      "ok": true,
+      "picked": "Shape of You / Ed Sheeran",
+      "code": "0/0",
+      "qrcFlag": 1,
+      "note": "",
+      "stats": {
+        "lines": 92,
+        "wordLines": 92,
+        "wordTags": 703,
+        "chars": 2957,
+        "emptyLines": 0
+      },
+      "hasTrans": true,
+      "hasRoma": false,
+      "ms": 56
+    },
+    "kg": {
+      "ok": true,
+      "picked": "Shape of You / Ed Sheeran",
+      "note": "",
+      "stats": {
+        "lines": 91,
+        "wordLines": 91,
+        "wordTags": 676,
+        "chars": 2932,
+        "emptyLines": 0
+      },
+      "magic": "krc1",
+      "hasLanguage": true,
+      "ms": 24
+    },
+    "wy": {
+      "ok": false,
+      "picked": "Shape of You / Ed Sheeran",
+      "note": "无 yrc 字段（keys: sgc,sfy,qfy,transUser,lrc,klyric,tlyric,code）",
+      "hasYrcField": false,
+      "ms": 55
+    }
+  },
+  {
+    "id": "jp-obscure-1",
+    "tag": "冷门日文",
+    "name": "となりっこいなかっこ",
+    "artist": "佐仓绫音",
+    "qq": {
+      "ok": true,
+      "picked": "となりっこいなかっこ (乡间邻人日常) / 佐仓绫音/阿澄佳奈/新谷良子",
+      "code": "0/0",
+      "qrcFlag": 1,
+      "note": "",
+      "stats": {
+        "lines": 56,
+        "wordLines": 56,
+        "wordTags": 521,
+        "chars": 521,
+        "emptyLines": 0
+      },
+      "hasTrans": true,
+      "hasRoma": true,
+      "ms": 44
+    },
+    "kg": {
+      "ok": true,
+      "picked": "となりっこいなかっこ / 佐倉綾音、新谷良子、阿澄佳奈",
+      "note": "",
+      "stats": {
+        "lines": 56,
+        "wordLines": 56,
+        "wordTags": 487,
+        "chars": 489,
+        "emptyLines": 0
+      },
+      "magic": "krc1",
+      "hasLanguage": true,
+      "ms": 46
+    },
+    "wy": {
+      "ok": true,
+      "picked": "となりっこいなかっこ / 佐倉綾音/阿澄佳奈/新谷良子",
+      "note": "",
+      "stats": {
+        "lines": 30,
+        "wordLines": 30,
+        "wordTags": 463,
+        "chars": 465,
+        "emptyLines": 0
+      },
+      "hasYrcField": true,
+      "hasYtlrc": true,
+      "hasYromalrc": true,
+      "ms": 76
+    }
+  },
+  {
+    "id": "jp-obscure-2",
+    "tag": "冷门日文",
+    "name": "雪のエルフィンリート",
+    "artist": "Ceui",
+    "qq": {
+      "ok": true,
+      "picked": "雪のエルフィンリート / 桃園にな",
+      "code": "0/0",
+      "qrcFlag": 1,
+      "note": "",
+      "stats": {
+        "lines": 46,
+        "wordLines": 46,
+        "wordTags": 433,
+        "chars": 481,
+        "emptyLines": 0
+      },
+      "hasTrans": true,
+      "hasRoma": true,
+      "ms": 42
+    },
+    "kg": {
+      "ok": true,
+      "picked": "雪のエルフィンリート / 桃園にな",
+      "note": "",
+      "stats": {
+        "lines": 46,
+        "wordLines": 46,
+        "wordTags": 447,
+        "chars": 462,
+        "emptyLines": 0
+      },
+      "magic": "krc1",
+      "hasLanguage": true,
+      "ms": 145
+    },
+    "wy": {
+      "ok": true,
+      "picked": "雪のエルフィンリート / 桃園にな",
+      "note": "",
+      "stats": {
+        "lines": 46,
+        "wordLines": 46,
+        "wordTags": 813,
+        "chars": 843,
+        "emptyLines": 0
+      },
+      "hasYrcField": true,
+      "hasYtlrc": true,
+      "hasYromalrc": true,
+      "ms": 74
+    }
+  },
+  {
+    "id": "jp-obscure-3",
+    "tag": "冷门日文",
+    "name": "さいきょうのあそび",
+    "artist": "小岩井ことり",
+    "qq": {
+      "ok": false,
+      "picked": "さいきょうのあそび / 小岩井ことり/佐仓绫音",
+      "code": "0/0",
+      "qrcFlag": 0,
+      "note": "无 lyric 字段（可能无版权/无歌词）",
+      "ms": 44
+    },
+    "kg": {
+      "ok": false,
+      "picked": "さいきょうのあそび / 小岩井ことり、佐倉綾音",
+      "note": "无歌词候选（search status=200 errcode=200）"
+    },
+    "wy": {
+      "ok": false,
+      "picked": "さいきょうのあそび / 小岩井ことり/佐倉綾音",
+      "note": "无 yrc 字段（keys: sgc,sfy,qfy,transUser,lyricUser,lrc,klyric,tlyric,code）",
+      "hasYrcField": false,
+      "ms": 65
+    }
+  }
+]
