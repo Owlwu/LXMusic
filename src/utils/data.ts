@@ -183,6 +183,12 @@ export const removeListMusics = async(ids: string[]): Promise<void> => {
 }
 
 export const getLyric = async(musicInfo: LX.Music.MusicInfo) => getData<LX.Music.LyricInfo>(`${storageDataPrefix.lyric}${musicInfo.id}`).then(lrcInfo => lrcInfo ?? { lyric: '' })
+export const getLyricOffset = async(id: string) => getData<number>(`${storageDataPrefix.lyricOffset}${id}`)
+export const saveLyricOffset = async(id: string, offset: number) => {
+  const key = `${storageDataPrefix.lyricOffset}${id}`
+  if (offset === 0) await removeData(key)
+  else await saveData(key, offset)
+}
 export const saveLyric = async(musicInfo: LX.Music.MusicInfo, lyricInfo: LX.Music.LyricInfo) => saveData(`${storageDataPrefix.lyric}${musicInfo.id}`, lyricInfo)
 export const clearLyric = async(keys?: string[]) => {
   if (!keys) keys = (await getAllKeys()).filter(key => key.startsWith(storageDataPrefix.lyric))

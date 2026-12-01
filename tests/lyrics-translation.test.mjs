@@ -564,6 +564,67 @@ lyricPlugin.setLyric('')
 lyricPlugin.seekPaused(10000)
 check('无歌词时暂停定位为空', lyricPlugin.useLrcPlay(false).text, '')
 
+console.log('\n== 歌词时间微调 ==')
+
+const offsetTestModules = {
+  'plugins/lyric': 'lyricPlugin',
+  'core/desktopLyric': 'desktopLyric',
+  'plugins/player': 'player',
+  'store/player/state': 'playerState',
+  'store/setting/state': 'settingState',
+  'plugins/player/utils': 'playerUtils',
+  'utils/data': 'offsetStorage',
+}
+fs.writeFileSync(path.join(moduleDir, 'lyricCore.ts'), readSrc('core/lyric.ts')
+  .replace(/from '@\/([^']+)'/g, (_, alias) => `from './${offsetTestModules[alias]}.ts'`))
+fs.writeFileSync(path.join(moduleDir, 'playerState.ts'), readSrc('store/player/state.ts'))
+fs.writeFileSync(path.join(moduleDir, 'settingState.ts'), 'export default { setting: {} }')
+fs.writeFileSync(path.join(moduleDir, 'player.ts'), 'export const getPosition = async() => 19.8')
+fs.writeFileSync(path.join(moduleDir, 'playerUtils.ts'), 'export const updateNowPlayingTitles = async() => {}')
+fs.writeFileSync(path.join(moduleDir, 'desktopLyric.ts'), [
+  'playDesktopLyric', 'setDesktopLyric', 'pauseDesktopLyric', 'setDesktopLyricPlaybackRate',
+  'toggleDesktopLyricTranslation', 'toggleDesktopLyricRoma',
+].map(name => `export const ${name} = async() => {}`).join('\n'))
+fs.writeFileSync(path.join(moduleDir, 'offsetStorage.ts'), `
+const offsets = new Map()
+export const getLyricOffset = async(id) => offsets.get(id) ?? null
+export const saveLyricOffset = async(id, value) => {
+  await new Promise(resolve => setTimeout(resolve, value === 100 ? 5 : 0))
+  offsets.set(id, value)
+}
+`)
+const lyricCore = await load('lyricCore')
+const { default: playerState } = await load('playerState')
+Reflect.defineProperty(globalThis, 'app_event', { configurable: true, value: { lyricOffsetUpdate() {} } })
+Reflect.defineProperty(globalThis, 'window', {
+  configurable: true,
+  value: { requestAnimationFrame: callback => setTimeout(callback, 16), cancelAnimationFrame: clearTimeout },
+})
+playerState.musicInfo.lrc = '[offset:50]\n[00:10.000]first\n[00:20.000]second\n[00:30.000]last'
+playerState.progress.nowPlayTime = 19.8
+playerState.musicInfo.id = 'first-song'
+await lyricCore.setLyric()
+check('首次播放使用原始歌词时间', lyricPlugin.useLrcPlay(false).text, 'first')
+await Promise.all([lyricCore.adjustLyricOffset('first-song', 100), lyricCore.adjustLyricOffset('first-song', 100)])
+check('暂停时连续提前立即更新歌词行，歌曲进度不变', [lyricPlugin.useLrcPlay(false).text, playerState.progress.nowPlayTime], ['second', 19.8])
+lyricCore.stop()
+playerState.musicInfo.id = 'other-song'
+await lyricCore.setLyric()
+check('切歌后使用该歌曲自己的微调值', [playerState.lyricOffset.value, lyricPlugin.useLrcPlay(false).text], [0, 'first'])
+lyricCore.stop()
+playerState.musicInfo.id = 'first-song'
+await lyricCore.setLyric()
+check('返回歌曲后恢复最后一次保存的微调值', [playerState.lyricOffset.value, lyricPlugin.useLrcPlay(false).text], [200, 'second'])
+playerState.isPlay = true
+await lyricCore.adjustLyricOffset('first-song', -300)
+check('播放时延后歌词并返回前一行', lyricPlugin.useLrcPlay(false).text, 'first')
+lyricCore.pause()
+playerState.isPlay = false
+await lyricCore.adjustLyricOffset('first-song', null)
+check('恢复原始时间后微调值归零', playerState.lyricOffset.value, 0)
+Reflect.deleteProperty(globalThis, 'app_event')
+Reflect.deleteProperty(globalThis, 'window')
+
 // ---------------------------------------------------------------- §6 接线静态检查
 
 console.log('\n== §6 接线：provider/超时/类型/默认值/i18n ==')

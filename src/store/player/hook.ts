@@ -1,6 +1,6 @@
 import { isActive } from '@/utils/tools'
 import { AppState } from 'react-native'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import state, { type InitState } from './state'
 import { info } from '@/utils/runtimeLog'
 
@@ -16,6 +16,14 @@ export const usePlayerMusicInfo = () => {
 
   return value
 }
+
+const subscribeLyricOffset = (notify: () => void) => {
+  global.app_event.on('lyricOffsetUpdate', notify)
+  return () => { global.app_event.off('lyricOffsetUpdate', notify) }
+}
+const getLyricOffset = () => state.lyricOffset
+
+export const useLyricOffset = () => useSyncExternalStore(subscribeLyricOffset, getLyricOffset)
 
 export const usePlayMusicInfo = () => {
   const [value, update] = useState(state.playMusicInfo)

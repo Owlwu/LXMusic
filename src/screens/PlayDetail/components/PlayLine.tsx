@@ -7,6 +7,7 @@ import { useTheme } from '@/store/theme/hook'
 import { BorderWidths } from '@/theme'
 import { formatPlayTime2 } from '@/utils'
 import { Icon } from '@/components/common/Icon'
+import { useLyricOffset } from '@/store/player/hook'
 
 
 export interface PlayLineType {
@@ -28,6 +29,7 @@ export default forwardRef<PlayLineType, PlayLineProps>(({ onPlayLine }, ref) => 
   const [listLayoutInfo, setListLayoutInfo] = useState<{ spaceHeight: number, lineHeights: number[] }>({ spaceHeight: 0, lineHeights: [] })
   const [lyricLines, setLyricLines] = useState<Lines>([])
   const [visible, setVisible] = useState(false)
+  const offset = useLyricOffset()?.value ?? 0
   const opsAnim = useRef<Animated.Value>(
     new Animated.Value(0),
   ).current
@@ -63,29 +65,25 @@ export default forwardRef<PlayLineType, PlayLineProps>(({ onPlayLine }, ref) => 
     },
   }))
 
-  const handlePlayLine = () => {
-    onPlayLine(time / 1000)
-  }
-
   if (!scrollInfo || !visible) return null
-  const offset = scrollInfo.contentOffset.y + scrollInfo.layoutMeasurement.height * 0.4
+  const scrollOffset = scrollInfo.contentOffset.y + scrollInfo.layoutMeasurement.height * 0.4
   let lineOffset = listLayoutInfo.spaceHeight
   let targetLineNum = -1
   for (let line = 0; line < listLayoutInfo.lineHeights.length; line++) {
     lineOffset += listLayoutInfo.lineHeights[line]
-    if (lineOffset < offset) continue
+    if (lineOffset < scrollOffset) continue
     targetLineNum = line
     break
   }
   if (targetLineNum == -1) targetLineNum = listLayoutInfo.lineHeights.length - 1
-  const time = lyricLines[targetLineNum]?.time ?? 0
-  const timeLabel = formatPlayTime2(time / 1000)
+  const time = Math.max(0, (lyricLines[targetLineNum]?.time ?? 0) - offset) / 1000
+  const timeLabel = formatPlayTime2(time)
   return (
     <Animated.View style={{ ...styles.playLine, opacity: opsAnim }}>
       <Text style={styles.label} color={theme['c-primary-font']} size={13}>{timeLabel}</Text>
       <View style={styles.lineContent}>
         <View style={{ ...styles.line, borderBottomColor: theme['c-primary-alpha-700'] }} />
-        <TouchableOpacity style={styles.button} onPress={handlePlayLine}>
+        <TouchableOpacity style={styles.button} onPress={() => { onPlayLine(time) }}>
           <Icon name="play" color={theme['c-button-font']} size={18} />
         </TouchableOpacity>
       </View>

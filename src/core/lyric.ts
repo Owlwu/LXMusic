@@ -17,9 +17,13 @@ import {
   toggleDesktopLyricRoma,
 } from '@/core/desktopLyric'
 import { getPosition } from '@/plugins/player'
-import playerState from '@/store/player/state'
+import playerState, { getCurrentLyricOffset } from '@/store/player/state'
 import settingState from '@/store/setting/state'
 import { updateNowPlayingTitles } from '@/plugins/player/utils'
+import { getLyricOffset, saveLyricOffset } from '@/utils/data'
+
+let lyricRevision = 0
+let pendingOffsetSave = Promise.resolve()
 
 /**
  * init lyric
@@ -48,7 +52,7 @@ const handleSetLyric = async(lyric: string, translation = '', romalrc = '') => {
  * @param time play time
  */
 export const handlePlay = (time: number) => {
-  lrcPlay(time)
+  lrcPlay(time + getCurrentLyricOffset())
   void playDesktopLyric(time)
 }
 
@@ -64,7 +68,10 @@ export const pause = () => {
  * stop lyric
  */
 export const stop = () => {
+  lyricRevision++
+  playerState.lyricOffset = null
   void handleSetLyric('')
+  global.app_event.lyricOffsetUpdate()
 }
 
 /**
@@ -75,11 +82,7 @@ export const setPlaybackRate = async(playbackRate: number) => {
   lrcSetPlaybackRate(playbackRate)
   await setDesktopLyricPlaybackRate(playbackRate)
   if (playerState.isPlay) {
-    setTimeout(() => {
-      void getPosition().then((position) => {
-        handlePlay(position * 1000)
-      })
-    })
+    setTimeout(play)
   }
 }
 
@@ -106,20 +109,46 @@ export const toggleRoma = async(isShowLyricRoma: boolean) => {
 }
 
 export const updatePausedLyricPosition = (time: number) => {
-  if (playerState.musicInfo.id && !playerState.isPlay) seekPaused(time * 1000)
+  if (playerState.musicInfo.id && !playerState.isPlay) seekPaused(time * 1000 + getCurrentLyricOffset())
 }
 
 export const play = () => {
+  const revision = lyricRevision
   void getPosition().then((position) => {
+    if (!playerState.isPlay || lyricRevision !== revision) return
     handlePlay(position * 1000)
   })
 }
 
+export const adjustLyricOffset = async(id: string, delta: number | null) => {
+  const offset = playerState.lyricOffset
+  if (id !== playerState.musicInfo.id || id !== offset?.id) return
+  const value = delta === null ? 0 : offset.value + delta
+  if (value === offset.value) return
+
+  playerState.lyricOffset = { id, value }
+  global.app_event.lyricOffsetUpdate()
+  if (playerState.isPlay) play()
+  else updatePausedLyricPosition(playerState.progress.nowPlayTime)
+
+  const save = pendingOffsetSave.then(async() => saveLyricOffset(id, value))
+  pendingOffsetSave = save.catch(() => {})
+  return save
+}
 
 export const setLyric = async() => {
-  if (!playerState.musicInfo.id) return
-  const { lrc, tlrc, rlrc } = playerState.musicInfo
+  const { id, lrc, tlrc, rlrc } = playerState.musicInfo
+  if (!id) return
+  const revision = ++lyricRevision
+  if (lrc && playerState.lyricOffset?.id !== id) {
+    await pendingOffsetSave
+    const value = await getLyricOffset(id).catch(() => null)
+    if (revision !== lyricRevision || playerState.musicInfo.id !== id) return
+    playerState.lyricOffset = { id, value: value !== null && Number.isSafeInteger(value) ? value : 0 }
+    global.app_event.lyricOffsetUpdate()
+  }
   await handleSetLyric(lrc ?? '', tlrc ?? '', rlrc ?? '')
+  if (revision !== lyricRevision || playerState.musicInfo.id !== id) return
 
   if (playerState.isPlay) play()
   else updatePausedLyricPosition(playerState.progress.nowPlayTime)

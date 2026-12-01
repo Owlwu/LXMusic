@@ -36,6 +36,7 @@ export interface InitState {
   }
 
   lastLyric: string | undefined
+  lyricOffset: { id: string, value: number } | null
 }
 
 const state: InitState = {
@@ -81,7 +82,13 @@ const state: InitState = {
   },
 
   lastLyric: undefined,
+  lyricOffset: null,
 }
 
+
+export const getCurrentLyricOffset = () => {
+  const offset = state.lyricOffset
+  return offset?.id === state.musicInfo.id ? offset.value : 0
+}
 
 export default state

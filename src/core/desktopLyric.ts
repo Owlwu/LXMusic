@@ -23,7 +23,7 @@ import {
   onPositionChange,
 } from '@/utils/nativeModules/lyricDesktop'
 import settingState from '@/store/setting/state'
-import playerState from '@/store/player/state'
+import playerState, { getCurrentLyricOffset } from '@/store/player/state'
 import { tranditionalize } from '@/utils/simplify-chinese-main'
 import { getPosition } from '@/plugins/player'
 export {
@@ -58,7 +58,7 @@ export const showDesktopLyric = async() => {
   await setLyric(lrc, tlrc, rlrc)
   if (playerState.isPlay && !global.lx.gettingUrlId) {
     void getPosition().then(position => {
-      void play(position * 1000)
+      void playDesktopLyric(position * 1000)
     })
   }
 }
@@ -67,7 +67,7 @@ export const hideDesktopLyric = async() => {
   return hideDesktopLyricView()
 }
 
-export const playDesktopLyric = play
+export const playDesktopLyric = async(time: number) => play(time + getCurrentLyricOffset())
 export const pauseDesktopLyric = pause
 export const setDesktopLyric = setLyric
 export const setDesktopLyricPlaybackRate = setPlaybackRate
@@ -108,7 +108,7 @@ export const showRemoteLyric = async(isSend: boolean) => {
     await setLyric(lrc, tlrc, rlrc)
     if (playerState.isPlay && !global.lx.gettingUrlId) {
       void getPosition().then(position => {
-        void play(position * 1000)
+        void playDesktopLyric(position * 1000)
       })
     }
   }

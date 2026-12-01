@@ -42,6 +42,7 @@ export const storageDataPrefix = {
   listPrevSelectId: '@list_prev_select_id',
 
   lyric: '@lyric__',
+  lyricOffset: '@lyric_offset__',
   musicVolume: '@music_volume__',
   playInfo: '@play_info',
 

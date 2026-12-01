@@ -4,6 +4,7 @@ import Popup, { type PopupType, type PopupProps } from '@/components/common/Popu
 import { useI18n } from '@/lang'
 
 import SettingLyricProgress from './settings/SettingLyricProgress'
+import SettingLyricOffset from './settings/SettingLyricOffset'
 import SettingVolume from './settings/SettingVolume'
 import SettingMusicVolume from './settings/SettingMusicVolume'
 import SettingPlaybackRate from './settings/SettingPlaybackRate'
@@ -45,6 +46,7 @@ export default forwardRef<SettingPopupType, SettingPopupProps>(({ direction, ...
           <ScrollView>
             <View onStartShouldSetResponder={() => true}>
               <SettingLyricProgress />
+              <SettingLyricOffset />
               <SettingVolume />
               <SettingMusicVolume />
               <SettingPlaybackRate />
