@@ -1,6 +1,6 @@
 # DEVELOPMENT.md — 安装、运行、构建、打包
 
-> 本地构建所需的一切。命令来自 `package.json`（版本 `2.12.6`）。
+> 在 `lx-music-desktop/` 执行本页的 npm 命令。应用版本、Electron 依赖和可用脚本见 [package.json](../package.json)。
 > **Node `>= 22`、npm `>= 8.5.2`（硬性 `engines`）。**
 
 ## 环境
@@ -9,7 +9,7 @@
   重建原生依赖（`better-sqlite3`、`bufferutil`、`utf-8-validate`），需要可用的 C++ 工具链或预编译缓存。
 - GitHub fork 依赖（`eslint-formatter-friendly`、`spinnies`、`webpack-hot-middleware` 等）在
   `package.json` 里按 commit 锁定，安装时需要 GitHub 访问。
-- renderer 的 browserslist 目标为 Electron 22.3.0（转译目标），运行时是 Electron 40.9.2。
+- `browserslist` 记录 renderer 的转译目标，`devDependencies.electron` 记录运行时版本。
 - **开发/CI 环境若注入 `ELECTRON_RUN_AS_NODE=1`，Electron 会以纯 Node 运行并抛
   `Not running in an Electron environment!`。** `build-config/runner-dev.js` 已在启动子进程前
   显式移除该变量；如果你自己写脚本启动 `dist/main.js`，请同样处理。
@@ -42,21 +42,22 @@ npm run build:main          # 仅主进程
 npm run build:renderer      # 仅主窗口
 npm run build:renderer-lyric
 ```
-`npm run build` 是 `pack:*` / `publish:*` 的前置步骤。
+直接调用打包脚本时先生成 `dist/`。例如 Windows x64 安装包脚本已包含构建，便携版脚本需先运行 `npm run build`。
 
 ## 打包
 
 `build-config/build-pack.js` 从 argv 读取 `target= arch= type= [publish=]` 并调用 electron-builder。
 
 ```
-npm run pack                    # win x64 setup（含 build）
+npm run pack:win:setup:x64      # Windows x64 安装包（含 build）
+npm run build
+npm run pack:win:portable:x64   # Windows x64 便携包
 npm run pack:win                # win 全部：setup x86_64/x64/x86/arm64 + 7z
-npm run pack:win:portable       # portable
 npm run pack:linux              # deb(amd64/arm64/armv7l) + appImage + rpm + pacman
 npm run pack:mac                # dmg x64 + arm64
 npm run pack:dir                # 未打包目录
 ```
-`publish:*` 变体加 `publish=always`（上传 release）；`win7_*` 为旧版 Windows 构建。
+Windows 产物位于桌面子项目的 `build/`。签名见 [签名配置](../build-config/signing/README.md)。自动发布脚本的目标配置需迁移到当前单仓库后再使用。
 
 ## Lint
 
@@ -68,8 +69,6 @@ npm run lint:fix    # 自动修复并写回源文件
 
 ## 其他脚本
 - `npm run build:theme` — `node src/common/theme/createThemes.js` 重新生成主题
-- `npm run dp` / `npm run up` — 走 `127.0.0.1:2081` 代理安装/打包
-- `npm run publish` — 发布流程（`node publish`）
 
 ## Bundle 与产物（webpack）
 
@@ -119,12 +118,12 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/music-file-sync.test.t
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/music-file-fs.test.ts
 ~~~
 
-全量入口会发现 [tests/](../tests/) 中的所有 `.test.ts` 脚本，包括同步、批量匹配、歌词、封面和本地歌曲移除。文件同步测试需要在桌面端同级检出移动端仓库，以检查两端的 `diff.ts` 是否一致。
+全量入口会发现 [tests/](../tests/) 中的所有 `.test.ts` 脚本。文件同步测试会读取同级的 `lx-music-mobile/`，以检查两端的 `diff.ts` 是否一致。
 
 ## 校验与 CI
 
 - 应用代码交付前运行 `npm run lint` 和 `npm run build`；涉及有业务测试覆盖的路径时运行 `npm test` 或对应单项。
-- [PR 工作流](../.github/workflows/build-test.yml) 使用 Node 22，执行 `npm ci`、`npm run lint`、`npm run build`。业务测试由本地单独运行。
+- 当前单仓库使用本地校验。子项目内的 [旧 PR 工作流](../.github/workflows/build-test.yml) 可供后续迁移参考。
 - 需要验证窗口或播放行为时，用 `npm run dev` 手动走查。
 
 ## Git 提交

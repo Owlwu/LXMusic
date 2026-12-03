@@ -1,8 +1,10 @@
 # DEVELOPMENT
 
+在 `lx-music-mobile/` 执行本页的 npm 命令。
+
 ## 前置条件
-- Node.js `>= 18`（CI 用 Node 20），npm `>= 8.5.2`
-- Android SDK + JDK（Gradle 8.8，`android/local.properties` 指向 SDK）
+- Node.js 版本见 [package.json](../package.json) 和 [.nvmrc](../.nvmrc)。业务测试另有版本要求。
+- Android SDK 和 JDK 17。Gradle 使用项目内的 Wrapper，SDK 路径可由 `android/local.properties` 指定。
 - 已连接的 Android 设备或模拟器（`run-android` 需要）
 - 不需要 iOS 工具链
 
@@ -32,7 +34,7 @@ Metro 按扩展名顺序解析平台文件（`babel.config.js` / `metro.config.j
 | `npm run clear` | `cd android && gradlew.bat clean` |
 | `npm run clear:full` | 深度清理（保留 keystore 配置） |
 | `npm run bundle-android` | 把 JS 打进 `android/app/src/main/assets/index.android.bundle` |
-| `npm run build-test` | 在仓库根输出 `index.android.bundle`（CI 校验用） |
+| `npm run build-test` | 在移动子项目根目录输出 `index.android.bundle` 以校验 Metro 构建 |
 | `npm run build:theme` | `node src/theme/themes/createThemes.js`（重新生成主题） |
 
 > release 签名依赖 `android/keystore.properties`（git-ignored）与 keystore 文件。
@@ -63,12 +65,9 @@ node tests/lyrics-translation.test.mjs
 node tests/music-sidecar.test.mjs
 ```
 
-## CI（GitHub Actions）
-| 工作流 | 作用 |
-| --- | --- |
-| [PR 构建校验](../.github/workflows/build-test.yml) | 使用 Node 20，执行 `npm ci`、`npm run lint`、`npm run build-test`。类型检查和业务测试由本地单独运行。 |
-| `release.yml` / `beta-pack.yml` | release / beta 打包 |
-| `publish-version-info.yml` | 发布版本信息（上游用；本 fork 已无应用内更新检查） |
+## 打包与 CI
+
+当前单仓库使用本地校验和打包。子项目保留 [旧工作流](../.github/workflows/) 供迁移参考。签名、产物目录及安装说明见 [Android 打包手册](../如何打包成可以在android手机上直接安装的安装包操作手册.md)。
 
 ## 原生（android/）
 - `android/build.gradle` 将 Track Player 和本地媒体元数据模块的 `androidx.media3` 依赖统一到 1.9.0，用于修复部分 FLAC 播放停顿。该版本要求 API 23 或更高。

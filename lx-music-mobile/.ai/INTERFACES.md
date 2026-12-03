@@ -81,7 +81,7 @@
 
 ## 2. 同步客户端（`src/plugins/sync/`）
 
-连接用户自建的同步服务端（由桌面端提供，不在本仓库）。
+连接用户自建的同步服务端。服务端实现位于[桌面端同步模块](../../lx-music-desktop/src/main/modules/sync/)。
 
 - 传输：**HTTP** `hello` → `id` → `auth`（凭据 AES 加密，服务端公钥 RSA 包裹）→ 之后升级为
   **WebSocket**，RPC 用 `message2call`（`plugins/sync/utils.ts`）

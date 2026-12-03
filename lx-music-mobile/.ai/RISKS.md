@@ -15,8 +15,7 @@
 
 ## 2. 同步
 - `src/plugins/sync/` 连接**用户自建的桌面端服务**（HTTP + WebSocket `message2call`）。协议在
-  `client/modules/base/message2call.ts`、版本常量在 `plugins/sync/constants.ts`；仓库内**没有服务端实现**，
-  改协议必须与桌面端一起改。
+  `client/modules/base/message2call.ts`，版本常量在 `plugins/sync/constants.ts`。改协议时同时检查[桌面端服务端实现](../../lx-music-desktop/src/main/modules/sync/)。
 - 认证 AES + RSA（`client/auth.ts`），密钥处理不一致会静默失败。
 - `connectServer()` **失败时 reject**（与桌面端 `client/index.ts` 契约一致）。所有调用点必须 `.catch`
   （启动自动连接 + 设置页开关）。未捕获的拒绝会以 LogBox 形式弹给用户；`hello` 最长可能等 10s。

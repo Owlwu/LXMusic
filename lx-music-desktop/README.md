@@ -4,16 +4,15 @@
 
 <p align="center">一个基于 Electron &amp; Vue 开发的<b>纯本地音乐播放器</b></p>
 
-## 本分支说明
+## 桌面端说明
 
-本仓库是 [lx-music-desktop](https://github.com/lyswhut/lx-music-desktop) 的**个人精简分支**，已移除在线音源、在线歌单与数据抓取等在线能力，
-只保留本地音乐播放、跨端同步，以及为本地歌曲补全歌词/封面的在线匹配：
+这是 [LXMusic 单仓库](../README.md) 的桌面端，源自上游 [lx-music-desktop](https://github.com/lyswhut/lx-music-desktop)。当前提供本地播放、跨端同步和本地歌曲的歌词与封面匹配。
 
 - 播放本地音频（mp3 / flac / ogg / oga / wav / m4a），读取内嵌或同名歌词/封面
 - 在线歌词/封面匹配：为本地歌曲补全缺失的歌词与封面（只取歌词/封面元数据，不提供在线音源）
 - 我的列表：文件夹递归导入、排序、查重、导入导出 `.lxmc`
 - 桌面歌词、均衡器/卷积混响、变速变调、全局快捷键、系统托盘
-- 与 [lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) 的跨端同步：列表 / 不喜欢列表 /
+- 与 [Android 端](../lx-music-mobile/) 的跨端同步：列表 / 不喜欢列表 /
   **本地音乐文件同步**（把 PC 上已下载好的音乐文件同步到手机）
 
 **已移除**：在线音源（酷我/酷狗/QQ/网易云/咪咕等）、搜索、排行榜、在线歌单与歌单详情、评论、
@@ -28,13 +27,7 @@
 - TypeScript + Webpack 5
 - better-sqlite3（数据）、undici（请求）
 
-已支持的平台：
-
-- Windows 7 及以上（主要目标）
-- Linux
-- macOS
-
-*移动版项目地址：https://github.com/lyswhut/lx-music-mobile*
+日常验收以 Windows 11 为准。构建脚本也提供 Linux 和 macOS 打包入口。
 
 ## 数据同步
 
@@ -58,6 +51,8 @@
 
 ## 开发
 
+以下命令在 `lx-music-desktop/` 内运行。Git 操作统一使用 [LXMusic 仓库根目录](../README.md)。
+
 ```bash
 npm install
 npm run dev      # 开发（webpack watch + Electron）
@@ -68,12 +63,6 @@ npm run pack     # 打包 Windows 安装包
 ```
 
 项目概览、架构、模块、数据流与开发约定见 [代理开发指南](.ai/AGENT_GUIDE.md)。
-
-## 贡献代码
-
-本分支为个人使用而维护，一般不接受功能类 PR；如果你发现问题，欢迎提 issue 或自行 fork。
-
-上游项目的贡献说明见 [lx-music-desktop](https://github.com/lyswhut/lx-music-desktop)。
 
 ## 项目协议
 

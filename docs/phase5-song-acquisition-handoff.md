@@ -1,7 +1,7 @@
-# 下一期交接：获取歌曲（独立于 LXMusic 播放器的抓取/下载工具）
+# 历史讨论：独立的歌曲获取工具
 
 > 生成时间：2026-11-14 16:35（Asia/Shanghai）
-> 状态：**尚未开工，先讨论方案**。本文件是下一期的启动上下文，不是实施契约。
+> 本文记录当时的讨论范围与可选方案。
 > 关联：LXMusic 现有软件收尾完成（desktop `bb8247fb` / mobile `eb79bbe1`，v2.12.8 / v1.9.5），
 > 收尾详情见 `docs/phase4-next-round-handoff.md`、`docs/post-acceptance-fixes.md`。
 

@@ -1,13 +1,8 @@
-# 下一轮交接：移动端专辑封面匹配（Phase 3）
+# 三期历史交接：移动端专辑封面匹配
 
-> **本阶段已交付（2026-11-13）**：移动端提交 `c16c5695`，APK `v1.9.2`；后续 Phase 4（歌词翻译/罗马音）与收尾
-> 补丁已交付，移动端 HEAD 已推进到 `eb79bbe1`（`v1.9.5`）。本文件保留为 Phase 3 启动/交付上下文；最新待办见
-> `docs/phase4-next-round-handoff.md`、交付记录见 `docs/phase4-handoff.md`。
+> 三期于 2026-11-13 交付，移动端提交为 `c16c5695`，APK 版本为 `v1.9.2`。后续改动见[四期交付记录](phase4-handoff.md)。当前工作区和构建入口见 [项目首页](../README.md)。
 >
-> 交接对象：下一轮新会话的 Lead / 开发
-> 当前工作目录：`E:\WorkSpace\LXMusic`
-> 本文件是 Phase 3 的启动上下文；先读它，再读 `docs/phase3-mobile-cover-plan.md`（详细计划）、
-> `docs/phase2-design.md` §2（桌面封面实现，可直接参考）、`docs/qa/phase2-qa.md`（Q1 跨扩展名备份修复）。
+> 当时的实施依据包括[三期计划](phase3-mobile-cover-plan.md)、[桌面端封面设计](phase2-design.md)和[二期验收](qa/phase2-qa.md)。
 > 关联：`docs/phase2-handoff.md`（二期交接）、`docs/online-lyrics-match-design.md`（一期契约）。
 
 ---

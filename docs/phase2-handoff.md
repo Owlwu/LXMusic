@@ -1,10 +1,8 @@
-# 二期交接：封面匹配 + 桌面端逐字歌词
+# 二期历史交接：封面匹配与桌面端逐字歌词
 
-> 交接对象：新会话的 Lead / 开发
-> 当前工作目录：`E:\WorkSpace\LXMusic`
-> 本文件是二期启动的完整上下文，先读它，再读 `docs/online-lyrics-match-design.md`、`docs/post-acceptance-fixes.md`、`docs/qa/qa-report.md`。
+> 本文记录二期启动和交付时的状态。当前工作区和构建入口见 [项目首页](../README.md)。
 
-## 0. 当前仓库状态（重要）
+## 0. 二期启动时的仓库状态
 
 - 一期（在线歌词匹配 / 外挂 LRC / 来源切换）已完成并在两端交付，**代码全部处于未提交的工作区改动**：
   - `lx-music-mobile`：22 个文件改动（含新增 `src/core/mediaMatch/`、`src/utils/mediaMatch/`、`src/utils/lrcFile.ts`、`src/components/LyricsMatchModal/` 等）。

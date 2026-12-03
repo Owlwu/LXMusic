@@ -1,7 +1,7 @@
 # ARCHITECTURE.md — 进程与数据架构
 
 > 配套 `PROJECT.md`。重点：Electron 各进程如何协作、边界在哪、状态放哪。
-> 路径相对仓库根目录。
+> 源码路径相对 `lx-music-desktop/`。
 
 ## 1. 多进程模型
 
@@ -134,5 +134,4 @@ global.staticPath   // dev: webpack 注入；prod: dist/static
 
 ## 8. 与上游的关系
 
-本仓库已 fork 出独立分支（`master`），`master_up` 仅作历史/对照保留；**不再定期 merge 上游**。
-新增代码不要为了「与上游一致」而保留无用分支逻辑。
+桌面端在 LXMusic 单仓库的 `main` 上维护。需要上游修复时，按当前本地播放与文件同步的功能边界评估并移植。

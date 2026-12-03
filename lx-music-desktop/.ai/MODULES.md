@@ -135,5 +135,5 @@
 - `src/static/` — 打包时复制到应用旁的静态资源（`global.staticPath`）
 - `doc/music-file-sync/本地音乐文件同步-设计.md` — musicFile 同步契约
 - `tests/` — musicFile 同步 / 在线歌词匹配 / 封面匹配 / 逐字歌词 / 一键补全批次（`batch-match`，含真实 `localmusic` 文件检测）纯逻辑测试（node 直接运行，不进 bundle、不参与 lint）
-- `docs/online-lyrics-match-design.md`、`docs/phase2-design.md`（仓库外 `LXMusic/docs/`）— 一期/二期功能契约
+- [在线歌词匹配设计](../../docs/online-lyrics-match-design.md)和[二期设计](../../docs/phase2-design.md)记录早期功能契约。
 - `dist/` — webpack 输出（`dist/main.js` 是打包入口）
