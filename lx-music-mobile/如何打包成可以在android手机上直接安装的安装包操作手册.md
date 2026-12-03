@@ -12,7 +12,7 @@
 | Android 最低版本 | Android 6.0（API 23） |
 | APK 版本及应用 ID | 版本读取 [package.json](package.json)。应用 ID 为 `cn.toside.music.mobile`，见 [android/app/build.gradle](android/app/build.gradle) |
 
-如果 Gradle 找不到 SDK，在本机的 `android/local.properties` 中设置 `sdk.dir`。Windows 路径可以用正斜杠，如 `sdk.dir=C:/Android/Sdk`。
+如果 Gradle 找不到 SDK，在本机的 `android/local.properties` 中将 `sdk.dir` 设为实际安装路径。macOS 默认路径为用户目录下的 `Library/Android/sdk`。Windows 路径可以用正斜杠，如 `sdk.dir=C:/Android/Sdk`。
 
 ## Release 签名
 
@@ -26,6 +26,15 @@ keyPassword=<签名密钥密码>
 ```
 
 首次独立签名可用 JDK 的 `keytool` 生成密钥库，按提示设置密码并备份密钥库。签名文件、密码和 SDK 本机路径留在本机，提交前用 `git status` 检查。
+
+## macOS 和 Linux 打包
+
+```sh
+npm ci
+(cd android && ./gradlew assembleRelease)
+```
+
+只需要 ARM64 真机包时，为 `assembleRelease` 加上 `-PreactNativeArchitectures=arm64-v8a`。
 
 ## Windows 打包
 
@@ -46,8 +55,6 @@ try {
   Pop-Location
 }
 ```
-
-macOS 或 Linux 在运行 `npm ci` 后进入 `android/`，执行 `./gradlew assembleRelease`。如需仅打包 ARM64，同样加入 `-PreactNativeArchitectures=arm64-v8a`。
 
 ## 验证与安装
 

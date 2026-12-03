@@ -2,7 +2,7 @@ declare namespace LX {
   namespace Sync {
     /**
      * 本地音乐文件同步（PC ↔ Android）
-     * 协议与判定规则见 `lx-music-desktop/doc/music-file-sync/本地音乐文件同步-设计.md`
+     * 协议与判定规则见 `docs/design/本地音乐文件同步-设计.md`
      * 与 `docs/phase6-sync-sidecar-design.md`。
      *
      * 注意：手机端只实现「对端 RPC」这一半（同步一律由 PC 发起），

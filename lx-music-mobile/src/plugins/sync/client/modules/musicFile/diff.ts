@@ -1,7 +1,7 @@
 /**
  * 本地音乐文件同步的纯逻辑（无任何依赖，PC 与 Android 两端保持完全一致的副本）
  *
- * 契约见 `lx-music-desktop/doc/music-file-sync/本地音乐文件同步-设计.md`。
+ * 契约见 `docs/design/本地音乐文件同步-设计.md`。
  * 该文件不允许 import 任何模块，以便直接用 node 运行测试（见 /tests）。
  */
 

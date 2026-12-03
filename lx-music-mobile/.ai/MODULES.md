@@ -166,7 +166,7 @@ data → common state → sync → deeplink。
 
 ## 12. 其他
 
-- `doc/`、`docs/`：设计文档（含 `docs/单曲音量调整设计方案.md`）
-- `.diagnosis/`：真机诊断日志导出目录
+- [单曲音量调整设计](../../docs/design/单曲音量调整设计方案.md)
+- [真机排查记录](../../docs/qa/mobile-diagnostics/)
 - `scripts/`：构建辅助脚本
 - `publish/`：发布相关（`npm run publish`）

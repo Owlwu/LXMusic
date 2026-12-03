@@ -72,7 +72,7 @@
 ## 8. 验证缺口
 
 - [本地校验与 CI](DEVELOPMENT.md#校验) 覆盖类型、逻辑和构建。Android 编译与设备行为需要对应的原生或真机验证。
-- 诊断日志位于 `.diagnosis/`，也可通过 `utils/log.ts` 排查设备问题。
+- 历史诊断资料见 [真机排查记录](../../docs/qa/mobile-diagnostics/)。设备日志可通过 `utils/log.ts` 排查。
 
 ## 降风险清单
 1. 先读对应 `DATA_FLOW.md` 小节

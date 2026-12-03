@@ -46,6 +46,8 @@ npm run build:renderer-lyric
 
 ## 打包
 
+在具备目标平台所需工具链及签名配置的机器上执行以下命令。
+
 `build-config/build-pack.js` 从 argv 读取 `target= arch= type= [publish=]` 并调用 electron-builder。
 
 ```

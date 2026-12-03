@@ -67,7 +67,7 @@
 | `musicFile_sync_finished` | – | `void`（客户端握手） |
 
 跨端路径一律相对各自 `sync.musicFile.root`、以 `/` 分隔，两端都过 `assertSafeRelPath`；
-分块大小 `MUSIC_FILE_CHUNK_SIZE`（192 KiB）。diff/plan 规则见 `doc/music-file-sync/本地音乐文件同步-设计.md`。
+分块大小 `MUSIC_FILE_CHUNK_SIZE`（192 KiB）。diff/plan 规则见 [本地音乐文件同步设计](../../docs/design/本地音乐文件同步-设计.md)。
 
 ## 3. Workers（两个系统，别混）
 

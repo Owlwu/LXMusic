@@ -2,7 +2,7 @@ declare namespace LX {
   namespace Sync {
     /**
      * 本地音乐文件同步（PC ↔ Android）
-     * 协议与判定规则见 `lx-music-desktop/doc/music-file-sync/本地音乐文件同步-设计.md`
+     * 协议与判定规则见 `docs/design/本地音乐文件同步-设计.md`
      */
     namespace MusicFile {
       interface LyricItem {

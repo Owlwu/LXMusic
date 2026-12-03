@@ -12,11 +12,14 @@
 
 Git 操作从 `LXMusic/` 根目录执行，`main` 跟踪私有仓库 [Owlwu/LXMusic](https://github.com/Owlwu/LXMusic)。桌面端和移动端各有自己的依赖、构建命令和产物目录。下面的命令从仓库根目录运行。请先在对应子项目安装依赖。
 
+桌面端和 Android 端的安装包均在具备对应工具链及签名配置的机器上生成。
+
 | 任务 | 命令 |
 | --- | --- |
 | 桌面端测试 | `npm --prefix lx-music-desktop test` |
 | Android 端测试 | `npm --prefix lx-music-mobile test` |
-| Windows x64 安装包 | `npm --prefix lx-music-desktop run pack:win:setup:x64` |
+| 桌面端生产构建 | `npm --prefix lx-music-desktop run build` |
+| Android 签名 APK（macOS） | `(cd lx-music-mobile/android && ./gradlew assembleRelease)` |
 | Android 签名 APK（Windows） | `npm --prefix lx-music-mobile run pack:android` |
 
-环境、签名和产物位置见 [桌面端开发指南](lx-music-desktop/.ai/DEVELOPMENT.md)和 [Android 打包手册](lx-music-mobile/如何打包成可以在android手机上直接安装的安装包操作手册.md)。单仓库尚未配置 GitHub Actions，当前从本机分别打包两端。
+环境、签名和产物位置见 [桌面端开发指南](lx-music-desktop/.ai/DEVELOPMENT.md)和 [Android 打包手册](lx-music-mobile/如何打包成可以在android手机上直接安装的安装包操作手册.md)。

@@ -26,12 +26,15 @@ Metro 按扩展名顺序解析平台文件（`babel.config.js` / `metro.config.j
 典型循环：一个终端 `npm start`，另一个 `npm run dev`（改 JS 后热更新，改原生需重新 `run-android`）。
 
 ## 构建
+
+在 macOS 或 Linux 上，从移动子项目运行 `(cd android && ./gradlew assembleRelease)` 构建签名 APK。验证原生变更时，将任务改为 `assembleDebug`。
+
 | 命令 | 作用 |
 | --- | --- |
-| `npm run pack:android` | `cd android && gradlew.bat assembleRelease`（release APK） |
-| `npm run pack:android:debug` | `gradlew.bat assembleDebug`（**改原生后用它验证**） |
-| `npm run pack` | 等同 `pack:android` |
-| `npm run clear` | `cd android && gradlew.bat clean` |
+| `npm run pack:android` | Windows Release APK |
+| `npm run pack:android:debug` | Windows Debug APK |
+| `npm run pack` | Windows 上等同 `pack:android` |
+| `npm run clear` | Windows 上执行 `gradlew.bat clean` |
 | `npm run clear:full` | 深度清理（保留 keystore 配置） |
 | `npm run bundle-android` | 把 JS 打进 `android/app/src/main/assets/index.android.bundle` |
 | `npm run build-test` | 在移动子项目根目录输出 `index.android.bundle` 以校验 Metro 构建 |
@@ -47,7 +50,7 @@ Metro 按扩展名顺序解析平台文件（`babel.config.js` / `metro.config.j
 | `npm run lint:fix` | 自动修复并写回源文件 |
 | `npm run tsc`（= `typecheck`） | `tsc --noEmit` |
 | `npm run build-test` | Metro 打包（能发现悬空 import / 语法错误） |
-| `cd android && gradlew.bat assembleDebug` | 原生改动后的编译验证 |
+| `assembleDebug` | 使用上面的 Gradle Wrapper 验证原生改动 |
 
 应用代码交付前运行 `npm run tsc`、`npm run lint` 和 `npm run build-test`。改 Android 原生代码时再做 `assembleDebug`，涉及设备交互时用 `npm run dev` 真机走查。
 
@@ -67,7 +70,7 @@ node tests/music-sidecar.test.mjs
 
 ## 打包与 CI
 
-当前单仓库使用本地校验和打包。子项目保留 [旧工作流](../.github/workflows/) 供迁移参考。签名、产物目录及安装说明见 [Android 打包手册](../如何打包成可以在android手机上直接安装的安装包操作手册.md)。
+在具备 Android 工具链和发布签名配置的机器上构建发布包。子项目保留 [旧工作流](../.github/workflows/) 供迁移参考。签名、产物目录及安装说明见 [Android 打包手册](../如何打包成可以在android手机上直接安装的安装包操作手册.md)。
 
 ## 原生（android/）
 - `android/build.gradle` 将 Track Player 和本地媒体元数据模块的 `androidx.media3` 依赖统一到 1.9.0，用于修复部分 FLAC 播放停顿。该版本要求 API 23 或更高。

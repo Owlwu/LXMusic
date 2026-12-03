@@ -123,7 +123,7 @@ PC 设置 → 音乐文件同步 → 扫描/比较/开始同步（发起方在 P
 - 路径相对各自 `sync.musicFile.root`、`/` 分隔，过 `assertSafeRelPath` 校验。
 - 相等判定：文件大小 + 内容签名（首/尾 4 KiB 的 fnv1a32+djb2_32）；签名失败退回「仅大小」。
 - 冲突默认用对端覆盖；无断点续传。
-- 设计契约：`lx-music-desktop/doc/music-file-sync/本地音乐文件同步-设计.md`。
+- 同步契约见 [本地音乐文件同步设计](../../docs/design/本地音乐文件同步-设计.md)。
 
 ## 6. 文件管理器打开音频（deeplink）
 

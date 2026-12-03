@@ -215,7 +215,7 @@ main:      mainHandle(name, handler)      可返回值
 
 要点：
 - 所有跨端路径都是**相对各自 `sync.musicFile.root`** 的 `/` 分隔路径，两端用 `assertSafeRelPath` 校验。
-- 变更分类依赖每台设备的 baseline；删除默认不勾选。完整规则见 `doc/music-file-sync/本地音乐文件同步-设计.md`。
+- 变更分类依赖每台设备的 baseline；删除默认不勾选。完整规则见 [本地音乐文件同步设计](../../docs/design/本地音乐文件同步-设计.md)。
 - `diff.ts` 不依赖任何运行时，可直接用 node 单测（`tests/music-file-*.test.ts`）。
 
 ## 7. 桌面歌词窗口
