@@ -99,6 +99,7 @@
     />
     <search-list :list="list" :visible="isShowSearchBar" @action="handleMusicSearchAction" />
     <music-sort-modal v-model:show="isShowMusicSortModal" :music-info="selectedSortMusicInfo" :selected-num="selectedNum" @confirm="sortMusic" />
+    <metadata-edit-modal v-model:show="isShowMetadataEdit" :music-info="metadataMusicInfo" :list-id="metadataListId" />
     <common-lyrics-match-modal v-model:show="isShowLyricsMatch" :music-info="matchMusicInfo" @applied="handleLyricsMatchApplied" />
     <common-cover-match-modal v-model:show="isShowCoverMatch" :music-info="matchCoverMusicInfo" @applied="handleCoverMatchApplied" @deleted="handleCoverMatchDeleted" />
     <common-batch-match-modal v-model:show="isShowBatchMatch" :progress="batchProgress" @cancel="cancelBatchMatch" />
@@ -108,8 +109,10 @@
 
 <script>
 import { clipboardWriteText } from '@common/utils/electron'
+import { ref, shallowRef } from '@common/utils/vueTools'
 import SearchList from './components/SearchList.vue'
 import MusicSortModal from './components/MusicSortModal.vue'
+import MetadataEditModal from './components/MetadataEditModal.vue'
 import useListInfo from './useListInfo'
 import useList from './useList'
 import useMenu from './useMenu'
@@ -128,6 +131,7 @@ export default {
   components: {
     SearchList,
     MusicSortModal,
+    MetadataEditModal,
   },
   props: {
     listId: {
@@ -227,6 +231,17 @@ export default {
       handleRemoveMusic,
     } = useMusicActions({ props, list, removeAllSelect, selectedList, openLyricsMatch, openCoverMatch })
 
+    const isShowMetadataEdit = ref(false)
+    const metadataMusicInfo = shallowRef(null)
+    const metadataListId = ref('')
+    const handleEditMetadata = (index) => {
+      const musicInfo = list.value[index]
+      if (musicInfo?.source !== 'local' || !musicInfo.meta.filePath) return
+      metadataMusicInfo.value = musicInfo
+      metadataListId.value = props.listId
+      isShowMetadataEdit.value = true
+    }
+
     const {
       menus,
       menuLocation,
@@ -243,6 +258,7 @@ export default {
       handleShowSortModal,
       handleCopyName,
       handleOpenFolder,
+      handleEditMetadata,
       handleMatchLyrics,
       handleMatchCover,
       handleDislikeMusic,
@@ -277,7 +293,7 @@ export default {
       menuClick(action, index)
     }
     const handleListRightClick = (event) => {
-      if (!event.target.classList.contains('select')) return
+      if (!event.target.classList.contains('select') || !window.getSelection()?.toString().trim()) return
       event.stopImmediatePropagation()
       let classList = dom_listContent.value.classList
       classList.add('copying')
@@ -333,6 +349,10 @@ export default {
       selectedNum,
       selectedSortMusicInfo,
       sortMusic,
+
+      isShowMetadataEdit,
+      metadataMusicInfo,
+      metadataListId,
 
       isShowLyricsMatch,
       matchMusicInfo,

@@ -26,7 +26,9 @@ export const getPicUrl = async({ musicInfo, listId, isRefresh }: {
   isRefresh?: boolean
 }): Promise<string> => {
   if (!isRefresh) {
-    const pic = await window.lx.worker.main.getMusicFilePic(musicInfo.meta.filePath)
+    const { filePath, coverSource } = musicInfo.meta
+    const preferred = coverSource && await window.lx.worker.main.getMusicFilePic(filePath, coverSource)
+    const pic = preferred || await window.lx.worker.main.getMusicFilePic(filePath)
     if (pic) return pic
 
     if (musicInfo.meta.picUrl) return musicInfo.meta.picUrl

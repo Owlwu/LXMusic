@@ -1,5 +1,5 @@
 import { rendererSend, rendererInvoke, rendererOn, rendererOff } from '@common/rendererIpc'
-import { HOTKEY_RENDERER_EVENT_NAME, WIN_MAIN_RENDERER_EVENT_NAME, CMMON_EVENT_NAME, MEDIA_MATCH_EVENT_NAME, COVER_MATCH_EVENT_NAME } from '@common/ipcNames'
+import { HOTKEY_RENDERER_EVENT_NAME, WIN_MAIN_RENDERER_EVENT_NAME, CMMON_EVENT_NAME, MEDIA_MATCH_EVENT_NAME, COVER_MATCH_EVENT_NAME, METADATA_EDIT_EVENT_NAME } from '@common/ipcNames'
 import { markRaw } from '@common/utils/vueTools'
 import * as hotKeys from '@common/hotKey'
 import { APP_EVENT_NAMES, DATA_KEYS, DEFAULT_SETTING } from '@common/constants'
@@ -512,6 +512,13 @@ export const coverMatchDelete = async(filePath: string) => {
   return rendererInvoke<LX.CoverMatch.FilePathParams, LX.CoverMatch.DeleteResult>(COVER_MATCH_EVENT_NAME.delete_cover, { filePath })
 }
 
+export const saveAudioTags = async(filePath: string, tags: Partial<LX.Music.EditableTags>) => {
+  return rendererInvoke<{ filePath: string, tags: Partial<LX.Music.EditableTags> }>(METADATA_EDIT_EVENT_NAME.save_tags, { filePath, tags })
+}
+
+export const importLocalMedia = async(filePath: string, inputPath: string, type: 'cover' | 'lyric') => {
+  return rendererInvoke<{ filePath: string, inputPath: string, type: 'cover' | 'lyric' }, boolean>(METADATA_EDIT_EVENT_NAME.import_media, { filePath, inputPath, type })
+}
 
 export const saveTheme = async(theme: LX.Theme) => {
   return rendererInvoke<LX.Theme>(WIN_MAIN_RENDERER_EVENT_NAME.save_theme, theme)

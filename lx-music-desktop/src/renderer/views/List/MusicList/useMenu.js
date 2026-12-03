@@ -13,6 +13,7 @@ export default ({
   handleShowSortModal,
   handleCopyName,
   handleOpenFolder,
+  handleEditMetadata,
   handleMatchLyrics,
   handleMatchCover,
   handleDislikeMusic,
@@ -21,6 +22,7 @@ export default ({
   const itemMenuControl = reactive({
     play: true,
     playLater: true,
+    editMetadata: false,
     matchLyrics: true,
     matchCover: true,
     copyName: true,
@@ -46,6 +48,11 @@ export default ({
         name: t('list__play_later'),
         action: 'playLater',
         disabled: !itemMenuControl.playLater,
+      },
+      {
+        name: t('list__edit_metadata'),
+        action: 'editMetadata',
+        disabled: !itemMenuControl.editMetadata,
       },
       {
         name: t('list__match_lyrics'),
@@ -95,11 +102,15 @@ export default ({
     ]
   })
 
+  let menuRequest = 0
   const showMenu = async(event, musicInfo) => {
+    const request = ++menuRequest
     itemMenuControl.dislike = !hasDislike(musicInfo)
-    const fileExists = musicInfo.source === 'local' &&
+    const fileExists = musicInfo?.source === 'local' &&
       !!musicInfo.meta?.filePath &&
       await checkPath(musicInfo.meta.filePath)
+    if (request !== menuRequest) return
+    itemMenuControl.editMetadata = fileExists
     itemMenuControl.matchLyrics = fileExists
     itemMenuControl.matchCover = fileExists
 
@@ -127,6 +138,9 @@ export default ({
         break
       case 'playLater':
         handlePlayMusicLater(index)
+        break
+      case 'editMetadata':
+        handleEditMetadata(index)
         break
       case 'matchLyrics':
         handleMatchLyrics(index)

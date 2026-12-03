@@ -2,6 +2,8 @@ import { getLocalMusicFileEmbeddedLyric, getLocalMusicFileLrcLyric, getLocalMusi
 import path from 'node:path'
 import os from 'node:os'
 import fs from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
 import { checkPath } from '@common/utils/nodejs'
 
 const getTempDir = async() => {
@@ -12,24 +14,25 @@ const getTempDir = async() => {
   return tempDir
 }
 
-export const getMusicFilePic = async(filePath: string) => {
-  const picture = await getLocalMusicFilePic(filePath)
+export const getMusicFilePic = async(filePath: string, source?: LX.Music.CoverSourcePreference) => {
+  const picture = await getLocalMusicFilePic(filePath, source)
   if (!picture) return ''
   if (typeof picture == 'string') {
+    const url = pathToFileURL(picture)
     // 同名图片：带 mtime 查询串击穿 Chromium 图片缓存（覆盖封面后立即生效）
     try {
       const stats = await fs.stat(picture)
-      return `${picture}?v=${stats.mtimeMs}`
-    } catch {
-      return picture
-    }
+      url.searchParams.set('v', String(stats.mtimeMs))
+    } catch {}
+    return url.href
   }
   if (picture.data.length > 400_000) {
     try {
       const tempDir = await getTempDir()
-      const tempFile = path.join(tempDir, path.basename(filePath) + '.' + picture.format.split('/')[1])
+      const key = createHash('sha256').update(filePath).update(picture.data).digest('hex')
+      const tempFile = path.join(tempDir, key + '.' + picture.format.split('/')[1])
       await fs.writeFile(tempFile, picture.data)
-      return tempFile
+      return pathToFileURL(tempFile).href
     } catch (err) {
       console.log(err)
     }

@@ -2,6 +2,7 @@ import { checkPath, extname, basename, readFile, getFileStats } from '@common/ut
 import { formatPlayTime } from '@common/utils/common'
 import { decodeKrc } from '@common/utils/lyricUtils/kg'
 import { type IAudioMetadata } from 'music-metadata'
+import { decodeLrc, MAX_LRC_BYTES } from '@common/utils/mediaMatch/lrcEncoding'
 
 export const checkLocalFileAvailable = async(musicInfo: LX.Music.MusicInfoLocal): Promise<boolean> => {
   return checkPath(musicInfo.meta.filePath)
@@ -73,14 +74,16 @@ const getFileMetadata = async(path: string) => {
  * 获取歌曲文件封面图片
  * @param path 路径
  */
-export const getLocalMusicFilePic = async(path: string) => {
-  const filePath = new RegExp('\\' + extname(path) + '$')
-  let picPath = path.replace(filePath, '.jpg')
-  let stats = await getFileStats(picPath)
-  if (stats) return picPath
-  picPath = path.replace(filePath, '.png')
-  stats = await getFileStats(picPath)
-  if (stats) return picPath
+export const getLocalMusicFilePic = async(path: string, source?: LX.Music.CoverSourcePreference) => {
+  if (source !== 'embedded') {
+    const stem = path.slice(0, path.length - extname(path).length)
+    for (const ext of ['.jpg', '.png']) {
+      const picPath = stem + ext
+      const stats = await getFileStats(picPath)
+      if (stats?.isFile() && stats.size) return picPath
+    }
+    if (source === 'file') return null
+  }
   const metadata = await getFileMetadata(path)
   if (!metadata) return null
   const { selectCover } = await import('music-metadata')
@@ -120,32 +123,19 @@ export const getLocalMusicFileEmbeddedLyric = async(path: string): Promise<LX.Mu
  * @param path 路径
  */
 export const getLocalMusicFileLrcLyric = async(path: string): Promise<LX.Music.LyricInfo | null> => {
-  const filePath = new RegExp('\\' + extname(path) + '$')
-
-  // 尝试读取同目录下的同名lrc文件
-  let lrcPath = path.replace(filePath, '.lrc')
-  let stats = await getFileStats(lrcPath)
-  if (stats && stats.size < 1024 * 1024 * 10) {
-    const lrcBuf = await readFile(lrcPath)
-    const { detect } = await import('jschardet')
-    const { confidence, encoding } = detect(lrcBuf)
-    if (confidence > 0.8) {
-      const iconv = (await import('iconv-lite')).default
-      if (iconv.encodingExists(encoding)) {
-        const lrc = iconv.decode(lrcBuf, encoding)
-        if (lrc) {
-          return {
-            lyric: lrc,
-          }
-        }
-      }
-    }
+  const stem = path.slice(0, path.length - extname(path).length)
+  for (const ext of ['.lrc', '.LRC']) {
+    const lrcPath = stem + ext
+    const stats = await getFileStats(lrcPath)
+    if (!stats?.isFile() || !stats.size || stats.size > MAX_LRC_BYTES) continue
+    const lyric = decodeLrc(await readFile(lrcPath))
+    if (lyric.trim()) return { lyric }
   }
 
   // 尝试读取同目录下的同名krc文件
-  lrcPath = path.replace(filePath, '.krc')
-  stats = await getFileStats(lrcPath)
-  if (stats && stats.size < 1024 * 1024 * 10) {
+  const lrcPath = stem + '.krc'
+  const stats = await getFileStats(lrcPath)
+  if (stats?.isFile() && stats.size < MAX_LRC_BYTES) {
     const lrcBuf = await readFile(lrcPath)
     try {
       return await decodeKrc(lrcBuf)

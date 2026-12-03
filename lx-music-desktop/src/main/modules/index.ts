@@ -6,6 +6,7 @@ import registerWinLyric from './winLyric'
 import registerCommonRenderers from './commonRenderers'
 import registerMediaMatch from './mediaMatch'
 import registerCoverMatch from './coverMatch'
+import registerMetadataEdit from './metadataEdit/rendererEvent'
 
 let isRegistered = false
 export default () => {
@@ -14,6 +15,7 @@ export default () => {
   registerWinMain()
   registerMediaMatch()
   registerCoverMatch()
+  registerMetadataEdit()
   registerHotKey()
   registerTray()
   registerAppMenu()

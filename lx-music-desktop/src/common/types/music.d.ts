@@ -1,5 +1,13 @@
 declare namespace LX {
   namespace Music {
+    type CoverSourcePreference = 'embedded' | 'file'
+
+    interface EditableTags {
+      name: string
+      singer: string
+      albumName: string
+    }
+
     interface MusicInfoMeta {
       songId: string | number // 歌曲ID（本地歌曲为文件路径）
       albumName: string // 歌曲专辑名称
@@ -7,6 +15,7 @@ declare namespace LX {
       filePath: string
       ext: string
       lyricSource?: LX.MediaMatch.LyricSource // 单曲歌词来源偏好
+      coverSource?: CoverSourcePreference
     }
 
     interface MusicInfo {

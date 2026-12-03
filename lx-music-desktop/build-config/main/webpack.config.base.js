@@ -4,6 +4,7 @@ const ESLintPlugin = require('eslint-webpack-plugin')
 module.exports = {
   target: 'electron-main',
   output: {
+    environment: { dynamicImport: true },
     filename: '[name].js',
     library: {
       type: 'commonjs2',
@@ -12,6 +13,7 @@ module.exports = {
   },
   externals: {
     'font-list': 'font-list',
+    'taglib-wasm': 'import taglib-wasm',
     'better-sqlite3': 'better-sqlite3',
     'electron-font-manager': 'electron-font-manager',
     bufferutil: 'bufferutil',

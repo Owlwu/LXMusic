@@ -148,6 +148,10 @@ const modules = {
     get_state: 'get_state',
     delete_cover: 'delete_cover',
   },
+  metadata_edit: {
+    save_tags: 'save_tags',
+    import_media: 'import_media',
+  },
 }
 
 
@@ -174,3 +178,4 @@ export const WIN_LYRIC_RENDERER_EVENT_NAME = modules.winLyric
 export const HOTKEY_RENDERER_EVENT_NAME = modules.hotKey
 export const MEDIA_MATCH_EVENT_NAME = modules.media_match
 export const COVER_MATCH_EVENT_NAME = modules.cover_match
+export const METADATA_EDIT_EVENT_NAME = modules.metadata_edit
