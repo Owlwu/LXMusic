@@ -1,7 +1,6 @@
 import { useRef, useImperativeHandle, forwardRef, useState } from 'react'
 import { useI18n } from '@/lang'
 import Menu, { type Menus, type MenuType, type Position } from '@/components/common/Menu'
-import { hasDislike } from '@/core/dislikeList'
 import { existsFile } from '@/utils/fs'
 
 export interface SelectInfo {
@@ -14,7 +13,6 @@ export interface SelectInfo {
 const initSelectInfo = {}
 
 export interface ListMenuProps {
-  onPlay: (selectInfo: SelectInfo) => void
   onPlayLater: (selectInfo: SelectInfo) => void
   onAdd: (selectInfo: SelectInfo) => void
   onMove: (selectInfo: SelectInfo) => void
@@ -23,7 +21,6 @@ export interface ListMenuProps {
   onMatchCover: (selectInfo: SelectInfo) => void
   onCopyName: (selectInfo: SelectInfo) => void
   onChangePosition: (selectInfo: SelectInfo) => void
-  onDislikeMusic: (selectInfo: SelectInfo) => void
   onRemove: (selectInfo: SelectInfo) => void
 }
 export interface ListMenuType {
@@ -62,8 +59,7 @@ export default forwardRef<ListMenuType, ListMenuProps>((props, ref) => {
   const handleSetMenu = (musicInfo: LX.Music.MusicInfo) => {
     let edit_metadata = false
     const isLocal = musicInfo.source == 'local'
-    const menu = [
-      { action: 'play', label: t('play') },
+    const menu: Array<Menus[number]> = [
       { action: 'playLater', label: t('play_later') },
       // { action: 'download', label: '下载' },
       { action: 'add', label: t('add_to') },
@@ -71,10 +67,9 @@ export default forwardRef<ListMenuType, ListMenuProps>((props, ref) => {
       { action: 'changePosition', label: t('change_position') },
       { action: 'copyName', label: t('copy_name') },
       // { action: 'musicSearch', label: t('music_search') },
-      { action: 'dislike', disabled: hasDislike(musicInfo), label: t('dislike') },
       { action: 'remove', label: t('delete') },
     ]
-    if (isLocal) menu.splice(5, 0, { action: 'editMetadata', disabled: !edit_metadata, label: t('edit_metadata') }, { action: 'matchLyric', label: t('list_match_lyrics') }, { action: 'matchCover', label: t('list_match_cover') })
+    if (isLocal) menu.splice(4, 0, { action: 'editMetadata', disabled: !edit_metadata, label: t('edit_metadata') }, { action: 'matchLyric', label: t('list_match_lyrics') }, { action: 'matchCover', label: t('list_match_cover') })
     setMenus(menu)
     if (!isLocal) return
     void hasEditMetadata(musicInfo).then((_edit_metadata) => {
@@ -88,9 +83,6 @@ export default forwardRef<ListMenuType, ListMenuProps>((props, ref) => {
   const handleMenuPress = ({ action }: typeof menus[number]) => {
     const selectInfo = selectInfoRef.current
     switch (action) {
-      case 'play':
-        props.onPlay(selectInfo)
-        break
       case 'playLater':
         props.onPlayLater(selectInfo)
 
@@ -124,9 +116,6 @@ export default forwardRef<ListMenuType, ListMenuProps>((props, ref) => {
       case 'changePosition':
         props.onChangePosition(selectInfo)
         // setVIsibleMusicPosition(true)
-        break
-      case 'dislike':
-        props.onDislikeMusic(selectInfo)
         break
       case 'remove':
         props.onRemove(selectInfo)
