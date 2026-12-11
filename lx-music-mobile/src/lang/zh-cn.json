@@ -151,6 +151,7 @@
   "list_remove_cache": "清理缓存",
   "list_remove_cache_fail_tip": "清理失败：{msg}",
   "list_remove_cache_success_tip": "清理完成",
+  "list_remove_local_files_tip": "同时会删除本地音频文件及其同名歌词和封面。",
   "list_remove_music_multi_tip": "你真的想要移除所选的 {num} 首歌曲吗？",
   "list_remove_tip": "你真的想要移除「{name}」吗？",
   "list_remove_tip_button": "是的，没错",

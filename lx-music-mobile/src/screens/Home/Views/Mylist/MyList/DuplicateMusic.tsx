@@ -134,7 +134,7 @@ const List = ({ listId }: { listId: string }) => {
     const selectedList = dataRef.current[1]
     const list = dataRef.current[0]
     if (selectedList.length) {
-      handleRemove(listId, list[index].musicInfo, selectedList.map(m => m.musicInfo), () => {
+      void handleRemove(listId, list[index].musicInfo, selectedList.map(m => m.musicInfo), () => {
         let newList = [...list]
         for (const item of selectedList) {
           let idx = newList.indexOf(item)

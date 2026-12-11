@@ -151,6 +151,7 @@
   "list_remove_cache": "Clear cache",
   "list_remove_cache_fail_tip": "Cleanup failed: {msg}",
   "list_remove_cache_success_tip": "Cleanup completed",
+  "list_remove_local_files_tip": "This will also delete local audio files and their matching lyrics and covers.",
   "list_remove_music_multi_tip": "Do you really want to remove the selected {num} songs?",
   "list_remove_tip": "Do you really want to remove \"{name}\"?",
   "list_remove_tip_button": "Yes, that's right",

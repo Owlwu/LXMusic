@@ -14,15 +14,6 @@ const deleteLocalFile = async(musicInfo: LX.Music.MusicInfoLocal) => {
   })
 }
 
-const deleteLocalFiles = async(musicInfos: LX.Music.MusicInfo[]) => {
-  if (!settingState.setting['list.isDeleteLocalFileWhenRemove']) return
-  await Promise.all(
-    musicInfos
-      .filter((musicInfo): musicInfo is LX.Music.MusicInfoLocal => musicInfo.source == 'local')
-      .map(deleteLocalFile),
-  )
-}
-
 export const handlePlayLater = (listId: SelectInfo['listId'], musicInfo: SelectInfo['musicInfo'], selectedList: SelectInfo['selectedList'], onCancelSelect: () => void) => {
   if (selectedList.length) {
     addTempPlayList(selectedList.map(s => ({ listId, musicInfo: s })))
@@ -32,21 +23,23 @@ export const handlePlayLater = (listId: SelectInfo['listId'], musicInfo: SelectI
   }
 }
 
-export const handleRemove = (listId: SelectInfo['listId'], musicInfo: SelectInfo['musicInfo'], selectedList: SelectInfo['selectedList'], onCancelSelect: () => void) => {
-  if (selectedList.length) {
-    void confirmDialog({
-      message: global.i18n.t('list_remove_music_multi_tip', { num: selectedList.length }),
-      confirmButtonText: global.i18n.t('list_remove_tip_button'),
-    }).then(async(isRemove) => {
-      if (!isRemove) return
-      await deleteLocalFiles(selectedList)
-      void removeListMusics(listId, selectedList.map(s => s.id))
-      onCancelSelect()
-    })
-  } else {
-    void deleteLocalFiles([musicInfo])
-    void removeListMusics(listId, [musicInfo.id])
-  }
+export const handleRemove = async(listId: SelectInfo['listId'], musicInfo: SelectInfo['musicInfo'], selectedList: SelectInfo['selectedList'], onCancelSelect: () => void) => {
+  const musicInfos = selectedList.length ? selectedList : [musicInfo]
+  const localFiles = settingState.setting['list.isDeleteLocalFileWhenRemove']
+    ? musicInfos.filter(info => info.source == 'local')
+    : []
+  const message = selectedList.length
+    ? global.i18n.t('list_remove_music_multi_tip', { num: selectedList.length })
+    : global.i18n.t('list_remove_tip', { name: musicInfo.name })
+  const confirmed = await confirmDialog({
+    message: localFiles.length ? `${message}\n\n${global.i18n.t('list_remove_local_files_tip')}` : message,
+    confirmButtonText: global.i18n.t('delete'),
+  })
+  if (!confirmed) return
+
+  await Promise.all(localFiles.map(deleteLocalFile))
+  await removeListMusics(listId, musicInfos.map(info => info.id))
+  onCancelSelect()
 }
 
 export const handleUpdateMusicPosition = (position: number, listId: SelectInfo['listId'], musicInfo: SelectInfo['musicInfo'], selectedList: SelectInfo['selectedList'], onCancelSelect: () => void) => {
