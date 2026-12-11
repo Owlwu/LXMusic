@@ -3,7 +3,8 @@ import { View } from 'react-native'
 import { createStyle } from '@/utils/tools'
 import InputItem from './InputItem'
 import { useI18n } from '@/lang'
-import TextAreaItem from './TextAreaItem'
+import Text from '@/components/common/Text'
+import { mediaEditStyles } from '@/components/MediaEdit/styles'
 import { useTheme } from '@/store/theme/hook'
 import ParseName from './ParseName'
 import { stat } from '@/utils/fs'
@@ -61,14 +62,18 @@ export default forwardRef<MetadataFormType, { path: string, initialData: Metadat
   }, [])
   return (
     <View style={styles.container}>
-      <TextAreaItem
-        value={fileName}
-        label={global.i18n.t('metadata_edit_modal_file_name')}
-        numberOfLines={2}
-        scrollEnabled
-        editable={false}
-        style={{ ...styles.pathText, color: theme['c-primary-font'] }}
-      />
+      <View style={styles.fileNameField}>
+        <Text size={14} style={styles.fileNameLabel}>{t('metadata_edit_modal_file_name')}</Text>
+        <Text
+          selectable
+          size={14}
+          color={theme['c-primary-font']}
+          selectionColor={theme['c-primary-light-100-alpha-300']}
+          style={[mediaEditStyles.field, styles.fileNameText, { backgroundColor: theme['c-primary-input-background'] }]}
+        >
+          {fileName}
+        </Text>
+      </View>
 
       <InputItem
         value={data.name}
@@ -101,8 +106,16 @@ const styles = createStyle({
     flexShrink: 1,
     flexDirection: 'column',
   },
-  pathText: {
-    height: 60,
+  fileNameField: {
+    marginBottom: 15,
+  },
+  fileNameLabel: {
+    marginBottom: 2,
+  },
+  fileNameText: {
+    minHeight: 60,
+    borderRadius: 2,
+    paddingVertical: 3,
   },
 })
 
