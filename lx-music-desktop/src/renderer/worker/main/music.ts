@@ -42,10 +42,10 @@ export const getMusicFilePic = async(filePath: string, source?: LX.Music.CoverSo
 
 export const parseLyric = (lrc: string): LX.Music.LyricInfo => {
   const verifyAwlrc = (lrc: string) => {
-    return /(?:^|\s*)\[\d+:\d+(?:\.\d+)]<\d+,\d+>.+$/m.test(lrc)
+    return /(?:^|\s*)\[\d+:\d+(?:[.:]\d+)]<\d+,\d+>.+$/m.test(lrc)
   }
   const verifylrc = (lrc: string) => {
-    return /(?:^|\s*)\[\d+:\d+(?:\.\d+)].+$/m.test(lrc)
+    return /(?:^|\s*)\[\d+:\d+(?:[.:]\d+)].+$/m.test(lrc)
   }
   const lrcTags = {
     awlrc: {
@@ -85,7 +85,22 @@ export const parseLyric = (lrc: string): LX.Music.LyricInfo => {
     parsedInfo = parse(p1)
     return ''
   }).trim()
-  return { lyric, ...parsedInfo }
+  const lyricInfo = { lyric, ...parsedInfo }
+  const tracks = ['lyric', 'tlyric', 'rlyric', 'lxlyric'] as const
+  const leadingTags = /^[ \t]*(?:\[[\d:.]+])+/gm
+  const colonTimeTag = /\[\d{1,3}:\d{1,3}:\d{1,3}]/
+  const hasColonTime = tracks.some(track => lyricInfo[track]?.match(leadingTags)?.some(tags => colonTimeTag.test(tags)))
+  if (hasColonTime) {
+    // 兼容 [mm:ss:xx]，所有轨道统一为三位毫秒，供播放器按时间标签对齐。
+    for (const track of tracks) {
+      const text = lyricInfo[track]
+      if (!text) continue
+      lyricInfo[track] = text.replace(leadingTags, tags => tags
+        .replace(/\[(\d{1,3}:\d{1,3})(?::(\d{1,3}))?]/g, (_tag, time: string, fraction = '0') => `[${time}.${fraction}]`)
+        .replace(/\[((?:\d{1,3}:){0,2}\d{1,3})\.(\d{1,3})]/g, (_tag, time: string, fraction: string) => `[${time}.${fraction.padEnd(3, '0')}]`))
+    }
+  }
+  return lyricInfo
 }
 
 

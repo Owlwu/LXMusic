@@ -448,6 +448,20 @@ check('无扩展段不产生翻译/罗马音', {
   lxlyric: plainReadback.lxlyric,
 }, { tlyric: undefined, rlyric: undefined, lxlyric: undefined })
 
+const mixedTimingBody = '[offset:100]\n[00:00.88]Credit\n[00:01:77][00:03:02]Line [00:04:05]'
+const mixedTimingFile = lrcText.buildExtendedLrcText(mixedTimingBody, {
+  tlyric: '[00:01:77]译文',
+  rlyric: '[00:01.770]romaji',
+  lxlyric: '[00:01:77]<0,100>Line',
+})
+check('混用冒号和小数点时，正文和扩展歌词统一按毫秒对齐', parseLyric(mixedTimingFile), {
+  lyric: '[offset:100]\n[00:00.880]Credit\n[00:01.770][00:03.020]Line [00:04:05]',
+  tlyric: '[00:01.770]译文',
+  rlyric: '[00:01.770]romaji',
+  lxlyric: '[00:01.770]<0,100>Line',
+})
+check('无扩展段的冒号时间标签也能回读', parseLyric('[00:01:02]Line'), { lyric: '[00:01.020]Line' })
+
 console.log('\n== 默认值 / 迁移 ==')
 check('默认 version', defaultSetting.version, '2.1.1')
 check('默认打开翻译', defaultSetting['player.isShowLyricTranslation'], true)
