@@ -1,7 +1,7 @@
 # Phase 6 QA：一键补全缺失歌词/封面（桌面端 + 移动端）
 
 > 验收时间：2026-11-21（Asia/Shanghai）
-> 契约：[phase6-batch-match-design.md](../phase6-batch-match-design.md)
+> 契约：[phase6-batch-match-design.md](../../phase6-batch-match-design.md)
 > 范围：只验证本次新增功能与受影响的既有链路；未重跑 Phase 2–5 的完整回归（仅跑仓库现有测试）。
 
 ## 1. 交付形态
@@ -47,7 +47,7 @@
 
 ## 3. 独立真实文件探针
 
-脚本：[docs/qa/tests/batch-scan-probe.mjs](tests/batch-scan-probe.mjs)（31 assertions，全过）
+脚本：[docs/qa/tests/batch-scan-probe.mjs](../../qa/tests/batch-scan-probe.mjs)（31 assertions，全过）
 
 覆盖：
 

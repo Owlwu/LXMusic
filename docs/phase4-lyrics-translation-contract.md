@@ -1,7 +1,7 @@
 # Phase 4 契约：在线歌词匹配支持中文翻译 / 罗马音（两端）
 
 > **状态：已交付（2026-11-13）**——desktop `e66f689b`（v2.12.7）、mobile `4bcca4bd`（v1.9.3/80）；
-> 独立 QA 383 断言 0 失败（报告 `docs/qa/phase4-qa.md`）；交付记录见 `docs/phase4-handoff.md`。
+> 独立 QA 383 断言 0 失败（报告 `docs/archive/qa/phase4-qa.md`）；交付记录见 `docs/archive/handoffs/phase4-handoff.md`。
 >
 > 用户需求（2026-11-13）：匹配歌词目前只有主歌词，要补中文翻译（主要）和罗马音；**两端都做**，
 > **只默认打开翻译**（罗马音默认仍关）。本文是 T1–T6 的共享契约，实现以本文为准。
@@ -33,7 +33,7 @@
 | mobile | `src/utils/mediaMatch/lrcText.ts`、`src/components/LyricsMatchModal/{index.tsx,CandidateItem.tsx}` | mobile-dev |
 | mobile | `src/lang/{zh-cn,zh-tw,en-us}.json`、`src/config/{defaultSetting,migrateSetting}.ts`、`tests/lyrics-translation.test.mjs`（新） | mobile-dev |
 | 两端 | 版本号、提交、打包、`docs/**` | Lead |
-| 两端 | 独立 QA、`docs/qa/phase4-qa.md` | qa |
+| 两端 | 独立 QA、`docs/archive/qa/phase4-qa.md` | qa |
 
 ## 2. 网易云 provider 契约
 
@@ -211,4 +211,4 @@ npm run build-test   # 之后删除根 index.android.bundle 与 res/
 - desktop `package.json`：`2.12.6 → 2.12.7`；`npm run build` 后 `npm run pack:win:setup:x64`
   → `build/lx-music-desktop-v2.12.7-x64-Setup.exe`。
 - mobile `package.json`：`1.9.2/79 → 1.9.3/80`；`npm run pack:android` → v1.9.3 APK（5 ABI）。
-- 两端各自提交（不 push），更新 `docs/phase4-handoff.md`（交付记录）。
+- 两端各自提交（不 push），更新 `docs/archive/handoffs/phase4-handoff.md`（交付记录）。

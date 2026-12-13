@@ -17,12 +17,12 @@
 
 桌面改动文件：
 
-- [diff.ts](../../../lx-music-desktop/src/main/modules/sync/musicFile/diff.ts)：基线增量/键控/解析、`FileItem.covers`、删除 sidecar 计算与共享 stem 保护。
-- [baseline.ts](../../../lx-music-desktop/src/main/modules/sync/musicFile/baseline.ts)：带键的对象格式。
-- [executor.ts](../../../lx-music-desktop/src/main/modules/sync/musicFile/executor.ts)：动作编排与取消检查，无运行时依赖。
-- [service.ts](../../../lx-music-desktop/src/main/modules/sync/musicFile/service.ts)：接线、部分基线保存。
-- [tests/music-file-baseline.test.ts](../../../lx-music-desktop/tests/music-file-baseline.test.ts)：31 条；[tests/music-file-sync.test.ts](../../../lx-music-desktop/tests/music-file-sync.test.ts)：+5 条；[tests/run-all.mjs](../../../lx-music-desktop/tests/run-all.mjs)。
-- [package.json](../../../lx-music-desktop/package.json)、[README.md](../../../lx-music-desktop/README.md)、[music_file_sync.d.ts](../../../lx-music-desktop/src/common/types/music_file_sync.d.ts)。
+- [diff.ts](../../../../lx-music-desktop/src/main/modules/sync/musicFile/diff.ts)：基线增量/键控/解析、`FileItem.covers`、删除 sidecar 计算与共享 stem 保护。
+- [baseline.ts](../../../../lx-music-desktop/src/main/modules/sync/musicFile/baseline.ts)：带键的对象格式。
+- [executor.ts](../../../../lx-music-desktop/src/main/modules/sync/musicFile/executor.ts)：动作编排与取消检查，无运行时依赖。
+- [service.ts](../../../../lx-music-desktop/src/main/modules/sync/musicFile/service.ts)：接线、部分基线保存。
+- [tests/music-file-baseline.test.ts](../../../../lx-music-desktop/tests/music-file-baseline.test.ts)：31 条；[tests/music-file-sync.test.ts](../../../../lx-music-desktop/tests/music-file-sync.test.ts)：+5 条；[tests/run-all.mjs](../../../../lx-music-desktop/tests/run-all.mjs)。
+- [package.json](../../../../lx-music-desktop/package.json)、[README.md](../../../../lx-music-desktop/README.md)、[music_file_sync.d.ts](../../../../lx-music-desktop/src/common/types/music_file_sync.d.ts)。
 
 移动端只镜像 `diff.ts`、补 `covers` 类型与测试入口，没有独立逻辑改动。
 

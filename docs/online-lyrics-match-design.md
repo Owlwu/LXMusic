@@ -21,7 +21,7 @@
 
 > 2026-11-13 Phase 4 更新：翻译/罗马音已作为后续需求实现（新增网易云歌词源，应用时写入
 > `[awlrc:lrc:<b64>,tlrc:<b64>,rlrc:<b64>]` 扩展段；翻译默认显示、罗马音默认关）。详见
-> `docs/phase4-lyrics-translation-contract.md`、`docs/phase4-handoff.md`；本文其余部分仍是一期行级歌词的契约。
+> `docs/phase4-lyrics-translation-contract.md`、`docs/archive/handoffs/phase4-handoff.md`；本文其余部分仍是一期行级歌词的契约。
 
 ---
 

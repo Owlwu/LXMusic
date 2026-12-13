@@ -295,5 +295,5 @@ node docs/qa/evidence/phase4-snapshot.mjs
   mobile v1.9.3 五个 ABI APK（universal SHA256 `6F4B9C…B812`、arm64-v8a `2BF20D…E3A`）。
 - 打包过程复跑了两端完整构建（desktop `npm run build` 三 bundle + electron-builder；mobile Gradle assembleRelease），
   均成功；QA 快照中的产品文件 SHA256 与提交内容一致（版本号/`.lrc` 写入逻辑未被 Lead 改动）。
-- 本次 P3 均未修复，按 QA 建议留待后续迭代；真机/桌面运行期手测见本报告 §8 与 `docs/phase4-handoff.md` §6。
+- 本次 P3 均未修复，按 QA 建议留待后续迭代；真机/桌面运行期手测见本报告 §8 与 `docs/archive/handoffs/phase4-handoff.md` §6。
 

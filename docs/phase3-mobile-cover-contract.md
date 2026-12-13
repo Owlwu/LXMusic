@@ -1,6 +1,6 @@
 # Phase 3 移动端封面匹配：实施契约（Lead 预置，2026-11-13）
 
-> 本文件是 T1–T6 的共享契约。实现以自己的任务说明 + 本契约为准；与 `docs/phase3-mobile-cover-plan.md`
+> 本文件是 T1–T6 的共享契约。实现以自己的任务说明 + 本契约为准；与 `docs/archive/handoffs/phase3-mobile-cover-plan.md`
 > 冲突时以本文件为准（本文件把桌面二期已验证的行为平移到移动端）。
 > 仓库：`lx-music-mobile`。基线：`7eece7f5`（工作区已干净，播放卡死修复已提交，不要再动）。
 > 真机手测由用户配合；本轮门禁 = `tsc` / `lint` / `build-test` + 纯逻辑测试。
@@ -25,7 +25,7 @@
 | 纯逻辑测试 | `tests/cover-match.test.mjs` | mobile-core（T5 自测） |
 | 候选弹窗 | `src/components/CoverMatchModal/{index.tsx,CandidateItem.tsx}` | mobile-ui（T4） |
 | 入口接线 | `ListMenu.tsx`、`MusicList/index.tsx` | mobile-ui（T4） |
-| 独立 QA | `docs/qa/phase3-qa.md`、`docs/qa/evidence/phase3-*` | qa |
+| 独立 QA | `docs/archive/qa/phase3-qa.md`、`docs/qa/evidence/phase3-*` | qa |
 | 版本/提交/APK/文档 | `package.json`、`docs/*` | Lead |
 
 不新增 npm 依赖。不改音频、不内嵌封面、不转码、不支持 webp、不做 SAF 写回。

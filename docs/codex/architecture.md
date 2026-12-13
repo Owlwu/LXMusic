@@ -45,7 +45,7 @@ flowchart LR
 
 - 音频按规范化相对路径匹配。同路径音频优先比较大小及首尾各至多 4 KiB 的签名。任一端签名不可用时退回比较大小。只有音频差异才产生同步项。
 - 伴生文件跟随音频动作；传输计划只补目标端缺的类型。同步索引覆盖 `.lrc` 和小写 `.jpg/.png`。旧对端缺少 `coverSupport` 时，新桌面跳过封面传输和对端封面删除。
-- 桌面执行前会重新扫描并生成动作。同步基线按设备和根目录组合保存，根据已完成动作增量更新。同步规划 `diff.ts` 在两个子项目内镜像保存。变更路径规则、动作模型或能力字段时，需同时检查两端类型、兼容分支和测试。 [桌面服务](../../lx-music-desktop/src/main/modules/sync/musicFile/service.ts) · [桌面规划](../../lx-music-desktop/src/main/modules/sync/musicFile/diff.ts) · [移动 RPC](../../lx-music-mobile/src/plugins/sync/client/modules/musicFile/) · [基线修复记录](deepseek/issues-review.md)
+- 桌面执行前会重新扫描并生成动作。同步基线按设备和根目录组合保存，根据已完成动作增量更新。同步规划 `diff.ts` 在两个子项目内镜像保存。变更路径规则、动作模型或能力字段时，需同时检查两端类型、兼容分支和测试。 [桌面服务](../../lx-music-desktop/src/main/modules/sync/musicFile/service.ts) · [桌面规划](../../lx-music-desktop/src/main/modules/sync/musicFile/diff.ts) · [移动 RPC](../../lx-music-mobile/src/plugins/sync/client/modules/musicFile/) · [基线修复记录](../archive/reviews/deepseek/issues-review.md)
 
 ## 后续开发入口
 
@@ -54,6 +54,6 @@ flowchart LR
 | 桌面日常开发 | 在 `lx-music-desktop/` 用 `npm run dev` 开发，用 `npm run lint` 和 `npm run build` 验证。包声明 Node ≥22 |
 | Android 日常开发 | 在 `lx-music-mobile/` 用 `npm start` 启动 Metro，`npm run dev` 构建并启动 Android 应用。APK 单独用 Gradle 验证 |
 | Android 构建环境 | 移动端当前 Gradle 为 8.8，compile SDK 36、target SDK 29；仓库发布环境配置 JDK 17。Windows 的 `npm run pack:android:debug` 和 `npm run pack:android` 分别执行 Debug 和 Release 打包。安装与签名细节见现有手册 |
-| 业务回归 | 两端分别执行 `npm test`。环境和探针命令见[复跑手册](deepseek/verify.md) |
+| 业务回归 | 两端分别执行 `npm test`。环境和探针命令见[复跑手册](../qa/verify.md) |
 
 [桌面脚本](../../lx-music-desktop/package.json) · [移动脚本](../../lx-music-mobile/package.json) · [Android 安装包手册](../../lx-music-mobile/如何打包成可以在android手机上直接安装的安装包操作手册.md)

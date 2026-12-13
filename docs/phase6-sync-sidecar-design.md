@@ -49,7 +49,7 @@ interface FileIndex {
 
 - 封面只认**小写** `.jpg` / `.png`（与播放读取规则一致；`.JPG/.PNG` 不参与）。
 - 同一首歌同名 `.jpg` 与 `.png` 同时存在时，按播放优先级取 `.jpg`；对端只要**任意一种**存在即视为「已有封面」。
-- `.krc` 不纳入同步索引与传输。需要注意「播放不认 `.krc`」的说法不成立：桌面端 `getLocalMusicFileLrcLyric` 会解码 `.krc`，移动端不支持；桌面端一键补全也把 `.krc/.KRC` 算作「已有歌词」，移动端只认 `.lrc/.LRC`。因此 `.krc` 不会随同步传到接收端，接收端可能仍需在线匹配。`docs/codex/deepseek/issues-review.md` 记录了 2026-11-23 的复核结论。
+- `.krc` 不纳入同步索引与传输。需要注意「播放不认 `.krc`」的说法不成立：桌面端 `getLocalMusicFileLrcLyric` 会解码 `.krc`，移动端不支持；桌面端一键补全也把 `.krc/.KRC` 算作「已有歌词」，移动端只认 `.lrc/.LRC`。因此 `.krc` 不会随同步传到接收端，接收端可能仍需在线匹配。`docs/archive/reviews/deepseek/issues-review.md` 记录了 2026-11-23 的复核结论。
 
 ## 3. 变更判定（不变）
 
@@ -169,7 +169,7 @@ remoteSidecars: SidecarItem[]
 
 ## 12. 2026-11-23 复审修订（Codex 复审后）
 
-复审记录见 [codex-review.md](codex/deepseek/codex-review.md)，逐条回应见 [codex-review-response.md](codex/deepseek/codex-review-response.md)。
+复审记录见 [codex-review.md](archive/reviews/deepseek/codex-review.md)，逐条回应见 [codex-review-response.md](archive/reviews/deepseek/codex-review-response.md)。
 
 - 基线键从 `deviceName + remoteRoot` 扩展为 `pairId + localRoot + remoteRoot`：`pairId` 取自实际执行 RPC 的连接（服务端模式用客户端 `clientId`），本地根目录参与匹配，换到空目录不会再被旧基线误判成「删除对端」。格式版本升到 2；旧版裸数组仍沿用一次。
 - 删除守卫按**不区分大小写**的 stem 分组：Windows/macOS 上 `Song.jpg` 与 `song.jpg` 是同一个文件，避免删除一个音频时连带删掉另一个音频仍能读到的伴生文件。代价是大小写敏感系统上可能多留孤儿文件。
@@ -179,7 +179,7 @@ remoteSidecars: SidecarItem[]
 
 ## 13. 2026-11-23 第二轮复审修订
 
-复审记录与回应见 [codex-review-2-response.md](codex/deepseek/codex-review-2-response.md)。
+复审记录与回应见 [codex-review-2-response.md](archive/reviews/deepseek/codex-review-2-response.md)。
 
 - 基线存储升级到 v3：按 `pairId + localRoot + remoteRoot` 分别保存，最多 12 组，`updatedAt` 淘汰最旧。A→B→A 切目录不再互相覆盖。
 - 旧格式（裸数组 / v1 / v2 / 损坏文件）标记为 `legacy`：迁移只保留当前两端都存在的路径，原文件备份为 `<baseline>.legacy`；`CompareResult.notice` 让界面显示警示，迁移后的第一次比较不默认勾选任何项。
@@ -189,7 +189,7 @@ remoteSidecars: SidecarItem[]
 
 ## 14. 2026-11-23 第三轮复审修订
 
-复审记录与回应见 [codex-review-3-response.md](codex/deepseek/codex-review-3-response.md)。
+复审记录与回应见 [codex-review-3-response.md](archive/reviews/deepseek/codex-review-3-response.md)。
 
 - 迁移提示现在能真正显示：`noticeText` 已加入组件 `setup()` 的返回值。
 - 迁移待确认状态随组合持久化：v3 条目带 `pendingMigration`，重复比较仍提示且不默认勾选，执行同步（含空清单确认）后才清除；取消同步保留。

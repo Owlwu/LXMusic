@@ -128,7 +128,7 @@ Electron 的 `ipcRenderer.invoke` 使用 structured clone，**Proxy 无法被克
 - 版本 `1.9.4` / `versionCode 81`，release APK 已重新打包；真机视觉效果由用户确认。
 
 > 注：Phase 4 之后「歌词翻译/罗马音」已支持（网易云源，写 `.lrc` 扩展段），本文件前面关于「两端只返回行级歌词」的
-> 描述是 2026-11-12 的历史记录，最新状态见 `docs/phase4-handoff.md`。
+> 描述是 2026-11-12 的历史记录，最新状态见 `docs/archive/handoffs/phase4-handoff.md`。
 
 ---
 

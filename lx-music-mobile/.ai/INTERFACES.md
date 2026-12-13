@@ -103,7 +103,7 @@
 | `musicFile_delete_file` | `path, withLyric` | `void` |
 | `musicFile_sync_finished` | – | `void` |
 
-路径相对各自 `sync.musicFile.root`、`/` 分隔、过 `assertSafeRelPath`；分块 192 KiB（base64）。
+路径相对各自 `sync.musicFile.root`、`/` 分隔、过 `assertSafeRelPath`；分块 192 KiB（原始字节数，传输时转为 Base64）。
 
 **歌词/封面伴生文件（Sidecar v2）**：
 
@@ -146,7 +146,6 @@
 | `@play_info` | 上次播放信息 |
 | `@theme`、`@font_size` | 主题与字号 |
 | `@sync_auth_key`、`@sync_host`、`@sync_host_history` | 同步认证与主机配置 |
-| `@music_file_sync_baseline` | 音乐文件同步基线 |
 | `@open_storage_path`、`@selected_managed_folder` | 存储访问路径/托管目录 |
 | `@notification_tip_enable`、`@ignoring_battery_optimization_tip_enable` | 提示开关 |
 | `@cheat_tip`、`@remote_lyric_tip` | 提示状态 |

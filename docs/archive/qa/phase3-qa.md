@@ -27,7 +27,7 @@
 ## 1. 验收快照
 
 完整快照（HEAD / git status / 逐文件 SHA256 / 门禁退出码汇总 / 证据文件 SHA256）见
-[`evidence/phase3-snapshot.log`](evidence/phase3-snapshot.log)。
+[`evidence/phase3-snapshot.log`](../../qa/evidence/phase3-snapshot.log)。
 
 - HEAD：`7eece7f5c7f3e046b4988d3102fcd8b8a880151e`
 - git status：**14 项**（8 modified + 6 untracked 条目，展开为 10 个新文件）
@@ -42,11 +42,11 @@
 
 | 命令（`cd lx-music-mobile`） | 结果 | 证据 |
 |---|---|---|
-| `npm run tsc` | **exit 0**（无输出） | [`evidence/phase3-tsc.log`](evidence/phase3-tsc.log) |
-| `npm run lint` | **exit 0**（无 warning/error） | [`evidence/phase3-lint.log`](evidence/phase3-lint.log) |
-| `node tests/cover-match.test.mjs` | **212 passed, 0 failed** | [`evidence/phase3-test-cover-match.log`](evidence/phase3-test-cover-match.log) |
-| `npm run build-test` | **exit 0**；Metro `Done writing bundle output` + `Copying 12 asset files`；产物已删除 | [`evidence/phase3-buildtest.log`](evidence/phase3-buildtest.log) |
-| `node docs/qa/tests/check-i18n.mjs`（前缀已加 `cover_match`） | **全部通过**；mobile 新增功能 key 87（37 cover + 50 一期歌词），代码引用 87 | [`evidence/phase3-i18n.log`](evidence/phase3-i18n.log) |
+| `npm run tsc` | **exit 0**（无输出） | [`evidence/phase3-tsc.log`](../../qa/evidence/phase3-tsc.log) |
+| `npm run lint` | **exit 0**（无 warning/error） | [`evidence/phase3-lint.log`](../../qa/evidence/phase3-lint.log) |
+| `node tests/cover-match.test.mjs` | **212 passed, 0 failed** | [`evidence/phase3-test-cover-match.log`](../../qa/evidence/phase3-test-cover-match.log) |
+| `npm run build-test` | **exit 0**；Metro `Done writing bundle output` + `Copying 12 asset files`；产物已删除 | [`evidence/phase3-buildtest.log`](../../qa/evidence/phase3-buildtest.log) |
+| `node docs/qa/tests/check-i18n.mjs`（前缀已加 `cover_match`） | **全部通过**；mobile 新增功能 key 87（37 cover + 50 一期歌词），代码引用 87 | [`evidence/phase3-i18n.log`](../../qa/evidence/phase3-i18n.log) |
 
 > build-test 清理后已再次确认 `git status` 仍为 14 项（快照 `snapshot: ok`）。
 
@@ -58,7 +58,7 @@
 > 文件规则断言均由 QA 脚本独立构造；用 node:fs 适配器 mock 产品 `@/utils/fs`，驱动**真实产品源码**。
 > Node 24 原生类型剥离直接 import 源码，无新增依赖。
 
-脚本：[`evidence/phase3-verify-cover.mjs`](evidence/phase3-verify-cover.mjs) / 日志：[`evidence/phase3-verify-cover.log`](evidence/phase3-verify-cover.log)（exit 0）
+脚本：[`evidence/phase3-verify-cover.mjs`](../../qa/evidence/phase3-verify-cover.mjs) / 日志：[`evidence/phase3-verify-cover.log`](../../qa/evidence/phase3-verify-cover.log)（exit 0）
 
 ### A1 图片 magic / 尺寸 / 体积（33 项，全 ok）
 
@@ -114,7 +114,7 @@
 
 ## 4. 独立验证明细（A5–A6 / A8 / A9 + UI）
 
-脚本：[`evidence/phase3-verify-static.mjs`](evidence/phase3-verify-static.mjs) / 日志：[`evidence/phase3-verify-static.log`](evidence/phase3-verify-static.log)（exit 0）
+脚本：[`evidence/phase3-verify-static.mjs`](../../qa/evidence/phase3-verify-static.mjs) / 日志：[`evidence/phase3-verify-static.log`](../../qa/evidence/phase3-verify-static.log)（exit 0）
 
 > provider / 编排 / `getPicUrl` 均**拷贝真实产品源码**到临时目录，只把平台依赖替换为可控替身；
 > `globalThis.fetch` 用 stub 驱动，编排/读链路用 node:fs mock 驱动。

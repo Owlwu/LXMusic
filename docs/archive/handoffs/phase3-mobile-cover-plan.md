@@ -4,7 +4,7 @@
 > 全部通过，真机手测按 §8 由用户执行。交付记录见 §11。
 > 目标仓库：`lx-music-mobile`（Android 优先；iOS 未验证）
 > 前置基线：移动一期已提交 `c3095eb1`（在线歌词匹配/外挂 LRC）；移动端当前有与本轮无关的播放卡死看门狗未提交改动，开工前先确认 `git status`，不要误改/误提交。
-> 关联文档：`docs/phase2-design.md`（桌面封面匹配实现，可参考）、`docs/phase2-handoff.md`、`docs/qa/phase2-qa.md`。
+> 关联文档：`docs/phase2-design.md`（桌面封面匹配实现，可参考）、`docs/archive/handoffs/phase2-handoff.md`、`docs/archive/qa/phase2-qa.md`。
 
 ---
 
@@ -119,7 +119,7 @@ tmp           = image + '.tmp'
 - **回退**：`.bak` 读 base64 → 写 `.rollback.tmp` → rename 覆盖；成功后删除 `.bak`；失败不丢当前图。
 - 删除歌曲时是否同时删同名封面：**已确认（2026-11-14）**：仅在设置「从列表移除本地歌曲时同时删除本地文件」
   开启时，连带删除同名歌词 `.lrc/.LRC`（含 `.bak`/临时）与封面 `.jpg/.png`（含 `.bak`/临时）；
-  默认只从列表移除不动磁盘。实现见 `v1.9.5` / `docs/post-acceptance-fixes.md`。
+  默认只从列表移除不动磁盘。实现见 `v1.9.5` / `docs/archive/handoffs/post-acceptance-fixes.md`。
 
 ---
 
@@ -163,7 +163,7 @@ tmp           = image + '.tmp'
 
 ## 8. 验收标准
 
-> 标记说明：`[x]` = 本轮静态/单测/独立 QA 已验证；`[ ]（待真机）` = 需用户按 `docs/qa/phase3-qa.md` §8 手测。
+> 标记说明：`[x]` = 本轮静态/单测/独立 QA 已验证；`[ ]（待真机）` = 需用户按 `docs/archive/qa/phase3-qa.md` §8 手测。
 
 - [x] `npm run tsc` / `npm run lint` / `npm run build-test` 全过（build-test 后清理 `index.android.bundle`、`res/`）。
 - [x] 本地真实路径歌曲：菜单可用；`content://`/缓存副本：入口禁用并提示。（静态/UI 走查）
@@ -194,10 +194,10 @@ tmp           = image + '.tmp'
 ## 10. 下一轮起步动作（可直接执行）
 
 1. `cd lx-music-mobile && git status`，确认只有既有的播放卡死遗留改动（不要动）。
-2. 读本文件 + `docs/phase2-design.md` §2（桌面封面实现）+ `docs/qa/phase2-qa.md`（Q1 跨扩展名备份修复）。
+2. 读本文件 + `docs/phase2-design.md` §2（桌面封面实现）+ `docs/archive/qa/phase2-qa.md`（Q1 跨扩展名备份修复）。
 3. 先做 T1/T2（纯逻辑 + 文件规则）+ 单测夹具，再接 provider，最后 UI；每步跑 `tsc/lint`。
 4. 真机验证写盘/显示/回退（本环境无 Android 设备时，由用户按 §8 手测）。
-5. 完成后独立 QA + 重新打 release APK，更新本文状态与 `docs/phase2-handoff.md`。
+5. 完成后独立 QA + 重新打 release APK，更新本文状态与 `docs/archive/handoffs/phase2-handoff.md`。
 
 ---
 
@@ -208,7 +208,7 @@ tmp           = image + '.tmp'
 - 移动仓库 `lx-music-mobile`：`c16c5695 feat(mobile): 在线匹配专辑封面（同目录同名图，QQ 主源 + iTunes 回退）`
   （基线 `7eece7f5`；23 files changed, 2777 insertions(+), 24 deletions(-)；未 push）。
 - 桌面仓库 `lx-music-desktop`：无改动（保持 `84b108e5`）。
-- 实施契约：`docs/phase3-mobile-cover-contract.md`；QA 报告：`docs/qa/phase3-qa.md`（Pass，0 阻断，2 个 P3 + 1 观察项）。
+- 实施契约：`docs/phase3-mobile-cover-contract.md`；QA 报告：`docs/archive/qa/phase3-qa.md`（Pass，0 阻断，2 个 P3 + 1 观察项）。
 
 ### 11.2 交付内容
 
@@ -236,7 +236,7 @@ tmp           = image + '.tmp'
 | 回归 | `local.ts` 仅 7 行增量；`parseLyric` 与基线逐字节一致；无音频写入、无 SAF 写回、无新依赖 |
 
 QA 问题：0 阻断；C1（`invalid_file` 未映射文案）、C2（provider 日志多记 message）、C3（未使用错误码/重复校验）均为 P3，
-已记录在 `docs/qa/phase3-qa.md` §5，留待后续迭代。
+已记录在 `docs/archive/qa/phase3-qa.md` §5，留待后续迭代。
 
 ### 11.4 交付物
 
@@ -245,5 +245,5 @@ QA 问题：0 阻断；C1（`invalid_file` 未映射文案）、C2（provider �
   - universal SHA256：`8FC181FA4AF0FD7189091972B4885A7A7A29264EDC7ED7389B115D957EBA5AD3`（26,649,761 B）
   - arm64-v8a SHA256：`D854D43AB14AB230D2A60D501C7284C89C834C63F4F675D17B31E7148DA9611B`（13,367,282 B）
   - Gradle `BUILD SUCCESSFUL in 1m 8s`（`--release` 签名走 `android/keystore.properties` 既有配置）
-- 真机手测（用户执行）：`docs/qa/phase3-qa.md` §8，重点「应用后立即刷新」「只读目录/SAF 拦截」「卸载重装后仍显示」。
+- 真机手测（用户执行）：`docs/archive/qa/phase3-qa.md` §8，重点「应用后立即刷新」「只读目录/SAF 拦截」「卸载重装后仍显示」。
 

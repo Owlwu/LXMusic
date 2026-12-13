@@ -214,8 +214,9 @@ main:      mainHandle(name, handler)      可返回值
 ```
 
 要点：
-- 所有跨端路径都是**相对各自 `sync.musicFile.root`** 的 `/` 分隔路径，两端用 `assertSafeRelPath` 校验。
-- 变更分类依赖每台设备的 baseline；删除默认不勾选。完整规则见 [本地音乐文件同步设计](../../docs/design/本地音乐文件同步-设计.md)。
+- 文件读写和删除均使用相对各自 `sync.musicFile.root` 的路径，以 `/` 分隔，两端用 `assertSafeRelPath` 校验。单独取得的对端根目录用于展示和区分基线。
+- 生成清单、执行前复核、正常完成后更新基线时，桌面端都通过 `scanBoth` 同时扫描两端。日志中的 `remoteMs` 包含 RPC 往返耗时。
+- 桌面端按配对设备和两端根目录保存基线。删除和冲突默认不勾选。完整规则见 [本地音乐文件同步设计](../../docs/design/本地音乐文件同步-设计.md)。
 - `diff.ts` 不依赖任何运行时，可直接用 node 单测（`tests/music-file-*.test.ts`）。
 
 ## 7. 桌面歌词窗口

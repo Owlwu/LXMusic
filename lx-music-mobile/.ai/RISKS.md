@@ -28,8 +28,8 @@
 - `musicFile` 的相等判定是「大小 + 内容签名」（首/尾 4 KiB 的 fnv1a32+djb2_32）；签名读失败会退回
   「仅大小」，同大小内容变更可能漏检（查 `[musicFileSync][WARN][scan] signature failed` 日志）。
 - 同名 `.lrc` 随音频一起搬运，不是独立条目；只改 `.lrc` 内容不会被识别为变更。
-- 冲突默认用对端覆盖；无断点续传，取消会留半截文件（下次同步表现为冲突）。
-- 同步基线只在发起方（`@music_file_sync_baseline` 在桌面端），手机端没有。
+- 冲突默认不勾选，预选方向是对端覆盖桌面。取消可能留下不完整文件，重新比较后再确认方向。
+- 同步基线保存在桌面端 `<lxDataPath>/sync/musicFile/baseline.json`，手机端不持久化基线。
 - `diff.ts` 与桌面端**逐字节镜像**，改一侧必须改另一侧（桌面端 `tests/music-file-fs.test.ts` 会断言）。
   因此即使手机端不再用 `buildPlan` / `buildActions` / `buildBaseline`，也**不要**从手机端 `diff.ts` 里删。
 
@@ -72,7 +72,7 @@
 ## 8. 验证缺口
 
 - [本地校验与 CI](DEVELOPMENT.md#校验) 覆盖类型、逻辑和构建。Android 编译与设备行为需要对应的原生或真机验证。
-- 历史诊断资料见 [真机排查记录](../../docs/qa/mobile-diagnostics/)。设备日志可通过 `utils/log.ts` 排查。
+- 历史诊断资料见 [真机排查记录](../../docs/archive/qa/mobile-diagnostics/)。设备日志可通过 `utils/log.ts` 排查。
 
 ## 降风险清单
 1. 先读对应 `DATA_FLOW.md` 小节

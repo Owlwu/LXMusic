@@ -1,9 +1,9 @@
 # 三期历史交接：移动端专辑封面匹配
 
-> 三期于 2026-11-13 交付，移动端提交为 `c16c5695`，APK 版本为 `v1.9.2`。后续改动见[四期交付记录](phase4-handoff.md)。当前工作区和构建入口见 [项目首页](../README.md)。
+> 三期于 2026-11-13 交付，移动端提交为 `c16c5695`，APK 版本为 `v1.9.2`。后续改动见[四期交付记录](phase4-handoff.md)。当前工作区和构建入口见 [项目首页](../../../README.md)。
 >
-> 当时的实施依据包括[三期计划](phase3-mobile-cover-plan.md)、[桌面端封面设计](phase2-design.md)和[二期验收](qa/phase2-qa.md)。
-> 关联：`docs/phase2-handoff.md`（二期交接）、`docs/online-lyrics-match-design.md`（一期契约）。
+> 当时的实施依据包括[三期计划](phase3-mobile-cover-plan.md)、[桌面端封面设计](../../phase2-design.md)和[二期验收](../qa/phase2-qa.md)。
+> 关联：`docs/archive/handoffs/phase2-handoff.md`（二期交接）、`docs/online-lyrics-match-design.md`（一期契约）。
 
 ---
 
@@ -15,7 +15,7 @@
 23cb3100 feat: 在线歌词匹配（外挂 LRC）与歌词来源切换  ← 一期
 ```
 - 二期门禁：lint 0；build 0（main/renderer/renderer-lyric）；单测 `media-match 87 / cover-match 90 / word-sync 77` 全过；四语 i18n 通过。
-- 二期 QA：**通过**（Q1 已修复复验），报告 `docs/qa/phase2-qa.md`。
+- 二期 QA：**通过**（Q1 已修复复验），报告 `docs/archive/qa/phase2-qa.md`。
 - 安装包：`lx-music-desktop/build/lx-music-desktop-v2.12.6-x64-Setup.exe`（2026-11-12 22:30，约 115MB）。
 
 ### 移动端 `lx-music-mobile`（有与本轮无关的遗留改动）
@@ -35,9 +35,9 @@ ab5a8b95 fix(mobile): 区分音频焦点抑制与暂停，修正音频卸载重�
 处理建议：开工时先 `git -C lx-music-mobile status`；如需干净树，先问用户是否单独提交这批卡死修复，不要擅自回退。
 
 ### 文档
-- `docs/phase3-mobile-cover-plan.md` —— 本轮详细计划（范围/文件规则/数据源/UI/任务/验收/风险）。
+- `docs/archive/handoffs/phase3-mobile-cover-plan.md` —— 本轮详细计划（范围/文件规则/数据源/UI/任务/验收/风险）。
 - `docs/phase2-design.md` —— 桌面二期契约（封面 §2、逐字 §3）。
-- `docs/qa/phase2-qa.md` —— 二期 QA 报告（含 Q1 备份边界修复，移动端要复用）。
+- `docs/archive/qa/phase2-qa.md` —— 二期 QA 报告（含 Q1 备份边界修复，移动端要复用）。
 - `docs/source/cover/README.md` —— 封面源实测（QQ 17/17、iTunes 16/17、MusicBrainz/Deezer 不接）。
 - `docs/source/wordsync/README.md` —— 逐字源（本轮不需要，但移动端读 `.lrc` 时会遇到 `[awlrc:]`）。
 - 注意：以上都在仓库根 `docs/`，根目录不是 git 仓库；两个子仓库各自独立提交。
@@ -75,7 +75,7 @@ ab5a8b95 fix(mobile): 区分音频焦点抑制与暂停，修正音频卸载重�
 一句话：给移动端本地歌曲加「在线匹配封面」→ 多候选 → 预览 → 选中后写**歌曲同目录同名** `Song.jpg` / `Song.png`；
 不内嵌音频、不改音频；播放页能立即看到新封面。
 
-范围 / 非目标 / 文件规则 / UI / 验收：见 **`docs/phase3-mobile-cover-plan.md`**（本文件不重复全文）。
+范围 / 非目标 / 文件规则 / UI / 验收：见 **`docs/archive/handoffs/phase3-mobile-cover-plan.md`**（本文件不重复全文）。
 
 关键约束：
 - 只处理真实文件系统路径；`content://`、App 缓存/私有副本、SAF 一律禁用入口并提示。
@@ -101,7 +101,7 @@ ab5a8b95 fix(mobile): 区分音频焦点抑制与暂停，修正音频卸载重�
 团队建议（若用 Agent Teams）：
 - Lead：共享契约（类型/i18n/入口）+ 最终复核 + 打包；
 - mobile-dev：T1–T4；
-- qa：独立复跑 T5、写 `docs/qa/phase3-qa.md`；
+- qa：独立复跑 T5、写 `docs/archive/qa/phase3-qa.md`；
 - 写范围按文件拆分（core/coverMatch、utils/coverFile、components/CoverMatchModal、ListMenu 等），共享文件由 Lead 先落地。
 
 ---
@@ -135,18 +135,18 @@ ab5a8b95 fix(mobile): 区分音频焦点抑制与暂停，修正音频卸载重�
 ## 6. 新会话起步动作
 
 1. `git -C lx-music-desktop status`（应为干净）与 `git -C lx-music-mobile status`（应只剩播放卡死遗留，别动）。
-2. 读本文件 → `docs/phase3-mobile-cover-plan.md` → `docs/phase2-design.md` §2 → `docs/qa/phase2-qa.md` Q1 部分。
+2. 读本文件 → `docs/archive/handoffs/phase3-mobile-cover-plan.md` → `docs/phase2-design.md` §2 → `docs/archive/qa/phase2-qa.md` Q1 部分。
 3. 确认移动端沿用的现有能力：`src/utils/lrcFile.ts`、`src/utils/fs.ts`、`src/core/mediaMatch/`、`LyricsMatchModal`。
 4. 按 T1→T6 推进；先纯逻辑/文件规则，再接 provider，最后 UI；每步跑 `tsc`/`lint`。
 5. 真机不可用时，静态门禁 + 纯逻辑测试先过，真机清单交用户；完成后独立 QA + release APK + 更新文档。
-6. 完成后：移动端提交（不 push，除非用户要求）、更新 `docs/phase3-mobile-cover-plan.md` 状态与本文、写 `docs/qa/phase3-qa.md`。
+6. 完成后：移动端提交（不 push，除非用户要求）、更新 `docs/archive/handoffs/phase3-mobile-cover-plan.md` 状态与本文、写 `docs/archive/qa/phase3-qa.md`。
 
 ---
 
 ## 7. 下一轮新对话提示词（可直接粘贴）
 
 ```text
-继续 LXMusic Phase 3（移动端专辑封面匹配）：先读 docs/phase3-handoff.md，再读 docs/phase3-mobile-cover-plan.md 与 docs/phase2-design.md 的封面部分。目标：移动端本地歌曲在线匹配封面，写成同目录同名 jpg/png（不内嵌音频、不改音频），QQ 主源 + iTunes 回退；复用移动一期 src/utils/lrcFile.ts 的真实路径判定/备份/原子写模式，SAF/content:// 与缓存副本禁用；应用/回退后刷新当前播放封面。先确认 git 状态：桌面已提交 84b108e5，移动端一期已提交 c3095eb1，工作区还有与本轮无关的播放卡死遗留改动，不要动。按计划的 T1–T6 组织开发与独立 QA，门禁 tsc/lint/build-test，真机手测需用户配合，完成后提交代码并打 release APK。
+继续 LXMusic Phase 3（移动端专辑封面匹配）：先读 docs/archive/handoffs/phase3-handoff.md，再读 docs/archive/handoffs/phase3-mobile-cover-plan.md 与 docs/phase2-design.md 的封面部分。目标：移动端本地歌曲在线匹配封面，写成同目录同名 jpg/png（不内嵌音频、不改音频），QQ 主源 + iTunes 回退；复用移动一期 src/utils/lrcFile.ts 的真实路径判定/备份/原子写模式，SAF/content:// 与缓存副本禁用；应用/回退后刷新当前播放封面。先确认 git 状态：桌面已提交 84b108e5，移动端一期已提交 c3095eb1，工作区还有与本轮无关的播放卡死遗留改动，不要动。按计划的 T1–T6 组织开发与独立 QA，门禁 tsc/lint/build-test，真机手测需用户配合，完成后提交代码并打 release APK。
 ```
 
 ---
@@ -172,18 +172,18 @@ ab5a8b95 fix(mobile): 区分音频焦点抑制与暂停，修正音频卸载重�
 | T3 | `src/core/coverMatch/{index.ts,providers/qq.ts,providers/itunes.ts}`；`getPicUrl` 同名图优先（`?v=mtime`） |
 | T4 | `src/components/CoverMatchModal/{index.tsx,CandidateItem.tsx}`、`ListMenu.tsx`、`MusicList/index.tsx`、37 个三语 key、`refreshPlayingCover` |
 | T5 | `tests/cover-match.test.mjs`（212 断言）；tsc/lint/build-test 全 0 |
-| T6 | 独立 QA `docs/qa/phase3-qa.md`（Pass，0 阻断）；release APK v1.9.2（versionCode 79） |
+| T6 | 独立 QA `docs/archive/qa/phase3-qa.md`（Pass，0 阻断）；release APK v1.9.2（versionCode 79） |
 
 ### 8.3 门禁/QA 结论
 
 - `npm run tsc` / `npm run lint` / `npm run build-test`：全部 exit 0（build-test 产物已清理）。
 - 开发测试 212 passed；独立 QA A1–A4 190 断言 + A5–A6/A8/A9/UI 159 断言，全 0 失败；i18n 三语齐全。
 - QA 非阻断问题：C1 `invalid_file` 未映射文案、C2 provider 日志多记 message、C3 未使用错误码/重复校验（均 P3，见 QA 报告 §5）。
-- 契约偏差 9 项已由 QA 逐条确认（`docs/qa/phase3-qa.md` §6）。
+- 契约偏差 9 项已由 QA 逐条确认（`docs/archive/qa/phase3-qa.md` §6）。
 
 ### 8.4 剩余事项（用户配合）
 
-- 真机手测：`docs/qa/phase3-qa.md` §8，重点「应用后立即刷新」「只读目录/SAF 拦截」「卸载重装后仍显示」；
+- 真机手测：`docs/archive/qa/phase3-qa.md` §8，重点「应用后立即刷新」「只读目录/SAF 拦截」「卸载重装后仍显示」；
 - `?v=mtime` 若在 Fresco 上无效，退化方案为缓存目录复制带 mtime 新文件名（计划 §5）；
 - 删除歌曲是否连带清理同名图/`.bak` 仍未决（本轮不做，避免误删用户自有图片）。
 

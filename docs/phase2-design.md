@@ -1,9 +1,9 @@
 # 二期详细设计：桌面端专辑封面匹配 + 桌面端逐字歌词
 
-> 状态：已交付（desktop commit `84b108e5`，2026-11-12）；QA 结论「通过」，见 `docs/qa/phase2-qa.md`
+> 状态：已交付（desktop commit `84b108e5`，2026-11-12）；QA 结论「通过」，见 `docs/archive/qa/phase2-qa.md`
 > 适用仓库：`lx-music-desktop`（二期只改桌面端；移动端零改动）
 > 本文是二期开发与验收的唯一契约；实现与本文不一致时先改文档再改代码。
-> 一期基线已提交：桌面 `23cb3100`、移动 `c3095eb1`（一期验收见 `docs/qa/qa-report.md`）。
+> 一期基线已提交：桌面 `23cb3100`、移动 `c3095eb1`（一期验收见 `docs/archive/qa/qa-report.md`）。
 
 ---
 
@@ -333,7 +333,7 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/word-sync.test.ts     
 
 ### 4.3 交付物
 - 代码：`lx-music-desktop` 工作区改动（二期不做 git commit，由 Lead 复核后统一提交）。
-- 文档：本文件 + `docs/source/cover/README.md` + `docs/source/wordsync/README.md` + `docs/qa/phase2-qa.md`。
+- 文档：本文件 + `docs/source/cover/README.md` + `docs/source/wordsync/README.md` + `docs/archive/qa/phase2-qa.md`。
 - 安装包：验证通过后重新生成 `lx-music-desktop/build/lx-music-desktop-v2.12.6-x64-Setup.exe`。
 
 ---
@@ -345,7 +345,7 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/word-sync.test.ts     
 | 共享契约预置（IPC 名/类型/i18n） | Lead | `lx-music-desktop/src/common/ipcNames.ts`、`src/common/types/{media_match,cover_match}.d.ts`、`src/renderer/utils/ipc.ts`、`src/lang/*.json` | 本文 |
 | 桌面封面匹配 | cover-dev | `src/main/modules/coverMatch/**`、`src/common/utils/coverMatch/**`、`src/renderer/components/common/CoverMatchModal.vue`、`src/renderer/utils/coverMatch.ts`、`src/renderer/core/music/cover.ts`、`src/renderer/views/List/MusicList/{useCoverMatch.js,useMenu.js,useMusicActions.js,index.vue}`、`src/main/modules/index.ts`、`src/renderer/worker/main/music.ts`、`tests/cover-match.test.ts` | 契约预置 |
 | 桌面逐字歌词 | word-dev | `src/common/utils/lyricUtils/qrc.js`、`src/common/utils/mediaMatch/{qrcLyric.ts,qqParse.ts,lrcText.ts}`、`src/main/modules/mediaMatch/{providers/qq.ts,matcher.ts,rendererEvent.ts,retry.ts}`、`src/renderer/components/common/LyricsMatchModal.vue`、`src/renderer/utils/mediaMatch.ts`、`tests/word-sync.test.ts`、`tests/fixtures/wordsync/**` | 契约预置 |
-| QA + 复核 | qa | `docs/qa/phase2-qa.md`、`docs/qa/evidence/phase2-*.log` | 两端实现 |
+| QA + 复核 | qa | `docs/archive/qa/phase2-qa.md`、`docs/qa/evidence/phase2-*.log` | 两端实现 |
 
 约定：
 - 只改 `lx-music-desktop`；移动端零改动。
@@ -373,11 +373,11 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/word-sync.test.ts     
 
 ## 7. 交付记录（2026-11-12）
 
-- 一期提交：桌面 `23cb3100`、移动 `c3095eb1`（一期 QA 见 `docs/qa/qa-report.md`）。
+- 一期提交：桌面 `23cb3100`、移动 `c3095eb1`（一期 QA 见 `docs/archive/qa/qa-report.md`）。
 - 二期提交：桌面 `84b108e5`（45 files，+4101/−36）。
 - 门禁：`npm run lint` 0；`npm run build` 0（main/renderer/renderer-lyric 三 bundle）；
   `tests/media-match.test.ts` 87、`tests/cover-match.test.ts` 90、`tests/word-sync.test.ts` 77 全过；四语 i18n 通过。
-- 独立 QA：通过（Q1 已修复并复验），见 `docs/qa/phase2-qa.md`。
+- 独立 QA：通过（Q1 已修复并复验），见 `docs/archive/qa/phase2-qa.md`。
 - 安装包：`lx-music-desktop/build/lx-music-desktop-v2.12.6-x64-Setup.exe`（2026-11-12 22:30，约 115MB）。
 - 仍待人工运行期验证（本机未关闭正在运行的已安装实例，未做 GUI 自动化）：
   1. 列表右键「匹配封面」→ 应用 → 播放页立即显示新封面；

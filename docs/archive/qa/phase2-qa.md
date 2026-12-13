@@ -26,7 +26,7 @@
 
 ## 1. 验收快照
 
-完整快照（含逐文件 SHA256）见 [`evidence/phase2-snapshot.log`](evidence/phase2-snapshot.log)。
+完整快照（含逐文件 SHA256）见 [`evidence/phase2-snapshot.log`](../../qa/evidence/phase2-snapshot.log)。
 
 ### 1.1 git 状态
 
@@ -41,7 +41,7 @@
   - modified：`src/app.ts`、`src/plugins/player/service.ts`、`src/utils/diagnostics.ts`、`src/utils/playbackHeartbeat.ts`
   - untracked：`.diagnosis/playback-progress-stall-2026-11-12.md`、`src/utils/playbackStallGuard.ts`
   - `git diff` 全文不含 `awlrc|qrc|cover_match|wordSync|lxlyric`（脚本断言），**二期零改动**。
-- QA 自身只写了 `docs/qa/phase2-qa.md` 与 `docs/qa/evidence/phase2-*`；未触碰 `lx-music-desktop` / `lx-music-mobile` 任何产品文件。
+- QA 自身只写了 `docs/archive/qa/phase2-qa.md` 与 `docs/qa/evidence/phase2-*`；未触碰 `lx-music-desktop` / `lx-music-mobile` 任何产品文件。
 
 ### 1.2 快照使用说明
 
@@ -53,16 +53,16 @@
 
 | 命令 | 结果 | 证据 |
 |---|---|---|
-| `cd lx-music-desktop && npm run lint` | **exit 0**（无告警/错误） | [`evidence/phase2-lint.log`](evidence/phase2-lint.log) |
-| `npm run build` | **exit 0**；main / renderer / renderer-lyric 三个 bundle 均 `compiled successfully`，`build: 13.228s`（修复后复跑） | [`evidence/phase2-build.log`](evidence/phase2-build.log) |
-| `node tests/media-match.test.ts` | **87 passed, 0 failed** | [`evidence/phase2-test-media-match.log`](evidence/phase2-test-media-match.log) |
-| `node tests/cover-match.test.ts` | **90 passed, 0 failed**（含 Q1 新增 3 组回归） | [`evidence/phase2-test-cover-match.log`](evidence/phase2-test-cover-match.log) |
-| `node tests/word-sync.test.ts` | **77 passed, 0 failed** | [`evidence/phase2-test-word-sync.log`](evidence/phase2-test-word-sync.log) |
-| `node docs/qa/tests/check-i18n.mjs` | **全部通过**（desktop/mobile 语言包齐全） | [`evidence/phase2-i18n.log`](evidence/phase2-i18n.log) |
+| `cd lx-music-desktop && npm run lint` | **exit 0**（无告警/错误） | [`evidence/phase2-lint.log`](../../qa/evidence/phase2-lint.log) |
+| `npm run build` | **exit 0**；main / renderer / renderer-lyric 三个 bundle 均 `compiled successfully`，`build: 13.228s`（修复后复跑） | [`evidence/phase2-build.log`](../../qa/evidence/phase2-build.log) |
+| `node tests/media-match.test.ts` | **87 passed, 0 failed** | [`evidence/phase2-test-media-match.log`](../../qa/evidence/phase2-test-media-match.log) |
+| `node tests/cover-match.test.ts` | **90 passed, 0 failed**（含 Q1 新增 3 组回归） | [`evidence/phase2-test-cover-match.log`](../../qa/evidence/phase2-test-cover-match.log) |
+| `node tests/word-sync.test.ts` | **77 passed, 0 failed** | [`evidence/phase2-test-word-sync.log`](../../qa/evidence/phase2-test-word-sync.log) |
+| `node docs/qa/tests/check-i18n.mjs` | **全部通过**（desktop/mobile 语言包齐全） | [`evidence/phase2-i18n.log`](../../qa/evidence/phase2-i18n.log) |
 
 说明：
 - 三者数字与 Lead 自测完全一致；`node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON` 用于消除 Node 对 `.ts` 的模块类型告警，不影响测试逻辑。
-- `check-i18n.mjs` 的阶段前缀是宽口径（`lyrics_match*` 等），**不覆盖 `cover_match__*`**；二期新增 key 的专项核对见 §4.3 与 [`evidence/phase2-verify-static.log`](evidence/phase2-verify-static.log)。
+- `check-i18n.mjs` 的阶段前缀是宽口径（`lyrics_match*` 等），**不覆盖 `cover_match__*`**；二期新增 key 的专项核对见 §4.3 与 [`evidence/phase2-verify-static.log`](../../qa/evidence/phase2-verify-static.log)。
 
 ---
 
@@ -72,7 +72,7 @@
 
 ### A1. QRC → 行级 LRC + lxlyric（11 份真实样本）
 
-脚本：[`evidence/phase2-verify-qrc.mjs`](evidence/phase2-verify-qrc.mjs) / 日志：[`evidence/phase2-verify-qrc.log`](evidence/phase2-verify-qrc.log)
+脚本：[`evidence/phase2-verify-qrc.mjs`](../../qa/evidence/phase2-verify-qrc.mjs) / 日志：[`evidence/phase2-verify-qrc.log`](../../qa/evidence/phase2-verify-qrc.log)
 
 做法：
 1. 用本脚本内置的**独立实现**（按设计 §3.3 手写切行/切词/绝对→相对/3 位小数）从 QRC 明文推导期望值；
@@ -92,7 +92,7 @@
 
 ### A2. `buildAwlrcLrcText` → 桌面/移动端 `parseLyric` 回读
 
-脚本：[`evidence/phase2-verify-awlrc.mjs`](evidence/phase2-verify-awlrc.mjs) / 日志：[`evidence/phase2-verify-awlrc.log`](evidence/phase2-verify-awlrc.log)
+脚本：[`evidence/phase2-verify-awlrc.mjs`](../../qa/evidence/phase2-verify-awlrc.mjs) / 日志：[`evidence/phase2-verify-awlrc.log`](../../qa/evidence/phase2-verify-awlrc.log)
 
 做法：按 `src/renderer/worker/main/music.ts` L40–86 逐行复刻 `parseLyric`（脚本断言源码中仍存在 `tagRxp`/`lrcRxp`/两个 verify 正则/`name: 'lxlyric'`/`name: 'lyric'`，防止漂移）；对 11 份真实 QRC 用产品 `parseQrcLyric` + `buildLrcText` + `buildAwlrcLrcText` 生成完整 `.lrc` 再回读；同时按移动端 `lx-music-mobile/src/core/music/local.ts` 复刻移动端解析做只读兼容检查。
 
@@ -105,7 +105,7 @@
 
 ### A3. 桌面真实 `line-player` / `font-player` 逐字判定
 
-脚本：[`evidence/phase2-verify-lineplayer.mjs`](evidence/phase2-verify-lineplayer.mjs) / 日志：[`evidence/phase2-verify-lineplayer.log`](evidence/phase2-verify-lineplayer.log)
+脚本：[`evidence/phase2-verify-lineplayer.mjs`](../../qa/evidence/phase2-verify-lineplayer.mjs) / 日志：[`evidence/phase2-verify-lineplayer.log`](../../qa/evidence/phase2-verify-lineplayer.log)
 
 做法：把 `src/common/utils/lyric-font-player/{line-player,font-player,utils}.js` 原样复制到临时目录（仅把 `from './utils'` 改为 `./utils.mjs`），补最小 `window`/`document` shim 后真实 import；对 11 份 lxlyric 逐行跑 `LinePlayer` 与 `FontPlayer`。
 
@@ -117,7 +117,7 @@
 
 ### A4. 封面文件规则（独立构造图片 + 故障注入）
 
-脚本：[`evidence/phase2-verify-coverfile.mjs`](evidence/phase2-verify-coverfile.mjs) / 日志：[`evidence/phase2-verify-coverfile.log`](evidence/phase2-verify-coverfile.log)
+脚本：[`evidence/phase2-verify-coverfile.mjs`](../../qa/evidence/phase2-verify-coverfile.mjs) / 日志：[`evidence/phase2-verify-coverfile.log`](../../qa/evidence/phase2-verify-coverfile.log)
 
 覆盖（除明确标注外全部 `ok`）：
 - magic/尺寸/体积：JPEG/PNG 解析；webp/GIF/截断/199px/4001px/>8MB 全部拒绝；200/4000px 边界通过；
@@ -138,7 +138,7 @@
 
 ### A5. 封面白名单 / 路径校验 / 逐字降级（静态 + 运行时正则）
 
-脚本：[`evidence/phase2-verify-static.mjs`](evidence/phase2-verify-static.mjs) / 日志：[`evidence/phase2-verify-static.log`](evidence/phase2-verify-static.log)
+脚本：[`evidence/phase2-verify-static.mjs`](../../qa/evidence/phase2-verify-static.mjs) / 日志：[`evidence/phase2-verify-static.log`](../../qa/evidence/phase2-verify-static.log)
 
 - QQ URL 白名单：只接受 `https://y.qq.com/music/photo_new/T002R{150,500}x{150,500}M000<alnum>.{jpg,png}`；`http`、异域、R1000、`../` 注入全部拒绝；albummid 仅字母数字；**apply 用 albummid 重建 URL**（渲染层传入的 coverUrl 不被直接采用）。
 - iTunes URL 白名单：仅 `https://*.mzstatic.com/image/thumb/...`；`http`、异域、`mzstatic.com.evil.com`、`file://` 拒绝。
@@ -262,18 +262,18 @@
 
 | 文件 | 内容 |
 |---|---|
-| [`evidence/phase2-snapshot.log`](evidence/phase2-snapshot.log) | HEAD、git status/diff --stat、逐文件 SHA256、门禁退出码汇总、证据文件 hash |
-| [`evidence/phase2-lint.log`](evidence/phase2-lint.log) | `npm run lint` 原始输出 + `LINT_EXIT=0` |
-| [`evidence/phase2-build.log`](evidence/phase2-build.log) | `npm run build` 原始输出（三 bundle）+ `BUILD_EXIT=0` |
-| [`evidence/phase2-test-media-match.log`](evidence/phase2-test-media-match.log) | 87 passed + `TEST_EXIT=0` |
-| [`evidence/phase2-test-cover-match.log`](evidence/phase2-test-cover-match.log) | **90 passed** + `TEST_EXIT=0`（含 Q1 回归） |
-| [`evidence/phase2-test-word-sync.log`](evidence/phase2-test-word-sync.log) | 77 passed + `TEST_EXIT=0` |
-| [`evidence/phase2-i18n.log`](evidence/phase2-i18n.log) | `docs/qa/tests/check-i18n.mjs` 输出（修复后复跑） |
-| [`evidence/phase2-verify-qrc.mjs`](evidence/phase2-verify-qrc.mjs) / [`.log`](evidence/phase2-verify-qrc.log) | A1：独立实现 + 11 份真实 QRC + scout `line/lx/full` 对照 + 不变量 |
-| [`evidence/phase2-verify-awlrc.mjs`](evidence/phase2-verify-awlrc.mjs) / [`.log`](evidence/phase2-verify-awlrc.log) | A2：`buildAwlrcLrcText` → 桌面/移动端 `parseLyric` 回读 + 边界 |
-| [`evidence/phase2-verify-lineplayer.mjs`](evidence/phase2-verify-lineplayer.mjs) / [`.log`](evidence/phase2-verify-lineplayer.log) | A3：真实 `line-player`/`font-player` 逐字模式与相对时间 |
-| [`evidence/phase2-verify-coverfile.mjs`](evidence/phase2-verify-coverfile.mjs) / [`.log`](evidence/phase2-verify-coverfile.log) | A4：封面 magic/尺寸/备份/回退/故障注入 + Q1 修复后复验（仅 png 可见/暂存清理/回退恢复/失败恢复） |
-| [`evidence/phase2-verify-static.mjs`](evidence/phase2-verify-static.mjs) / [`.log`](evidence/phase2-verify-static.log) | A5/B：白名单/路径/降级/IPC/i18n/写盘面/移动端静态与运行时断言 |
+| [`evidence/phase2-snapshot.log`](../../qa/evidence/phase2-snapshot.log) | HEAD、git status/diff --stat、逐文件 SHA256、门禁退出码汇总、证据文件 hash |
+| [`evidence/phase2-lint.log`](../../qa/evidence/phase2-lint.log) | `npm run lint` 原始输出 + `LINT_EXIT=0` |
+| [`evidence/phase2-build.log`](../../qa/evidence/phase2-build.log) | `npm run build` 原始输出（三 bundle）+ `BUILD_EXIT=0` |
+| [`evidence/phase2-test-media-match.log`](../../qa/evidence/phase2-test-media-match.log) | 87 passed + `TEST_EXIT=0` |
+| [`evidence/phase2-test-cover-match.log`](../../qa/evidence/phase2-test-cover-match.log) | **90 passed** + `TEST_EXIT=0`（含 Q1 回归） |
+| [`evidence/phase2-test-word-sync.log`](../../qa/evidence/phase2-test-word-sync.log) | 77 passed + `TEST_EXIT=0` |
+| [`evidence/phase2-i18n.log`](../../qa/evidence/phase2-i18n.log) | `docs/qa/tests/check-i18n.mjs` 输出（修复后复跑） |
+| [`evidence/phase2-verify-qrc.mjs`](../../qa/evidence/phase2-verify-qrc.mjs) / [`.log`](../../qa/evidence/phase2-verify-qrc.log) | A1：独立实现 + 11 份真实 QRC + scout `line/lx/full` 对照 + 不变量 |
+| [`evidence/phase2-verify-awlrc.mjs`](../../qa/evidence/phase2-verify-awlrc.mjs) / [`.log`](../../qa/evidence/phase2-verify-awlrc.log) | A2：`buildAwlrcLrcText` → 桌面/移动端 `parseLyric` 回读 + 边界 |
+| [`evidence/phase2-verify-lineplayer.mjs`](../../qa/evidence/phase2-verify-lineplayer.mjs) / [`.log`](../../qa/evidence/phase2-verify-lineplayer.log) | A3：真实 `line-player`/`font-player` 逐字模式与相对时间 |
+| [`evidence/phase2-verify-coverfile.mjs`](../../qa/evidence/phase2-verify-coverfile.mjs) / [`.log`](../../qa/evidence/phase2-verify-coverfile.log) | A4：封面 magic/尺寸/备份/回退/故障注入 + Q1 修复后复验（仅 png 可见/暂存清理/回退恢复/失败恢复） |
+| [`evidence/phase2-verify-static.mjs`](../../qa/evidence/phase2-verify-static.mjs) / [`.log`](../../qa/evidence/phase2-verify-static.log) | A5/B：白名单/路径/降级/IPC/i18n/写盘面/移动端静态与运行时断言 |
 
 QA 脚本只依赖 Node 内置模块与产品源码（通过 Node 24 原生 TS type-stripping import 纯逻辑模块），无新增依赖。
 
@@ -329,14 +329,14 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON docs/qa/evidence/phase2-veri
 
 | 命令 | 结果 | 证据 |
 |---|---|---|
-| `node --disable-warning=... docs/qa/evidence/phase2-verify-coverfile.mjs` | **exit 0**，`A4 result: 0 failure(s), 0 design deviation(s)`；Q1 专项 25 项断言全 `ok` | [`evidence/phase2-verify-coverfile.log`](evidence/phase2-verify-coverfile.log) |
-| `node docs/qa/evidence/phase2-verify-static.mjs` | **exit 0**，A5/B 全部通过；二期 key 33 个、代码引用 24 个 | [`evidence/phase2-verify-static.log`](evidence/phase2-verify-static.log) |
-| `npm run lint` | **exit 0** | [`evidence/phase2-lint.log`](evidence/phase2-lint.log) |
-| `node tests/media-match.test.ts` | **87 passed, 0 failed** | [`evidence/phase2-test-media-match.log`](evidence/phase2-test-media-match.log) |
-| `node tests/cover-match.test.ts` | **90 passed, 0 failed** | [`evidence/phase2-test-cover-match.log`](evidence/phase2-test-cover-match.log) |
-| `node tests/word-sync.test.ts` | **77 passed, 0 failed** | [`evidence/phase2-test-word-sync.log`](evidence/phase2-test-word-sync.log) |
-| `npm run build` | **exit 0**，三 bundle `compiled successfully`，`build: 13.228s` | [`evidence/phase2-build.log`](evidence/phase2-build.log) |
-| `node docs/qa/tests/check-i18n.mjs` | **全部通过** | [`evidence/phase2-i18n.log`](evidence/phase2-i18n.log) |
+| `node --disable-warning=... docs/qa/evidence/phase2-verify-coverfile.mjs` | **exit 0**，`A4 result: 0 failure(s), 0 design deviation(s)`；Q1 专项 25 项断言全 `ok` | [`evidence/phase2-verify-coverfile.log`](../../qa/evidence/phase2-verify-coverfile.log) |
+| `node docs/qa/evidence/phase2-verify-static.mjs` | **exit 0**，A5/B 全部通过；二期 key 33 个、代码引用 24 个 | [`evidence/phase2-verify-static.log`](../../qa/evidence/phase2-verify-static.log) |
+| `npm run lint` | **exit 0** | [`evidence/phase2-lint.log`](../../qa/evidence/phase2-lint.log) |
+| `node tests/media-match.test.ts` | **87 passed, 0 failed** | [`evidence/phase2-test-media-match.log`](../../qa/evidence/phase2-test-media-match.log) |
+| `node tests/cover-match.test.ts` | **90 passed, 0 failed** | [`evidence/phase2-test-cover-match.log`](../../qa/evidence/phase2-test-cover-match.log) |
+| `node tests/word-sync.test.ts` | **77 passed, 0 failed** | [`evidence/phase2-test-word-sync.log`](../../qa/evidence/phase2-test-word-sync.log) |
+| `npm run build` | **exit 0**，三 bundle `compiled successfully`，`build: 13.228s` | [`evidence/phase2-build.log`](../../qa/evidence/phase2-build.log) |
+| `node docs/qa/tests/check-i18n.mjs` | **全部通过** | [`evidence/phase2-i18n.log`](../../qa/evidence/phase2-i18n.log) |
 
 ### 11.3 Q1 复验断言（独立构造图片 + fs 故障注入）
 

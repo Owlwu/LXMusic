@@ -167,6 +167,6 @@ data → common state → sync → deeplink。
 ## 12. 其他
 
 - [单曲音量调整设计](../../docs/design/单曲音量调整设计方案.md)
-- [真机排查记录](../../docs/qa/mobile-diagnostics/)
+- [真机排查记录](../../docs/archive/qa/mobile-diagnostics/)
 - `scripts/`：构建辅助脚本
 - `publish/`：发布相关（`npm run publish`）

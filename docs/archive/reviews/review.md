@@ -9,7 +9,7 @@
 | 桌面端 2.12.9 | `master` / `de38c8b5` | 领先 8 个提交 | 11 个已跟踪文件有未提交改动 |
 | 移动端 1.9.5 / 82 | `master` / `aa392f1a` | 领先 13 个提交 | 干净 |
 
-接手时的桌面未提交改动集中在横向桌面歌词左右留白，涉及设置默认值、类型、四种语言包、主进程配置转发、歌词窗口状态和布局。源码默认 20 px，设置范围 0–200 px，单侧实际留白最多为容器宽度的 45%。`git diff --check` 无输出。[设置页](../../lx-music-desktop/src/renderer/views/Setting/components/SettingDesktopLyric.vue) · [横向歌词](../../lx-music-desktop/src/renderer-lyric/components/layout/LyricHorizontal/index.vue)
+接手时的桌面未提交改动集中在横向桌面歌词左右留白，涉及设置默认值、类型、四种语言包、主进程配置转发、歌词窗口状态和布局。源码默认 20 px，设置范围 0–200 px，单侧实际留白最多为容器宽度的 45%。`git diff --check` 无输出。[设置页](../../../lx-music-desktop/src/renderer/views/Setting/components/SettingDesktopLyric.vue) · [横向歌词](../../../lx-music-desktop/src/renderer-lyric/components/layout/LyricHorizontal/index.vue)
 
 2026-11-23 经用户确认，原有留白改动提交至桌面端本地 `master`（`c6bb170b`）。提交前重新执行桌面 lint、检查四种语言包的四个新增键及 `{num}` 占位符，均通过。本次未做歌词窗口 GUI 手测。
 
@@ -23,7 +23,7 @@
 | 歌词与封面随音频同步 | 桌面 `de38c8b5`，移动 `aa392f1a`。能力标记、索引与传输计划能与 Phase 6 对应 | 两端同步测试、桌面本地目录模拟通过。发现双格式清理和失败恢复边界，见问题清单 |
 | 移动启动及播放诊断 | 移动 `99b863b7`、`ab5a8b95`、`2d90c123`。源码有启动日志、原生应答、后台心跳和停滞恢复入口 | 只做入口核对及现有静态检查，设备端故障复现和耐久性尚待验证 |
 
-当时的构建、网络抽检与设备缺口见 [Phase 6 QA](../qa/phase6-qa.md)。当前开发入口见 [项目首页](../../README.md)。
+当时的构建、网络抽检与设备缺口见 [Phase 6 QA](../qa/phase6-qa.md)。当前开发入口见 [项目首页](../../../README.md)。
 
 ## 本次执行结果
 
@@ -39,7 +39,7 @@
 | 两端同步差异算法 | `diff.ts` 文件 SHA-256 相同，为 `7ABB65C6196B6272BCC1C45D3847106BD48744254BC03E5A5A61D3708F2F4D03` |
 | 桌面 QA 探针 | 批量扫描与写盘 31 项通过，伴生同步本地目录模拟 21 项通过 |
 
-当前命令见 [复跑手册](deepseek/verify.md)。当时的伴生同步探针使用两个本机临时目录模拟读写。
+当前命令见 [复跑手册](../../qa/verify.md)。当时的伴生同步探针使用两个本机临时目录模拟读写。
 
 这轮未重跑应用构建、打包、在线源请求和 GUI，也未执行 Windows ↔ Android 真机联调。历史构建记录和本轮复跑结果见上方。后续实机以本机 Windows 11 与小米 Android 17 手机为范围，优先验证音频的完整传输和中断后的行为。该验证范围于 2026-11-23 确认。
 

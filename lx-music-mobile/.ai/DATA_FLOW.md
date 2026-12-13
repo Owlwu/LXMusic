@@ -95,7 +95,7 @@ UI（PlayerBar / PlayDetail）重渲染；播放进度写 utils/data.ts（节流
 
 ```
 设置 → 同步（screens/Home/Views/Setting/settings/Sync/）
-  → core/sync.ts（connectServer / disconnectServer / 状态）
+  → plugins/sync/client/index.ts（connectServer / disconnectServer）
   → plugins/sync/client（HTTP hello → id → auth → WebSocket RPC）
       ├─ modules/list    列表双向同步（listEvent）
       ├─ modules/dislike 不喜欢同步（dislikeEvent）
@@ -103,7 +103,9 @@ UI（PlayerBar / PlayDetail）重渲染；播放进度写 utils/data.ts（节流
 ```
 
 - 认证：AES + RSA（`client/auth.ts`）；服务端由桌面端提供。
-- 同步状态通过 `store/sync` 暴露到设置页；连接失败只记录日志（不要重复 toast）。
+- `core/sync.ts` 经 `store/sync` 更新设置页状态。已配对设备遇到 `Connect service failed` 或连接意外断开时，依次等待 2、4、8、16、30 秒再试，之后间隔保持 30 秒。收到 `finished` 后重置计数。手动关闭同步会取消重试，配对码不会自动重放。
+- `client.ts` 等待 WebSocket 打开最多 15 秒。桌面每 30 秒发送心跳，连接打开后连续 70 秒未收到文本消息会触发重连。返回前台时，若正等待重试则立即尝试，否则检查连接是否超时。旧连接的迟到事件不能更新新连接。
+- 诊断时开启「记录同步日志」，按 `[sync #编号]` 查看认证、打开、就绪和断开原因。
 
 ### 5.1 本地音乐文件同步（`musicFile`）
 
@@ -122,7 +124,8 @@ PC 设置 → 音乐文件同步 → 扫描/比较/开始同步（发起方在 P
 - 变更清单、进度、同步基线都在发起方（PC）；手机端没有 compare/apply。
 - 路径相对各自 `sync.musicFile.root`、`/` 分隔，过 `assertSafeRelPath` 校验。
 - 相等判定：文件大小 + 内容签名（首/尾 4 KiB 的 fnv1a32+djb2_32）；签名失败退回「仅大小」。
-- 冲突默认用对端覆盖；无断点续传。
+- 冲突默认不勾选，预选方向为对端覆盖桌面。中断后需重新比较，不支持断点续传。
+- 签名由 `UtilsModule.readMusicFileSignatures` 调用 `MusicFileSignature.java` 批量计算，分片读取走 `UtilsModule.readMusicFileSlice`。磁盘路径保留字面字符，展示和播放用 `utils/fileUri.ts` 转换为 URI。
 - 同步契约见 [本地音乐文件同步设计](../../docs/design/本地音乐文件同步-设计.md)。
 
 ## 6. 文件管理器打开音频（deeplink）

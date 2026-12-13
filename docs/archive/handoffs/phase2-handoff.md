@@ -1,6 +1,6 @@
 # 二期历史交接：封面匹配与桌面端逐字歌词
 
-> 本文记录二期启动和交付时的状态。当前工作区和构建入口见 [项目首页](../README.md)。
+> 本文记录二期启动和交付时的状态。当前工作区和构建入口见 [项目首页](../../../README.md)。
 
 ## 0. 二期启动时的仓库状态
 
@@ -10,7 +10,7 @@
 - 一期产物：
   - 桌面安装包：`lx-music-desktop/build/lx-music-desktop-v2.12.6-x64-Setup.exe`
   - 移动 release APK：`lx-music-mobile/android/app/build/outputs/apk/release/lx-music-mobile-v1.9.1-*.apk`
-- 一期文档：`docs/online-lyrics-match-design.md`、`docs/source/`、`docs/qa/`、`docs/post-acceptance-fixes.md`。
+- 一期文档：`docs/online-lyrics-match-design.md`、`docs/source/`、`docs/qa/`、`docs/archive/handoffs/post-acceptance-fixes.md`。
 - **不要**在新会话里重新实现一期；先 `git status` / 读上述文档确认现状。
 
 ## 1. 一期留下的可复用基础
@@ -20,7 +20,7 @@
   - 桌面：`src/main/modules/mediaMatch/providers/{lrclib,qq}.ts`，IPC 合同见 `.ai/API.md` / `docs/online-lyrics-match-design.md`。
   - 移动：`src/core/mediaMatch/providers/{lrclib,qq}.ts`。
 - 公共纯逻辑：`query/normalize/score/lrcText`（两端各一份，逻辑对齐）。
-- 关键教训（已写进 `docs/post-acceptance-fixes.md`）：
+- 关键教训（已写进 `docs/archive/handoffs/post-acceptance-fixes.md`）：
   1. Electron IPC 不能直接传 Vue 响应式 Proxy（structured clone 失败），必须先转普通对象。
   2. 查询清洗要覆盖 `< >`（如 `<TVサイズ>`），否则匹配率骤降。
   3. 自动选词要跨源回退 + `score >= 0.6` 阈值，避免低分错配。
@@ -95,20 +95,20 @@
 ## 4. 新会话建议起步动作
 
 1. `git status` 两端确认一期未提交改动；先决定是否先提交/打 tag（建议先提交一期，避免二期混在一起）。
-2. 读 `docs/online-lyrics-match-design.md`、`docs/post-acceptance-fixes.md`、`docs/qa/qa-report.md`。
+2. 读 `docs/online-lyrics-match-design.md`、`docs/archive/handoffs/post-acceptance-fixes.md`、`docs/archive/qa/qa-report.md`。
 3. 先做封面源勘察（实测 URL/覆盖率/限流），再定数据模型与 UI。
 4. 逐字歌词先确认源与格式样本，再写转换器与 `.lrc` 拼装测试。
 5. 两端改动仍遵循：不内嵌音频、失败不破坏原文件、i18n 三/四语、tsc/lint/build（mobile build-test，desktop tests）门禁。
 
 ## 5. 给新会话的第一句话（可直接粘贴）
 
-> 继续 LXMusic 二期：先读 `docs/phase2-handoff.md`，然后按里面的「新会话建议起步动作」开始。一期代码未提交，先确认 git 状态；二期目标是桌面端专辑封面匹配（外挂同名图片）+ 桌面端逐字歌词（逐字源转 lxlyric，写入 `.lrc` 的 `[awlrc:]`，不内嵌音频）。先做封面源与逐字源勘察，再出详细设计并组织开发验收。
+> 继续 LXMusic 二期：先读 `docs/archive/handoffs/phase2-handoff.md`，然后按里面的「新会话建议起步动作」开始。一期代码未提交，先确认 git 状态；二期目标是桌面端专辑封面匹配（外挂同名图片）+ 桌面端逐字歌词（逐字源转 lxlyric，写入 `.lrc` 的 `[awlrc:]`，不内嵌音频）。先做封面源与逐字源勘察，再出详细设计并组织开发验收。
 
 ---
 
 ## 6. 二期交付记录（2026-11-12，供后续会话）
 
-- 状态：**已交付并通过 QA**。设计契约 `docs/phase2-design.md`；QA 报告 `docs/qa/phase2-qa.md`（通过）。
+- 状态：**已交付并通过 QA**。设计契约 `docs/phase2-design.md`；QA 报告 `docs/archive/qa/phase2-qa.md`（通过）。
 - 提交：
   - 移动一期 `c3095eb1`、桌面一期 `23cb3100`
   - 桌面二期 `84b108e5`（封面匹配 + 逐字歌词 + 测试 + `.ai` 文档，45 files）
@@ -125,7 +125,7 @@
 
 ## 7. 下一轮：移动端封面匹配（已排期，未开工）
 
-用户已确认把「移动端专辑封面匹配」排入下一轮，完整计划见 **`docs/phase3-mobile-cover-plan.md`**（含范围、
+用户已确认把「移动端专辑封面匹配」排入下一轮，完整计划见 **`docs/archive/handoffs/phase3-mobile-cover-plan.md`**（含范围、
 现状、文件规则、数据源、UI、任务拆分 3–5 人日、验收清单、风险）；下一轮的完整交接与「新对话提示词」见
-**`docs/phase3-handoff.md`**。下一轮直接从 phase3-handoff 的 §6「起步动作」开始。
+**`docs/archive/handoffs/phase3-handoff.md`**。下一轮直接从 phase3-handoff 的 §6「起步动作」开始。
 移动端逐字歌词仍不在计划内（移动只有行级渲染；桌面 `.lrc` 的 `[awlrc:]` 会被移动端剥掉）。

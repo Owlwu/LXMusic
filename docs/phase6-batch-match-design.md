@@ -1,8 +1,8 @@
 # Phase 6：一键补全缺失歌词/封面（桌面端 + 移动端）
 
 > 生成时间：2026-11-21
-> 状态：已实现并通过静态/单元/真实文件验收；GUI 与真机运行期手测待用户复核（见 `docs/qa/phase6-qa.md`）
-> 关联：`docs/post-acceptance-fixes.md`、`docs/phase4-handoff.md`（单曲在线匹配歌词/封面的既有实现）
+> 状态：已实现并通过静态/单元/真实文件验收；GUI 与真机运行期手测待用户复核（见 `docs/archive/qa/phase6-qa.md`）
+> 关联：`docs/archive/handoffs/post-acceptance-fixes.md`、`docs/archive/handoffs/phase4-handoff.md`（单曲在线匹配歌词/封面的既有实现）
 
 ## 1. 用户需求
 
@@ -147,7 +147,7 @@
   `components/common/BatchMatchModal.vue`、`MusicList/index.vue` 顶部工具条。
 - 移动端：`src/utils/batchMatch/state.ts`、`src/core/batchMatch/{index,select}.ts`、
   `src/components/BatchMatchModal/index.tsx`、`MusicList/ActiveList.tsx` 当前列表栏按钮。
-- 门禁与独立探针结果见 `docs/qa/phase6-qa.md`：
+- 门禁与独立探针结果见 `docs/archive/qa/phase6-qa.md`：
   - 桌面 `lint/build` 通过，8 个测试套件全过（新增 163 assertions）；
   - 移动 `tsc/lint/build-test` 通过，4 个测试套件全过（新增 181 assertions）；
   - 独立真实文件探针 31 assertions：检测边界 + `.lrc`/封面真实写盘闭环 + 音频字节不变；
@@ -173,7 +173,7 @@
   覆盖旧对端已有封面；歌词的“不覆盖”规则只依赖 `localHasLyric/remoteHasLyric`，可兼容旧对端。
   不改 RPC 方法签名、不 bump `featureVersion.musicFile`。
 - **结论**：补全生成的歌词/封面现在会跟随歌曲同步；但**若对端已有同类文件则不会覆盖**，
-  且只改伴生文件不会单独触发同步。实现与验收见 `docs/qa/phase6-qa.md` §4。
+  且只改伴生文件不会单独触发同步。实现与验收见 `docs/archive/qa/phase6-qa.md` §4。
 
 
 

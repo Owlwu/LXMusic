@@ -1,7 +1,7 @@
 # 二期逐字歌词源勘察：QRC / KRC / YRC → LX `lxlyric`
 
 > 勘察日期：2026-11-12（Asia/Shanghai）｜环境：Windows 11 / Node.js v24.16.0（内置 fetch + zlib，无新增 npm 依赖）｜直连公网、无代理
-> 关联：`docs/phase2-handoff.md` §2.2、`docs/source/qq-provider.md`、`docs/source/source-notes.md`
+> 关联：`docs/archive/handoffs/phase2-handoff.md` §2.2、`docs/source/qq-provider.md`、`docs/source/source-notes.md`
 > 产出物：本文件 + `probes/*.mjs`（可复跑）+ `probes/*.log`（原始日志）+ `fixtures/`（单测夹具）
 > 本目录**只做源勘察与格式验证**，未改动 `lx-music-desktop/` / `lx-music-mobile/` 任何源码。
 

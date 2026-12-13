@@ -3,7 +3,7 @@
 > 生成时间：2026-11-14 16:35（Asia/Shanghai）
 > 本文记录当时的讨论范围与可选方案。
 > 关联：LXMusic 现有软件收尾完成（desktop `bb8247fb` / mobile `eb79bbe1`，v2.12.8 / v1.9.5），
-> 收尾详情见 `docs/phase4-next-round-handoff.md`、`docs/post-acceptance-fixes.md`。
+> 收尾详情见 `docs/archive/handoffs/phase4-next-round-handoff.md`、`docs/archive/handoffs/post-acceptance-fixes.md`。
 
 ---
 
@@ -162,7 +162,7 @@ interface DownloadManifest {
 ## 6. 新会话开始文字（可直接粘贴）
 
 ```text
-开始 LXMusic 之后的新一期：独立于播放器的「获取歌曲」工具。工作目录 E:\WorkSpace\LXMusic。先读 docs/phase5-song-acquisition-handoff.md（本期交接）、docs/phase4-next-round-handoff.md（现有软件收尾状态）。
+开始 LXMusic 之后的新一期：独立于播放器的「获取歌曲」工具。工作目录 E:\WorkSpace\LXMusic。先读 docs/archive/handoffs/phase5-song-acquisition-handoff.md（本期交接）、docs/archive/handoffs/phase4-next-round-handoff.md（现有软件收尾状态）。
 
 注意：本期先讨论方案、做可行性勘察，不要直接大规模写代码，也不要修改 lx-music-desktop / lx-music-mobile。
 
@@ -179,6 +179,6 @@ interface DownloadManifest {
 ## 7. 下一轮入口检查清单
 
 - [ ] 现有软件：`lx-music-desktop` HEAD `bb8247fb`、`lx-music-mobile` HEAD `eb79bbe1`，工作区干净；用户自行 push。
-- [ ] 读本文件 + `docs/phase4-next-round-handoff.md`；不重跑已完成的功能/QA。
+- [ ] 读本文件 + `docs/archive/handoffs/phase4-next-round-handoff.md`；不重跑已完成的功能/QA。
 - [ ] 与用户确认 §1 决策后再写代码；spike 结果先落 `docs/`。
 - [ ] 新项目目录/仓库位置由用户确认，默认不改 LXMusic 两个仓库。

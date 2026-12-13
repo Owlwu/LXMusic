@@ -72,8 +72,8 @@
 
 - 桌面 `a548dbb3`：基线键、`getPeerRef`、大小写守卫、取消收尾、测试与 README。
 - 移动 `1bd6e960`：`diff.ts` 镜像、`run-all.mjs` 版本守卫、README。
-- 契约修订：[phase6-sync-sidecar-design.md §12](../../phase6-sync-sidecar-design.md)。
-- 复跑手册：[verify.md](verify.md) 已更新断言数与 Node 要求。
+- 契约修订：[phase6-sync-sidecar-design.md §12](../../../phase6-sync-sidecar-design.md)。
+- 复跑手册：[verify.md](../../../qa/verify.md) 已更新断言数与 Node 要求。
 
 ## 4. 仍开放 / 未处理
 
