@@ -94,15 +94,22 @@ export const checkWritableLocalPath = () => 'ok'
 `
 fs.writeFileSync(path.join(moduleDir, 'fs.stub.ts'), fsStub, 'utf8')
 fs.writeFileSync(path.join(moduleDir, 'localPathCheck.stub.ts'), pathStub, 'utf8')
+fs.copyFileSync(path.join(sourceRoot, 'utils/fileUri.ts'), path.join(moduleDir, 'fileUri.ts'))
 fs.writeFileSync(
   path.join(moduleDir, 'music.ts'),
   fs.readFileSync(path.join(sourceRoot, 'utils/music.ts'), 'utf8')
+    .replace(/from '\.\/fileUri'/, "from './fileUri.ts'")
     .replace(/from '\.\/fs'/, "from './fs.stub.ts'")
     .replace(/from '\.\/localPathCheck'/, "from './localPathCheck.stub.ts'")
     .replace(/from '\.\/musicSidecar'/, "from './musicSidecar.ts'"),
   'utf8',
 )
-const { deleteLocalMusicFiles } = await import(pathToFileURL(path.join(moduleDir, 'music.ts')).href)
+const { deleteLocalMusicFiles, formatLocalFilePathToUrl } = await import(pathToFileURL(path.join(moduleDir, 'music.ts')).href)
+const special = '/Music/Café 100%/#1? + %2F 🎵.jpg'
+const uri = formatLocalFilePathToUrl(special)
+check('原始封面路径编码后可无损还原', decodeURIComponent(new URL(uri).pathname), special)
+check('已编码 file URL 不重复编码', formatLocalFilePathToUrl(uri), uri)
+check('content URI 保留参数', formatLocalFilePathToUrl('content://media/a%23b?v=1'), 'content://media/a%23b?v=1')
 
 globalThis.__deletedPaths = []
 globalThis.__failAudio = false

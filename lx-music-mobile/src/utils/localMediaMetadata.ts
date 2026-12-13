@@ -75,7 +75,8 @@ export const readEmbeddedLyric = async(filePath: string): Promise<string> => {
 }
 
 const decodeLrcBuffer = (data: Buffer): string => {
-  if (data[0] === 0xff && data[1] === 0xfe) return data.subarray(2).toString('utf16le')
+  // Hermes 的 subarray 可能返回普通 Uint8Array，直接从 Buffer 偏移 2 字节解码。
+  if (data[0] === 0xff && data[1] === 0xfe) return data.toString('utf16le', 2)
   if (data[0] === 0xfe && data[1] === 0xff) return iconv.decode(data, 'utf16be')
   // 新写入的 LRC 均为 UTF-8 无 BOM，先按 UTF-8 解码；出现替换字符时再尝试其它常见编码
   const utf8 = data.toString('utf8')

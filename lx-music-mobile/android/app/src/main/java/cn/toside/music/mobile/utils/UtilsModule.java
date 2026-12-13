@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
+import android.util.Base64;
 import android.util.Log;
 import android.view.Window;
 import android.view.WindowManager;
@@ -24,17 +25,66 @@ import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.ReadableArray;
+import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.WritableNativeArray;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.Locale;
 import java.util.Objects;
 
 import cn.toside.music.mobile.diagnostics.DiagnosticsLog;
 
 public class UtilsModule extends ReactContextBaseJavaModule {
+  private static final ExecutorService musicFileWorker = Executors.newSingleThreadExecutor();
+
+  // 使用真实文件名，避免将 #、?、%xx 当作 URI 片段、查询和转义序列。
+  @ReactMethod
+  public void readMusicFileSlice(String path, double offset, int length, Promise promise) {
+    musicFileWorker.execute(() -> {
+      try (RandomAccessFile file = new RandomAccessFile(path, "r")) {
+        if (length < 0 || length > 1024 * 1024) throw new IOException("Invalid chunk length");
+        byte[] bytes = new byte[length];
+        file.seek((long) offset);
+        file.readFully(bytes);
+        promise.resolve(Base64.encodeToString(bytes, Base64.NO_WRAP));
+      } catch (IOException | SecurityException e) {
+        promise.reject("E_MUSIC_FILE_READ", e);
+      }
+    });
+  }
+
+  @ReactMethod
+  public void readMusicFileSignatures(ReadableArray files, Promise promise) {
+    // 单独的工作线程，避免磁盘读取阻塞 RN 原生模块队列。
+    musicFileWorker.execute(() -> {
+      try {
+        MusicFileSignature scanner = new MusicFileSignature();
+        WritableArray signatures = Arguments.createArray();
+        for (int i = 0; i < files.size(); i++) {
+          ReadableMap file = files.getMap(i);
+          String sig;
+          try {
+            sig = scanner.read(file.getString("path"), (long) file.getDouble("size"));
+          } catch (IOException | SecurityException e) {
+            sig = null;
+          }
+          if (sig == null) signatures.pushNull();
+          else signatures.pushString(sig);
+        }
+        promise.resolve(signatures);
+      } catch (RuntimeException e) {
+        promise.reject("E_SIGNATURE_BATCH", e);
+      }
+    });
+  }
+
   private final ReactApplicationContext reactContext;
 
   /**

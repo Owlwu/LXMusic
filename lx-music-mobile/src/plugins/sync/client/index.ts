@@ -1,72 +1,79 @@
+import { AppState } from 'react-native'
 import handleAuth from './auth'
-import { connect as socketConnect, disconnect as socketDisconnect, sendSyncStatus, sendSyncMessage } from './client'
-// import { getSyncHost } from '@/utils/data'
+import { connect, disconnect, sendSyncStatus, checkTimeout } from './client'
 import log from '../log'
 import { parseUrl } from './utils'
 import { SYNC_CODE } from '../constants'
 
 let connectId = 0
+let failures = 0
+let retryTimer: ReturnType<typeof setTimeout> | null = null
+let retry: (() => void) | null = null
 
-const handleConnect = async(host: string, authCode?: string) => {
-  // const hostInfo = await getSyncHost()
-  // console.log(hostInfo)
-  // if (!hostInfo || !hostInfo.host || !hostInfo.port) throw new Error(SYNC_CODE.unknownServiceAddress)
-  const id = connectId
-  const urlInfo = parseUrl(host)
-  await disconnectServer(false)
-  if (id != connectId) return
-  const keyInfo = await handleAuth(urlInfo, authCode)
-  if (id != connectId) return
-  socketConnect(urlInfo, keyInfo)
-}
-const handleDisconnect = async() => {
-  await socketDisconnect()
+const clearRetry = () => {
+  if (retryTimer != null) clearTimeout(retryTimer)
+  retryTimer = null
+  retry = null
 }
 
-const connectServer = async(host: string, authCode?: string) => {
-  sendSyncStatus({
-    status: false,
-    message: SYNC_CODE.connecting,
-  })
-  const id = connectId
-  return handleConnect(host, authCode).catch(async err => {
-    if (id != connectId) return
-    sendSyncStatus({
-      status: false,
-      message: err.message,
-    })
-    switch (err.message) {
-      case SYNC_CODE.connectServiceFailed:
-      case SYNC_CODE.missingAuthCode:
-        break
-      default:
-        log.r_warn(err.message)
-        break
-    }
-
-    return Promise.reject(err)
-  })
-}
-
-const disconnectServer = async(isResetStatus = true) => handleDisconnect().then(() => {
-  log.info('disconnect...')
-  if (isResetStatus) {
-    connectId++
-    sendSyncStatus({
-      status: false,
-      message: '',
-    })
+const scheduleRetry = (id: number, host: string) => {
+  if (id != connectId || retry) return
+  const delay = Math.min(2000 * 2 ** Math.min(failures++, 4), 30000)
+  log.info(`[sync #${id}] retry in ${delay}ms`)
+  retry = () => {
+    if (id != connectId || !retry) return
+    clearRetry()
+    void attempt(host).catch(() => {})
   }
-}).catch((err: any) => {
-  log.error(`disconnect error: ${err.message as string}`)
-  sendSyncMessage(err.message as string)
+  retryTimer = setTimeout(retry, delay)
+}
+
+AppState.addEventListener('change', state => {
+  if (state != 'active') return
+  if (retry) {
+    log.info('[sync] foreground retry')
+    retry()
+  } else checkTimeout()
 })
 
-export {
-  connectServer,
-  disconnectServer,
+const attempt = async(host: string, authCode?: string) => {
+  const id = ++connectId
+  log.info(`[sync #${id}] authenticating`)
+  sendSyncStatus({ status: false, message: SYNC_CODE.connecting })
+  try {
+    const urlInfo = parseUrl(host)
+    const keyInfo = await handleAuth(urlInfo, authCode)
+    if (id != connectId) return
+    connect(urlInfo, keyInfo, id, () => {
+      failures = 0
+    }, () => {
+      scheduleRetry(id, host)
+    })
+  } catch (err: any) {
+    if (id != connectId) return
+    sendSyncStatus({ status: false, message: err.message })
+    log.warn(`[sync #${id}] connection failed`, err.message)
+    // Never replay a pairing code or retry a rejected credential.
+    if (!authCode && err.message == SYNC_CODE.connectServiceFailed) scheduleRetry(id, host)
+    throw err
+  }
 }
 
-export {
-  getStatus,
-} from './client'
+const reset = () => {
+  clearRetry()
+  failures = 0
+  disconnect()
+}
+
+export const connectServer = async(host: string, authCode?: string) => {
+  reset()
+  await attempt(host, authCode)
+}
+
+export const disconnectServer = async() => {
+  connectId++
+  reset()
+  sendSyncStatus({ status: false, message: '' })
+}
+
+export { getStatus } from './client'

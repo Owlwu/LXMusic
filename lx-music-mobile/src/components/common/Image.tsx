@@ -6,6 +6,7 @@ import { View, type ViewProps, StyleSheet, Image as FastImage } from 'react-nati
 // import FastImage, { type FastImageProps } from 'react-native-fast-image'
 import Text from './Text'
 import { useLayout } from '@/utils/hooks'
+import { formatLocalFilePathToUrl } from '@/utils/fileUri'
 // export type { OnLoadEvent } from 'react-native-fast-image'
 
 export interface ImageProps extends ViewProps {
@@ -46,7 +47,7 @@ const Image = memo(({ url, cache, resizeMode = 'cover', style, onError, nativeID
   let uri = typeof url == 'number'
     ? FastImage.resolveAssetSource(url).uri
     : url?.startsWith('/')
-      ? 'file://' + url
+      ? formatLocalFilePathToUrl(url)
       : url
   const showDefault = useMemo(() => !uri || isError, [isError, uri])
   return (

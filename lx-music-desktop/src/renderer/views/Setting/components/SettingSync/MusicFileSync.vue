@@ -89,7 +89,7 @@ const normalizeScopeList = (value) => {
   return Array.from(new Set(
     value
       .filter(item => typeof item === 'string')
-      .map(item => item.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').trim())
+      .map(item => item.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').normalize('NFC'))
       .filter(item => item.length),
   ))
 }
@@ -123,7 +123,7 @@ export default {
     })
 
     const root = computed(() => appSetting['sync.musicFile.root'] ?? '')
-    const scope = computed(() => appSetting['sync.musicFile.scope'] ?? [])
+    const scope = computed(() => normalizeScopeList(appSetting['sync.musicFile.scope']))
     const progress = computed(() => sync.musicFile.progress)
     const isConnected = computed(() => sync.mode === 'server' ? sync.server.status.status : sync.client.status.status)
     const canOperate = computed(() => !!root.value && isConnected.value)

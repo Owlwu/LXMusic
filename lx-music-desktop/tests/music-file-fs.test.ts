@@ -313,6 +313,33 @@ check('冲突清单只含该文件', contentPlan.conflict.map((i: any) => i.path
 check('冲突被标记为 sameSize', contentPlan.conflict[0]?.sameSize, true)
 check('已在基线的文件不会被跳过', contentPlan.conflict.length, 1)
 
+console.log('\n== 特殊字符与 Unicode 路径 ==')
+const specialRoot = path.join(workspace, 'special')
+const album = 'Café #100% + 🎵'
+const track = album + '/ぼ%23.flac'
+const diskName = track.normalize('NFD')
+writeFile(specialRoot, diskName, 32)
+writeFile(specialRoot, album.normalize('NFD') + '/唯一！.mp3', 1)
+writeFile(specialRoot, diskName.replace('.flac', '.LRC'), 10)
+const scoped = await localFs.scanIndex(specialRoot, [album])
+check('NFC 范围匹配 NFD 目录', scoped.files.some((f: any) => f.path === track), true)
+check('范围归一去重', diff.normalizeScope([album, album.normalize('NFD')]), [album])
+check('歌词扩展名大小写不影响配对', scoped.files.find((f: any) => f.path === track)?.lyric?.size, 10)
+await checkThrows('半角路径不能读取全角文件', () => localFs.readFileChunk(specialRoot, album + '/唯一!.mp3', 0, 1))
+await localFs.deleteFile(specialRoot, album + '/唯一!.mp3')
+check('半角路径不能删除全角文件', fs.existsSync(path.join(specialRoot, album.normalize('NFD'), '唯一！.mp3')), true)
+await localFs.writeFileChunk(specialRoot, track, 0, 'AQI=', false)
+await localFs.writeFileChunk(specialRoot, track, 2, 'Aw==', true)
+check('覆盖写入保留真实 NFD 路径', fs.readFileSync(path.join(specialRoot, diskName)).toString('hex'), '010203')
+check('不创建重复等价目录', fs.readdirSync(specialRoot).length, 1)
+await localFs.deleteFileWithLyric(specialRoot, track, true)
+check('删除同名大写歌词', fs.existsSync(path.join(specialRoot, diskName.replace('.flac', '.LRC'))), false)
+const duplicate = diff.createDiskNameResolver(['ぼ.flac', 'ほ\u3099.flac'])
+await checkThrows('同一规范名对应两个文件时拒绝猜测', async() => duplicate('ぼ.flac', true))
+const mixed = album.normalize('NFD') + '/新歌 %25 + #.jpg'
+await localFs.writeFileChunk(specialRoot, mixed.normalize('NFC'), 0, 'YWJj', true)
+check('新建封面复用原目录，百分号不解码', fs.readFileSync(path.join(specialRoot, mixed), 'utf8'), 'abc')
+
 console.log('\n== 相对路径安全 ==')
 await checkThrows('拒绝 ../ 逃逸', () => localFs.readFileChunk(rootA, '../secret.txt', 0, 100))
 await checkThrows('拒绝绝对路径', () => localFs.writeFileChunk(rootA, '/tmp/x.mp3', 0, 'AAAA', true))

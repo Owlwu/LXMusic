@@ -20,25 +20,11 @@ export const getIndex = async(scope: string[]) => {
   return localFs.scanIndex(root, normalizeScope(scope ?? []))
 }
 
-/**
- * 协议：读取本机文件分片
- *
- * 大文件会先复制到私有缓存再做分片读取（见 localFs.getReadablePath）。这份临时副本
- * 原先在「手机端自己发起同步」的 apply() 收尾时清理；那条链路已移除，
- * 于是改为在读到最后一片（eof）或读失败时立刻清掉，避免缓存目录残留大文件。
- */
+/** 协议：按偏移读取原文件，无需缓存整份音频。 */
 export const readChunk = async(relPath: string, offset: number, size: number) => {
   const root = localFs.getRootPath()
-  // 对端请求读取本机文件：这条日志能直接回答“到底是谁在找哪个文件”
   log.info('rpc', `readChunk called by peer relPath=${relPath} offset=${offset} size=${size} localRoot=${root}`)
-  try {
-    const chunk = await localFs.readFileChunk(root, relPath, offset, size)
-    if (chunk.eof) await localFs.releaseReadCache()
-    return chunk
-  } catch (err) {
-    await localFs.releaseReadCache()
-    throw err
-  }
+  return localFs.readFileChunk(root, relPath, offset, size)
 }
 
 /** 协议：写入本机文件分片 */

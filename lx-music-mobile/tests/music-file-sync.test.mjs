@@ -355,9 +355,15 @@ copyWithRules('plugins/sync/client/modules/musicFile/diff.ts', 'diff.ts')
 copyWithRules('plugins/sync/client/modules/musicFile/localFs.ts', 'localFs.ts', [
   [/from '\.\/diff'/g, "from './diff.ts'"],
   [/@\/utils\/fs/g, './fs.ts'],
+  [/@\/utils\/nativeModules\/utils/g, './native.ts'],
   [/@\/store\/setting\/state/g, './setting.ts'],
   [/from '\.\/logger'/g, "from './logger.ts'"],
 ])
+
+fs.writeFileSync(path.join(moduleDir, 'native.ts'), `
+export let readMusicFileSignatures
+export const install = fn => { readMusicFileSignatures = fn }
+`, 'utf8')
 
 fs.writeFileSync(path.join(moduleDir, 'setting.ts'), `
 const settingState = { setting: { 'sync.musicFile.root': '/root' } }
@@ -372,14 +378,19 @@ export default log
 
 fs.writeFileSync(path.join(moduleDir, 'fs.ts'), `
 export const temporaryDirectoryPath = '/cache'
-export const existsFile = async () => false
-export const stat = async () => ({ size: 0 })
+const lookup = path => Object.values(globalThis.__fakeDirs).flat().find(file => file.path === path)
+export const existsFile = async path => !!lookup(path)
+export const stat = async path => lookup(path) ?? { size: 0 }
 export const mkdir = async () => {}
-export const unlink = async () => {}
-export const writeFile = async () => {}
-export const appendFile = async () => {}
+export const unlink = async path => {
+  for (const dir of Object.keys(globalThis.__fakeDirs)) {
+    globalThis.__fakeDirs[dir] = globalThis.__fakeDirs[dir].filter(item => item.path !== path)
+  }
+}
+export const writeFile = async path => { globalThis.__written.push(path) }
+export const appendFile = writeFile
 export const copyFile = async () => {}
-export const readFileSlice = async () => 'QUJD'
+export const readFileSlice = async (...args) => globalThis.__readSample?.(...args) ?? 'QUJD'
 export const readDir = async (dirPath) => {
   const list = globalThis.__fakeDirs[dirPath]
   if (!list) throw new Error('ENOENT: ' + dirPath)
@@ -436,6 +447,76 @@ check('真实扫描：孤立刻面不影响索引', scanned.files.some(file => f
 const nestedScan = await localFs.scanIndex('/root/Album', [])
 check('子目录为根时同样带 coverSupport', nestedScan.coverSupport, true)
 check('子目录为根时索引正确', nestedScan.files.map(file => file.path), ['song.flac', 'song2.flac'])
+
+const batch = Array.from({ length: 7 }, (_, i) => fileNode('/batch', i + '.mp3', 12000))
+globalThis.__fakeDirs['/batch'] = batch
+let active = 0
+let peak = 0
+let reads = 0
+globalThis.__readSample = async (path, offset) => {
+  peak = Math.max(peak, ++active)
+  reads++
+  await new Promise(resolve => setImmediate(resolve))
+  active--
+  if (path === batch[2].path) throw Error('read failed')
+  return offset ? 'REVG' : 'QUJD'
+}
+const sampled = await localFs.scanEntries('/batch', [])
+check('最多同时读取三首音频', peak, 3)
+check('保留顺序且不遗漏末批', sampled.map(item => item.path), batch.map(item => item.name))
+check('首尾均取样，仅失败文件跳过尾部', reads, 13)
+check('单首失败不影响其他签名', sampled.map(item => !!item.sig), [true, true, false, true, true, true, true])
+delete globalThis.__readSample
+
+const native = await import(pathToFileURL(path.join(moduleDir, 'native.ts')).href)
+const sizes = []
+native.install(async files => {
+  sizes.push(files.length)
+  return files.map(file => file.path.endsWith('/5.mp3') ? null : file.path)
+})
+globalThis.__fakeDirs['/batch'] = [
+  ...Array.from({ length: 130 }, (_, i) => fileNode('/batch', i + '.mp3', 12000)),
+  fileNode('/batch', 'empty.mp3', 0),
+  fileNode('/batch', '1.lrc', 20),
+]
+const nativeEntries = await localFs.scanEntries('/batch', [])
+check('原生批次只含非空音频，且包含最后不足一批的文件', sizes, [128, 2])
+check('单首失败不影响后续签名对应关系', [5, 6, 129].map(i => nativeEntries[i].sig), [undefined, '/batch/6.mp3', '/batch/129.mp3'])
+native.install(async () => [])
+await localFs.scanEntries('/batch', []).then(
+  () => check('批量返回长度错误时中止', false, true),
+  err => check('批量返回长度错误时中止', err.message, '音频签名数量不匹配'),
+)
+
+const album = 'Café 🎵'
+const diskDir = '/unicode/' + album.normalize('NFD')
+const stem = 'ぼ#1 %2F?+'
+const diskStem = stem.normalize('NFD')
+globalThis.__fakeDirs['/unicode'] = [dirNode('/unicode', album.normalize('NFD'))]
+globalThis.__fakeDirs[diskDir] = [
+  fileNode(diskDir, diskStem + '.mp3', 8),
+  fileNode(diskDir, diskStem + '.LRC', 4),
+  fileNode(diskDir, '！.mp3', 1),
+  dirNode(diskDir, 'keep.mp3'),
+]
+native.install(async files => files.map(() => '0123456789abcdef'))
+const unicodeIndex = await localFs.scanIndex('/unicode', [album])
+const rel = album + '/' + stem
+check('组合字符目录和大写歌词', unicodeIndex.files.find(item => item.path === rel + '.mp3')?.lyric?.size, 4)
+globalThis.__readSample = async path => path
+check('分片读取使用真实文件名', (await localFs.readFileChunk('/unicode', rel + '.lrc', 0, 4)).data, diskDir + '/' + diskStem + '.LRC')
+globalThis.__written = []
+await localFs.writeFileChunk('/unicode', rel + '.mp3', 0, 'AQI=', false)
+await localFs.writeFileChunk('/unicode', rel + '.mp3', 2, 'Aw==', true)
+check('分片续写使用同一真实路径', globalThis.__written, Array(2).fill(diskDir + '/' + diskStem + '.mp3'))
+await localFs.deleteFileWithLyric('/unicode', album + '/!.mp3', false)
+await localFs.deleteFileWithLyric('/unicode', rel + '.mp3', true)
+let refused = false
+try { await localFs.deleteFileWithLyric('/unicode', album + '/keep.mp3', false) } catch { refused = true }
+check('拒绝删除同名目录', refused, true)
+check('仅删除目标歌曲与歌词，保留全角文件和目录', globalThis.__fakeDirs[diskDir].map(item => item.name), ['！.mp3', 'keep.mp3'])
+delete globalThis.__readSample
+delete globalThis.__written
 
 let missingRootThrows = false
 try {

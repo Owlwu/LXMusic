@@ -1,6 +1,8 @@
 // import { generateKeyPair } from 'crypto'
 import { gzipString, unGzipString } from '@/utils/fs'
 import BackgroundTimer from 'react-native-background-timer'
+import { SYNC_CODE } from '../constants'
+import log from '../log'
 
 export const request = async(url: string, { timeout = 10000, ...options }: RequestInit & { timeout?: number } = {}) => {
   const controller = new AbortController()
@@ -18,9 +20,9 @@ export const request = async(url: string, { timeout = 10000, ...options }: Reque
       text,
       code: response.status,
     }
-  }).catch(err => {
-    // console.log(err, err.code, err.message)
-    throw err
+  }).catch((err: unknown) => {
+    log.warn('[sync] request failed', url.split('/').pop(), id == null ? 'timeout' : err instanceof Error ? err.name : 'network')
+    throw new Error(SYNC_CODE.connectServiceFailed)
   }).finally(() => {
     if (id == null) return
     BackgroundTimer.clearTimeout(id)

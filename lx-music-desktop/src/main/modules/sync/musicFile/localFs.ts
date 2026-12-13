@@ -6,6 +6,7 @@ import {
   buildIndex,
   buildSignature,
   canonicalizeRelPath,
+  createDiskNameResolver,
   getLyricRelPath,
   getRelDir,
   getSignatureRanges,
@@ -41,9 +42,9 @@ export const toAbsPath = (root: string, relPath: string) => {
  *
  * 目录解析结果按下标缓存：同步时路径是聚集的，避免每片都重新遍历目录。
  */
-const dirNameCache = new Map<string, string[]>()
+const dirNameCache = new Map<string, ReturnType<typeof createDiskNameResolver>>()
 
-const readDirNames = async(dir: string): Promise<string[]> => {
+const readDirNames = async(dir: string) => {
   const cached = dirNameCache.get(dir)
   if (cached) return cached
   let names: string[] = []
@@ -53,37 +54,31 @@ const readDirNames = async(dir: string): Promise<string[]> => {
     names = []
   }
   if (dirNameCache.size > 512) dirNameCache.clear()
-  dirNameCache.set(dir, names)
-  return names
+  const resolveName = createDiskNameResolver(names)
+  dirNameCache.set(dir, resolveName)
+  return resolveName
 }
 
-/** 按段解析出磁盘上真实存在的绝对路径；找不到返回 null */
-const resolveExistingAbsPath = async(root: string, relPath: string): Promise<string | null> => {
+/** 读写和删除共用真实磁盘路径。已有目录保留原拼写，缺失的部分按 NFC 创建。 */
+const resolveDiskPath = async(root: string, relPath: string): Promise<string> => {
+  assertSafeRelPath(relPath)
   let current = root
-  for (const segment of canonicalizeRelPath(relPath).split('/')) {
-    const names = await readDirNames(current)
-    // 同一段可能以多种等价写法存在于磁盘上，按「字面 -> NFC -> NFD -> NFKC」依次匹配。
-    // NFKC 用于兼容写法（例如半角 `!` 与全角 `！` 是两个不同的目录名）。
-    const exact = names.includes(segment)
-      ? segment
-      : names.find(name => name.normalize('NFC') === segment) ??
-        names.find(name => name.normalize('NFD') === segment.normalize('NFD')) ??
-        names.find(name => name.normalize('NFKC') === segment.normalize('NFKC')) ??
-        null
-    if (exact == null) return null
+  const segments = canonicalizeRelPath(relPath).split('/')
+  for (const [index, segment] of segments.entries()) {
+    const resolveName = await readDirNames(current)
+    const exact = resolveName(segment, index === segments.length - 1)
+    if (!exact) return toAbsPath(current, segments.slice(index).join('/'))
     current = path.join(current, exact)
   }
   return current
 }
 
-/** 写入时统一用 NFC 名字，避免再产生新的等价写法 */
-const toWriteAbsPath = (root: string, relPath: string) => toAbsPath(root, canonicalizeRelPath(relPath))
-
 /** 该文件夹是否可能包含 scope 内的文件 */
 const dirAllowed = (relDir: string, scope: readonly string[]) => {
   if (!scope.length) return true
   if (!relDir.length) return true
-  return scope.some(folder => relDir === folder || relDir.startsWith(folder + '/') || folder.startsWith(relDir + '/'))
+  const dir = canonicalizeRelPath(relDir)
+  return scope.some(folder => dir === folder || dir.startsWith(folder + '/') || folder.startsWith(dir + '/'))
 }
 
 const readDirEntries = async(dirPath: string) => {
@@ -121,9 +116,30 @@ const readSignature = async(absPath: string, size: number): Promise<string | und
   }
 }
 
+const readEntry = async(absPath: string, relPath: string, isAudio: boolean): Promise<ScanEntry | null> => {
+  try {
+    const stat = await fsp.stat(absPath)
+    const entry: ScanEntry = { path: relPath, size: stat.size, mtime: stat.mtimeMs }
+    if (isAudio) entry.sig = await readSignature(absPath, stat.size)
+    return entry
+  } catch (err: any) {
+    log.warn('scan', `stat failed during scan relPath=${relPath} abs=${absPath} err=${err?.message ?? err}`)
+    return null
+  }
+}
+
 /** 扫描 scope 内所有文件夹下的音频、歌词与封面文件（返回原始条目，由 buildIndex 完成配对） */
 export const scanEntries = async(root: string, scope: readonly string[] = getScope()): Promise<ScanEntry[]> => {
+  dirNameCache.clear()
   const entries: ScanEntry[] = []
+  // 整棵目录树共享一批任务，按枚举顺序收集，避免完成顺序改变同名文件配对。
+  const pending: Array<Promise<ScanEntry | null>> = []
+  const flush = async() => {
+    for (const entry of await Promise.all(pending)) {
+      if (entry) entries.push(entry)
+    }
+    pending.length = 0
+  }
   const walk = async(absDir: string, relDir: string, depth: number) => {
     if (depth > MAX_SCAN_DEPTH) return
     const dirents = await readDirEntries(absDir)
@@ -137,21 +153,14 @@ export const scanEntries = async(root: string, scope: readonly string[] = getSco
         continue
       }
       if (!dirent.isFile()) continue
-      if (!isAudioFileName(name) && !isLyricFileName(name) && !isCoverFileName(name)) continue
-      try {
-        const absPath = path.join(absDir, name)
-        const stat = await fsp.stat(absPath)
-        const entry: ScanEntry = { path: relPath, size: stat.size, mtime: stat.mtimeMs }
-        // 音频才算内容签名：歌词是伴生文件，不参与内容比对
-        if (isAudioFileName(name)) entry.sig = await readSignature(absPath, stat.size)
-        entries.push(entry)
-      } catch (err: any) {
-        // 文件在扫描过程中被删除等情况：忽略，但要留痕
-        log.warn('scan', `stat failed during scan relPath=${relPath} abs=${path.join(absDir, name)} err=${err?.message ?? err}`)
-      }
+      const isAudio = isAudioFileName(name)
+      if (!isAudio && !isLyricFileName(name) && !isCoverFileName(name)) continue
+      pending.push(readEntry(path.join(absDir, name), relPath, isAudio))
+      if (pending.length >= 4) await flush()
     }
   }
   await walk(root, '', 0)
+  await flush()
   return entries
 }
 
@@ -180,7 +189,7 @@ export const scanFolderTree = async(root: string): Promise<LX.Sync.MusicFile.Fol
         .length
       nodes.push({
         name: dirent.name,
-        path: relPath,
+        path: canonicalizeRelPath(relPath),
         audioCount: own,
         totalCount: own + children.reduce((sum, child) => sum + child.totalCount, 0),
         children,
@@ -217,8 +226,7 @@ const describeReadFailure = async(absPath: string, root: string, relPath: string
 
 /** 打开一个用于分片读取的句柄：逐段解析出磁盘上的真实路径 */
 const openForRead = async(root: string, relPath: string): Promise<{ handle: fsp.FileHandle, absPath: string }> => {
-  const resolved = await resolveExistingAbsPath(root, relPath)
-  const target = resolved ?? toAbsPath(root, relPath)
+  const target = await resolveDiskPath(root, relPath)
   return { handle: await fsp.open(target, 'r'), absPath: target }
 }
 
@@ -257,7 +265,7 @@ export const readFileChunk = async(root: string, relPath: string, offset: number
  */
 export const writeFileChunk = async(root: string, relPath: string, offset: number, data: string, isLast: boolean) => {
   const outRelPath = shortenRelPath(canonicalizeRelPath(relPath))
-  const absPath = toWriteAbsPath(root, outRelPath)
+  const absPath = await resolveDiskPath(root, outRelPath)
   const buffer = Buffer.from(data, 'base64')
   try {
     if (offset === 0) {
@@ -278,19 +286,13 @@ export const writeFileChunk = async(root: string, relPath: string, offset: numbe
 /**
  * 删除单个文件（相对路径）。
  *
- * 磁盘上的名字可能是 NFD，且各段形式可混合，因此逐段解析；
- * 解析不到时再补一次「整条转 NFD」的兜底，避免留下残file。
+ * 逐段解析磁盘上的实际名称，只删除命中的文件。
  * 落盘名与写入时一致做压限（`shortenRelPath`），保证长文件名也能删到。
  */
 export const deleteFile = async(root: string, relPath: string) => {
   const outRelPath = shortenRelPath(canonicalizeRelPath(relPath))
   log.info('delete', `relPath=${outRelPath}`)
-  const resolved = await resolveExistingAbsPath(root, outRelPath)
-  if (resolved) await removeIfExists(resolved)
-  else {
-    await removeIfExists(toAbsPath(root, outRelPath))
-    await removeIfExists(toAbsPath(root, outRelPath.split('/').map(segment => segment.normalize('NFD')).join('/')))
-  }
+  await removeIfExists(await resolveDiskPath(root, outRelPath))
 }
 
 /**

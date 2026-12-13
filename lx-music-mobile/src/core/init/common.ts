@@ -1,10 +1,7 @@
 import playerState from '@/store/player/state'
 import { prefetch } from '@/components/common/ImageBackground'
 import { setBgPic } from '@/core/common'
-
-const formatUri = <T extends string | null>(url: T) => {
-  return (typeof url == 'string' && url.startsWith('/')) ? `file://${url}` : url
-}
+import { formatLocalFilePathToUrl } from '@/utils/fileUri'
 
 export default async(setting: LX.AppSetting) => {
   // const handleConfigUpdated = (keys: Array<keyof LX.AppSetting>, setting: Partial<LX.AppSetting>) => {
@@ -16,7 +13,7 @@ export default async(setting: LX.AppSetting) => {
   let isDynamicBg = setting['theme.dynamicBg']
   const handleUpdatePic = (pic: string) => {
     if (!pic) return
-    const picUrl = formatUri(pic)
+    const picUrl = pic.startsWith('/') ? formatLocalFilePathToUrl(pic) : pic
     void prefetch(picUrl).then(() => {
       if (pic != playerState.musicInfo.pic || !isDynamicBg) return
       setBgPic(picUrl)

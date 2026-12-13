@@ -254,6 +254,26 @@ export const normalizeRelPath = (relPath: string) => relPath.replace(/\\/g, '/')
 export const canonicalizeRelPath = (relPath: string) =>
   relPath.split('/').map(segment => segment.normalize('NFC')).join('/')
 
+/** 仅合并 Unicode 规范等价写法。全半角、圈号等兼容字符可能是不同歌曲。 */
+export const createDiskNameResolver = (names: readonly string[]) => {
+  const exact = new Map<string, string | null>()
+  const lyrics = new Map<string, string | null>()
+  for (const name of names) {
+    const key = name.normalize('NFC')
+    exact.set(key, exact.has(key) ? null : name)
+    if (isLyricFileName(key)) {
+      const lyric = getLyricRelPath(key)
+      lyrics.set(lyric, lyrics.has(lyric) ? null : name)
+    }
+  }
+  return (segment: string, isFileName: boolean) => {
+    let match = exact.get(segment)
+    if (match === undefined && isFileName && isLyricFileName(segment)) match = lyrics.get(getLyricRelPath(segment))
+    if (match === null) throw new Error(`存在多个等价文件名，无法确定同步目标：${segment}`)
+    return match
+  }
+}
+
 /**
  * 单个路径名的最大字节数（UTF-8）。
  *
@@ -498,7 +518,7 @@ export const isPathInScope = (relPath: string, scope: readonly string[]) => {
 
 /** 勾选某文件夹时，其所有子文件夹也一并纳入（用于 UI 树与结果展示） */
 export const normalizeScope = (scope: readonly string[]) => {
-  const list = Array.from(new Set(scope.map(normalizeRelPath).filter(folder => folder.length && isSafeRelPath(folder))))
+  const list = Array.from(new Set(scope.map(normalizeRelPath).map(canonicalizeRelPath).filter(folder => folder.length && isSafeRelPath(folder))))
   const result: string[] = []
   for (const folder of list.sort()) {
     if (result.some(parent => folder === parent || folder.startsWith(parent + '/'))) continue
@@ -519,7 +539,8 @@ export const buildIndex = (entries: readonly ScanEntry[]): FileIndex => {
   const coverMap = new Map<string, CoverItem[]>()
   for (const entry of canonical) {
     if (isLyricFileName(entry.path)) {
-      lyricMap.set(entry.path, { size: entry.size, mtime: entry.mtime })
+      const key = getLyricRelPath(entry.path)
+      if (entry.path === key || !lyricMap.has(key)) lyricMap.set(key, { size: entry.size, mtime: entry.mtime })
       continue
     }
     const format = getCoverFormat(entry.path)

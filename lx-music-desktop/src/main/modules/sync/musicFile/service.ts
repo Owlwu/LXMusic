@@ -93,21 +93,37 @@ const requirePeer = async(): Promise<{ peer: MusicFilePeer, root: string, scope:
   const root = localFs.getRootPath()
   if (!root) throw new Error('未设置同步歌曲存放路径')
   if (!await localFs.rootExists(root)) throw new Error('同步歌曲存放路径不存在')
-  return { peer: ref.peer, root, scope: normalizeScope(localFs.getScope()), pairId: ref.pairId, deviceName: ref.deviceName }
+  // 检查路径期间可能已有另一次点击开始扫描。
+  if (running) throw new Error('同步正在进行中')
+  const scope = normalizeScope(localFs.getScope())
+  running = true
+  return { peer: ref.peer, root, scope, pairId: ref.pairId, deviceName: ref.deviceName }
+}
+
+// 两端独立读盘。即使一边失败，也等另一边结束再释放 running，避免与下一轮重叠。
+const scanBoth = async(peer: MusicFilePeer, root: string, scope: string[]) => {
+  const start = Date.now()
+  let localMs = 0
+  let remoteMs = 0
+  const [local, remote] = await Promise.allSettled([
+    localFs.scanIndex(root, scope).finally(() => { localMs = Date.now() - start }),
+    peer.musicFile_get_index(scope).finally(() => { remoteMs = Date.now() - start }),
+  ])
+  log.info('scan', `localMs=${localMs} remoteMs=${remoteMs} totalMs=${Date.now() - start}`)
+  if (local.status == 'rejected') throw local.reason
+  if (remote.status == 'rejected') throw remote.reason
+  return { localIndex: local.value, remoteIndex: remote.value }
 }
 
 /** 扫描两端并生成变更清单 */
 export const compare = async(): Promise<LX.Sync.MusicFile.CompareResult> => {
   const { peer, root, scope, pairId } = await requirePeer()
-  running = true
-  updateProgress({ ...createProgress(), running: true, stage: 'comparing', message: '正在扫描本地文件…' })
   try {
+    updateProgress({ ...createProgress(), running: true, stage: 'comparing', message: '正在扫描本地和对端文件…' })
     log.info('compare', `start role=initiator local(${describeSide(root, scope)})`)
-    const localIndex = await localFs.scanIndex(root, scope)
-    updateProgress({ message: '正在读取对端文件列表…' })
     const remoteRoot = await peer.musicFile_get_root()
     if (!remoteRoot) throw new Error('对端未设置同步歌曲存放路径')
-    const remoteIndex = await peer.musicFile_get_index(scope)
+    const { localIndex, remoteIndex } = await scanBoth(peer, root, scope)
     log.info('compare', `remote(${describeSide(remoteRoot, scope)}) folders=${remoteIndex.folders.length} files=${remoteIndex.files.length}`)
     const { baseline, needsConfirm, backupWarning } = await loadBaselineFor(localIndex, remoteIndex, getBaselineKey(root, remoteRoot, pairId))
     const plan = buildPlan(localIndex, remoteIndex, baseline)
@@ -173,16 +189,14 @@ export const sumActionBytes = (actions: readonly TransferAction[]): number => {
 /** 执行用户在清单中勾选的传输动作 */
 export const apply = async(selection: LX.Sync.MusicFile.Selection): Promise<LX.Sync.MusicFile.ApplyResult> => {
   const { peer, root, scope, pairId } = await requirePeer()
-  running = true
   cancelled = false
   const result: LX.Sync.MusicFile.ApplyResult = { downloaded: 0, uploaded: 0, deletedLocal: 0, deletedRemote: 0, errors: [] }
   try {
     updateProgress({ ...createProgress(), running: true, stage: 'comparing', message: '正在重新核对文件列表…' })
     log.info('apply', `start role=initiator local(${describeSide(root, scope)}) checked=${Object.keys(selection.checked ?? {}).length}`)
-    const localIndex = await localFs.scanIndex(root, scope)
     const remoteRoot = await peer.musicFile_get_root()
     if (!remoteRoot) throw new Error('对端未设置同步歌曲存放路径')
-    const remoteIndex = await peer.musicFile_get_index(scope)
+    const { localIndex, remoteIndex } = await scanBoth(peer, root, scope)
     log.info('apply', `remote(${describeSide(remoteRoot, scope)}) folders=${remoteIndex.folders.length} files=${remoteIndex.files.length}`)
     const baselineKey = getBaselineKey(root, remoteRoot, pairId)
     const { baseline, pendingMigration } = await loadBaselineFor(localIndex, remoteIndex, baselineKey)
@@ -251,8 +265,7 @@ export const apply = async(selection: LX.Sync.MusicFile.Selection): Promise<LX.S
     }
 
     updateProgress({ stage: 'finishing', message: '正在更新同步基线…' })
-    const finalLocal = await localFs.scanIndex(root, scope)
-    const finalRemote = await peer.musicFile_get_index(scope)
+    const { localIndex: finalLocal, remoteIndex: finalRemote } = await scanBoth(peer, root, scope)
     // 执行完成视为用户已确认迁移结果，清除待确认标记
     await saveBaseline(baselineKey, computeNextBaseline(baseline, run.executed, finalLocal, finalRemote, scope), false)
     log.info('apply', `done downloaded=${result.downloaded} uploaded=${result.uploaded} deletedLocal=${result.deletedLocal} deletedRemote=${result.deletedRemote} errors=${result.errors.length}`)

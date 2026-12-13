@@ -2,6 +2,12 @@ import { AppState, NativeEventEmitter, NativeModules } from 'react-native'
 
 const { UtilsModule } = NativeModules
 
+export const readMusicFileSlice = UtilsModule.readMusicFileSlice as
+  ((path: string, offset: number, length: number) => Promise<string>) | undefined
+
+export const readMusicFileSignatures = UtilsModule.readMusicFileSignatures as
+  ((files: Array<{ path: string, size: number }>) => Promise<Array<string | null>>) | undefined
+
 export const exitApp = UtilsModule.exitApp
 
 export const getSupportedAbis = UtilsModule.getSupportedAbis
