@@ -860,7 +860,7 @@
   "cover_match__err_no_permission": "폴더에 쓸 수 없습니다",
   "cover_match__err_disk_full": "디스크 공간이 부족합니다",
   "cover_match__err_unknown": "저장 실패, 잠시 후 다시 시도하세요",
-  "batch_match__btn": "누락된 가사/커버 한 번에 채우기",
+  "batch_match__btn": "일괄 처리",
   "batch_match__btn_short": "채우기",
   "batch_match__title": "가사/커버 한 번에 채우기",
   "batch_match__confirm": "현재 목록의 로컬 곡 {total}개를 검사하여 가사나 커버가 없는 곡에 첫 번째 일치 결과를 자동으로 저장합니다. 오디오에 내장된 가사/커버와 같은 폴더의 동명 파일이 모두 없는 곡만 처리합니다. 계속할까요?",

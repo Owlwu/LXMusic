@@ -913,7 +913,7 @@
   "cover_match__err_no_permission": "目錄不可寫入",
   "cover_match__err_disk_full": "磁碟空間不足",
   "cover_match__err_unknown": "儲存失敗，請稍後重試",
-  "batch_match__btn": "一鍵補全缺失歌詞/封面",
+  "batch_match__btn": "批次處理",
   "batch_match__btn_short": "補全",
   "batch_match__title": "一鍵補全歌詞/封面",
   "batch_match__confirm": "將掃描目前列表中的 {total} 首本機歌曲，並為缺少歌詞或封面的歌曲自動寫入匹配到的第一個結果。僅處理音訊內嵌與同目錄同名檔案中都沒有歌詞/封面的歌曲。是否繼續？",

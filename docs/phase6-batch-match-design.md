@@ -1,5 +1,7 @@
 # Phase 6：一键补全缺失歌词/封面（桌面端 + 移动端）
 
+> 桌面端入口现为「我的列表 → 批量处理 → 歌词与封面」，支持选择处理范围和单独补全歌词或封面。下文保留初版设计，当前桌面端行为见[批量处理与标签修复](design/批量处理与标签修复.md)。移动端入口不变。
+
 > 生成时间：2026-11-21
 > 状态：已实现并通过静态/单元/真实文件验收；GUI 与真机运行期手测待用户复核（见 `docs/archive/qa/phase6-qa.md`）
 > 关联：`docs/archive/handoffs/post-acceptance-fixes.md`、`docs/archive/handoffs/phase4-handoff.md`（单曲在线匹配歌词/封面的既有实现）

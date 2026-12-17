@@ -1,5 +1,5 @@
 /**
- * 一键补全缺失歌词/封面：纯逻辑 + i18n + IPC/UI 接线 + 真实文件集成测试
+ * 批量处理：纯逻辑 + i18n + IPC/UI 接线 + 真实文件集成测试
  *
  * 运行：node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/batch-match.test.ts
  *
@@ -555,7 +555,7 @@ for (const name of langNames) {
 }
 const allBatchKeySets = langNames.map(name => Object.keys(langData[name]).filter(key => key.startsWith('batch_match__')).sort())
 check('四语 batch_match key 集合一致', allBatchKeySets.every(keys => JSON.stringify(keys) === JSON.stringify(allBatchKeySets[0])), true)
-check('zh-cn 按钮文案', langData['zh-cn']['batch_match__btn'], '一键补全缺失歌词/封面')
+check('zh-cn 按钮文案', langData['zh-cn']['batch_match__btn'], '批量处理')
 check('ko-kr 取消文案', langData['ko-kr']['batch_match__cancel'], '취소')
 
 console.log('\n== IPC / UI 接线 ==')
@@ -584,7 +584,7 @@ check('MusicList 取消按钮接线', /@cancel="cancelBatchMatch"/.test(musicLis
 check('入口不在每首歌右键菜单', musicListMenuSource.includes('batch_match'), false)
 check('useBatchMatch 使用纯逻辑编排', useBatchMatchSource.includes('createBatchMatcher'), true)
 check('useBatchMatch 调用 get_file_state 包装', useBatchMatchSource.includes('mediaMatchGetFileState'), true)
-check('useBatchMatch 歌词来源写入 lrc', useBatchMatchSource.includes("setMusicLyricSource(plainMusicInfo, 'lrc'"), true)
+check('useBatchMatch 歌词来源写入 lrc', useBatchMatchSource.includes("setMusicLyricSource(toPlainMusicInfo(song), 'lrc'"), true)
 check('useBatchMatch 刷新播放歌词/封面', useBatchMatchSource.includes('refreshPlayLyric') && useBatchMatchSource.includes('refreshPlayCover'), true)
 check('useBatchMatch 取消路径', useBatchMatchSource.includes('cancelBatchMatch') && useBatchMatchSource.includes('.cancel()'), true)
 check('useBatchMatch 所有 IPC 参数转换普通对象', useBatchMatchSource.includes('toPlainMusicInfo') && useBatchMatchSource.includes('mediaMatchSearch({ musicInfo: toPlainMusicInfo'), true)

@@ -913,7 +913,7 @@
   "cover_match__err_no_permission": "Folder is not writable",
   "cover_match__err_disk_full": "Not enough disk space",
   "cover_match__err_unknown": "Failed to save, please try again later",
-  "batch_match__btn": "Fill missing lyrics/covers",
+  "batch_match__btn": "Batch tools",
   "batch_match__btn_short": "Fill",
   "batch_match__title": "Fill lyrics/covers",
   "batch_match__confirm": "This will scan {total} local songs in the current list and automatically write the first matching result for songs missing lyrics or covers. Only songs with neither embedded nor same-folder sidecar lyrics/covers are processed. Continue?",

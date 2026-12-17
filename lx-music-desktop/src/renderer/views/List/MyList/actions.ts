@@ -19,7 +19,7 @@ const SUPPORTED_AUDIO_EXTENSIONS = new Set([
 ])
 
 // 递归获取文件夹中的所有音频文件
-const getAudioFilesFromFolder = async(folderPath: string): Promise<string[]> => {
+export const getAudioFilesFromFolder = async(folderPath: string, canceled = () => false, onError?: () => void): Promise<string[]> => {
   const audioFiles: string[] = []
 
   const scanFolder = async(currentPath: string) => {
@@ -27,6 +27,7 @@ const getAudioFilesFromFolder = async(folderPath: string): Promise<string[]> => 
       const entries = await fs.readdir(currentPath, { withFileTypes: true })
 
       for (const entry of entries) {
+        if (canceled()) break
         const fullPath = path.join(currentPath, entry.name)
 
         if (entry.isDirectory()) {
@@ -41,6 +42,7 @@ const getAudioFilesFromFolder = async(folderPath: string): Promise<string[]> => 
         }
       }
     } catch (error) {
+      onError?.()
       console.error(`Failed to scan folder: ${currentPath}`, error)
     }
   }

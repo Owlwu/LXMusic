@@ -913,7 +913,7 @@
   "cover_match__err_no_permission": "目录不可写",
   "cover_match__err_disk_full": "磁盘空间不足",
   "cover_match__err_unknown": "保存失败，请稍后重试",
-  "batch_match__btn": "一键补全缺失歌词/封面",
+  "batch_match__btn": "批量处理",
   "batch_match__btn_short": "补全",
   "batch_match__title": "一键补全歌词/封面",
   "batch_match__confirm": "将扫描当前列表中的 {total} 首本地歌曲，并为缺少歌词或封面的歌曲自动写入匹配到的第一个结果。仅处理音频内嵌与同目录同名文件中都没有歌词/封面的歌曲。是否继续？",

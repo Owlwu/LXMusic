@@ -1,7 +1,7 @@
 import { reactive, ref } from '@common/utils/vueTools'
 import { useI18n } from '@renderer/plugins/i18n'
 import { dialog } from '@renderer/plugins/Dialog'
-import { getListMusics } from '@renderer/store/list/action'
+import path from 'node:path'
 import {
   coverMatchApply,
   coverMatchSearch,
@@ -13,7 +13,6 @@ import {
 import { refreshPlayLyric, setMusicLyricSource } from '@renderer/core/music/lyricSource'
 import { refreshPlayCover } from '@renderer/core/music/cover'
 import {
-  countLocalMusics,
   createBatchMatcher,
   toPlainCoverCandidate,
   toPlainLyricCandidate,
@@ -44,7 +43,7 @@ const createEmptyProgress = () => ({
  * 编排逻辑在 `@common/utils/mediaMatch/batch`（纯逻辑、可单测）；这里只做 IPC/刷新接线。
  * 注意：所有跨 IPC 参数都用普通对象（Vue 响应式 Proxy 无法 structured clone）。
  */
-export default ({ props }) => {
+export default () => {
   const t = useI18n()
   const isShowBatchMatch = ref(false)
   const isBatchRunning = ref(false)
@@ -55,12 +54,13 @@ export default ({ props }) => {
     Object.assign(batchProgress, progress)
   }
 
-  const createMatcher = () => createBatchMatcher({
-    getListMusics: async(listId) => {
-      const musics = await getListMusics(listId)
-      return musics.map(musicInfo => toPlainMusicInfo(musicInfo)).filter(Boolean)
+  const createMatcher = ({ songs, musics, lyric, cover }) => createBatchMatcher({
+    getListMusics: async() => musics.map(toPlainMusicInfo).filter(Boolean),
+    getFileState: async(filePath) => {
+      const state = await mediaMatchGetFileState(filePath)
+      if (!state) return state
+      return { ...state, hasSidecarLyric: !lyric || state.hasSidecarLyric, hasSidecarCover: !cover || state.hasSidecarCover }
     },
-    getFileState: async(filePath) => await mediaMatchGetFileState(filePath),
     searchLyricCandidates: async(musicInfo) => {
       const result = await mediaMatchSearch({ musicInfo: toPlainMusicInfo(musicInfo) })
       return result?.candidates ?? []
@@ -87,7 +87,9 @@ export default ({ props }) => {
     onLyricApplied: async(musicInfo) => {
       // 写入列表 meta 也必须传普通对象：Proxy 里的 meta 会让 updateListMusics 的 IPC 克隆失败
       const plainMusicInfo = toPlainMusicInfo(musicInfo)
-      await setMusicLyricSource(plainMusicInfo, 'lrc', props.listId)
+      for (const { id, song } of songs.get(path.normalize(plainMusicInfo.meta.filePath)) ?? []) {
+        await setMusicLyricSource(toPlainMusicInfo(song), 'lrc', id)
+      }
       await refreshPlayLyric(plainMusicInfo)
     },
     onCoverApplied: async(musicInfo) => {
@@ -101,25 +103,12 @@ export default ({ props }) => {
     intervalMs: 200,
   })
 
-  const startBatchMatch = async() => {
+  const startBatchMatch = async(options) => {
     if (isBatchRunning.value) return
-
-    // 确认框需要本地歌曲总数；没有本地歌曲时只提示、不发请求
-    let localCount = 0
-    try {
-      localCount = countLocalMusics(await getListMusics(props.listId))
-    } catch (err) {
-      console.log(err)
-      await dialog({ message: t('batch_match__error') })
-      return
-    }
-    if (!localCount) {
-      await dialog({ message: t('batch_match__no_local') })
-      return
-    }
-
+    const localCount = options.musics.length
+    const targets = [options.lyric && '歌词', options.cover && '封面'].filter(Boolean).join('和')
     const confirm = await dialog.confirm({
-      message: t('batch_match__confirm', { total: localCount }),
+      message: `将检查所选范围内 ${localCount} 首本地歌曲，联网匹配缺失的${targets}，并将首个可用结果写入同目录伴生文件。是否继续？`,
       confirmButtonText: t('btn_confirm'),
       cancelButtonText: t('btn_cancel'),
     })
@@ -131,9 +120,9 @@ export default ({ props }) => {
     })
     isShowBatchMatch.value = true
     isBatchRunning.value = true
-    runningMatcher.value = createMatcher()
+    runningMatcher.value = createMatcher(options)
     try {
-      await runningMatcher.value.run(props.listId)
+      await runningMatcher.value.run(options.listId)
     } catch (err) {
       console.log(err)
       isShowBatchMatch.value = false

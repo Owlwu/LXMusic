@@ -23,6 +23,27 @@ npm --prefix lx-music-mobile test
 
 单跑时进入对应子项目目录。桌面运行 `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/<name>.test.ts`，移动运行 `node tests/<name>.test.mjs`。
 
+### 桌面端批量处理与标签扫描
+
+从仓库根目录运行以下两项测试。
+
+```bash
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lx-music-desktop/tests/tag-scan.test.ts
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lx-music-desktop/tests/batch-match.test.ts
+```
+
+标签测试覆盖《深雪》的标签文本、正常外文、多解、跨目录隔离、取消、单文件失败和报告筛选。10,000 首用例使用合成元数据，未计入真实磁盘读取、音频解析和界面渲染时间。
+
+手工复验时使用独立测试目录和应用数据目录，以免影响已有标注。
+
+1. 记录样本文件的 SHA-256。在「我的列表 → 批量处理 → 标签扫描」选择指定文件夹，扫描后再次核对摘要。以《深雪》为例，曲名应正常，专辑候选为高可信，艺术家 `ÈÌ` 的候选「忍」需确认。
+2. 标注异常样本，再筛选「正常」模拟漏报。导出 JSON，核对反馈、原文、候选、规则版本和计数。未标注的正常字段应只计数，文件名不带目录。
+3. 重新打开「分析记录」核对标注，清空测试记录后确认已导出的 JSON 仍在。切到「歌词与封面」检查确认框，取消后不应写入文件。
+
+2026-12-17 在 macOS ARM64 测试版 2.12.9 上验证了《深雪》副本的只读扫描、标注、导出、记录清除和补全确认框。阶段一、二的范围与后续计划见[设计文档](../design/批量处理与标签修复.md)。
+
+### 同步与本地文件
+
 同步相关单项测试可直接从仓库根目录运行。
 
 | 验证内容 | 命令 |

@@ -1,7 +1,7 @@
 <template>
   <div :class="$style.list">
     <div :class="$style.toolbar">
-      <base-btn min :class="$style.toolbarBtn" :disabled="isBatchRunning" @click="startBatchMatch">{{ $t('batch_match__btn') }}</base-btn>
+      <base-btn min :class="$style.toolbarBtn" :disabled="isBatchRunning" @click="batchOpen = true">{{ $t('batch_match__btn') }}</base-btn>
     </div>
     <div class="thead">
       <table>
@@ -102,6 +102,7 @@
     <metadata-edit-modal v-model:show="isShowMetadataEdit" :music-info="metadataMusicInfo" :list-id="metadataListId" />
     <common-lyrics-match-modal v-model:show="isShowLyricsMatch" :music-info="matchMusicInfo" @applied="handleLyricsMatchApplied" />
     <common-cover-match-modal v-model:show="isShowCoverMatch" :music-info="matchCoverMusicInfo" @applied="handleCoverMatchApplied" @deleted="handleCoverMatchDeleted" />
+    <batch-tools v-model:show="batchOpen" :list-id="listId" :selected="selectedList" :match="startBatchMatch" />
     <common-batch-match-modal v-model:show="isShowBatchMatch" :progress="batchProgress" @cancel="cancelBatchMatch" />
     <base-menu v-model="isShowItemMenu" :menus="menus" :xy="menuLocation" item-name="name" @menu-click="handleMenuClick" />
   </div>
@@ -122,6 +123,7 @@ import useSort from './useSort'
 import useMusicActions from './useMusicActions'
 import useLyricsMatch from './useLyricsMatch'
 import useCoverMatch from './useCoverMatch'
+import BatchTools from './components/BatchTools.vue'
 import useBatchMatch from './useBatchMatch'
 import useSearch from './useSearch'
 import useListScroll from './useListScroll'
@@ -132,6 +134,7 @@ export default {
     SearchList,
     MusicSortModal,
     MetadataEditModal,
+    BatchTools,
   },
   props: {
     listId: {
@@ -220,7 +223,7 @@ export default {
       batchProgress,
       startBatchMatch,
       cancelBatchMatch,
-    } = useBatchMatch({ props })
+    } = useBatchMatch()
 
     const {
       handleCopyName,
@@ -363,6 +366,7 @@ export default {
       handleCoverMatchApplied,
       handleCoverMatchDeleted,
 
+      batchOpen: ref(false),
       isShowBatchMatch,
       isBatchRunning,
       batchProgress,
