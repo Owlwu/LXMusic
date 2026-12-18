@@ -149,6 +149,7 @@ const modules = {
     delete_cover: 'delete_cover',
   },
   metadata_edit: {
+    tag_repair: 'tag_repair',
     save_tags: 'save_tags',
     import_media: 'import_media',
   },

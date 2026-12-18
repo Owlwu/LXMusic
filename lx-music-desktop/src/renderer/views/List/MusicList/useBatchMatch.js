@@ -56,11 +56,8 @@ export default () => {
 
   const createMatcher = ({ songs, musics, lyric, cover }) => createBatchMatcher({
     getListMusics: async() => musics.map(toPlainMusicInfo).filter(Boolean),
-    getFileState: async(filePath) => {
-      const state = await mediaMatchGetFileState(filePath)
-      if (!state) return state
-      return { ...state, hasSidecarLyric: !lyric || state.hasSidecarLyric, hasSidecarCover: !cover || state.hasSidecarCover }
-    },
+    targets: { lyric, cover },
+    getFileState: mediaMatchGetFileState,
     searchLyricCandidates: async(musicInfo) => {
       const result = await mediaMatchSearch({ musicInfo: toPlainMusicInfo(musicInfo) })
       return result?.candidates ?? []

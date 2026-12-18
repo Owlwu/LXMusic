@@ -512,6 +512,10 @@ export const coverMatchDelete = async(filePath: string) => {
   return rendererInvoke<LX.CoverMatch.FilePathParams, LX.CoverMatch.DeleteResult>(COVER_MATCH_EVENT_NAME.delete_cover, { filePath })
 }
 
+export const tagRepair = async(params: Record<string, unknown>) => {
+  return rendererInvoke<Record<string, unknown>, unknown>(METADATA_EDIT_EVENT_NAME.tag_repair, params)
+}
+
 export const saveAudioTags = async(filePath: string, tags: Partial<LX.Music.EditableTags>) => {
   return rendererInvoke<{ filePath: string, tags: Partial<LX.Music.EditableTags> }>(METADATA_EDIT_EVENT_NAME.save_tags, { filePath, tags })
 }

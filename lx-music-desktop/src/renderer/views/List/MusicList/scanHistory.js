@@ -2,9 +2,21 @@
 const transaction = async(mode, run) => {
   const db = await new Promise((resolve, reject) => {
     const request = window.indexedDB.open('lx-tag-scan', 1)
+    let expired = false
+    const fail = () => {
+      expired = true
+      clearTimeout(timer)
+      reject(new Error('无法打开本机标注数据库'))
+    }
+    const timer = setTimeout(fail, 8000)
+    request.onblocked = fail
     request.onupgradeneeded = () => request.result.createObjectStore('reports', { keyPath: 'time' })
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
+    request.onsuccess = () => {
+      clearTimeout(timer)
+      if (expired) request.result.close()
+      else resolve(request.result)
+    }
+    request.onerror = fail
   })
   try {
     return await new Promise((resolve, reject) => {

@@ -29,12 +29,16 @@ const check = (name: string, actual: unknown, expected: unknown) => {
 const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url))
 const repoRoot = path.dirname(sourceRoot)
 const moduleNames = [
+  'common/utils/audioFolder.ts',
+  'renderer/views/List/MusicList/batchScope.js',
   'common/utils/mediaMatch/fileState.ts',
   'common/utils/mediaMatch/batch.ts',
 ]
 const moduleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lx-batch-match-'))
 for (const relPath of moduleNames) {
   const code = fs.readFileSync(path.join(sourceRoot, relPath), 'utf8')
+    .replace("'@common/utils/mediaMatch/batch'", "'./batch'")
+    .replace("'@common/utils/audioFolder'", "'./audioFolder'")
     .replace(/from '\.\/([A-Za-z0-9_]+)'/g, "from './$1.ts'")
   fs.writeFileSync(path.join(moduleDir, path.basename(relPath)), code, 'utf8')
 }
@@ -43,6 +47,7 @@ const load = async(name: string) => {
   return import(pathToFileURL(path.join(moduleDir, name + '.ts')).href)
 }
 
+const { collectScope, prepareMatching } = await import(pathToFileURL(path.join(moduleDir, 'batchScope.js')).href)
 const fileState = await load('fileState')
 const batch = await load('batch')
 
@@ -61,6 +66,38 @@ const makeMusic = (id: string) => ({
     ext: 'mp3',
   },
 })
+
+const first = makeMusic('first')
+first.meta.filePath = '/music/first.mp3'
+const duplicate = makeMusic('duplicate')
+duplicate.meta.filePath = '/music/sub/../first.mp3'
+const second = makeMusic('second')
+const online = { ...makeMusic('online'), source: 'online' }
+const lists = {
+  getListIds: () => ['one', 'two'],
+  getListMusics: async(id: string) => id === 'one' ? [first, online] : [duplicate, second],
+}
+const scopeOptions = { listId: 'one', selected: [second, online], canceled: () => false }
+for (const [scope, expected] of [['selected', second], ['list', first]] as const) {
+  const songs = await collectScope({ ...scopeOptions, scope }, lists)
+  check(scope + ' 过滤在线歌曲', [...songs.keys()], [path.normalize(expected.meta.filePath)])
+}
+const allSongs = await collectScope({ ...scopeOptions, scope: 'all' }, lists)
+check('跨列表去重保留归属', allSongs.get(path.normalize(first.meta.filePath)).map((item: any) => item.id), ['one', 'two'])
+check('去重后每首只补全一次', await prepareMatching(allSongs, scopeOptions.canceled, () => {}), [first, second])
+const folder = createWorkDir('scope')
+try {
+  fs.mkdirSync(path.join(folder, 'nested'))
+  fs.writeFileSync(path.join(folder, 'skip.lrc'), '')
+  for (let i = 0; i < 21; i++) fs.writeFileSync(path.join(folder, 'nested', i + '.FLAC'), '')
+  const files = await collectScope({ ...scopeOptions, scope: 'folder', folder }, lists)
+  check('递归目录只收集音频且无歌单归属', [...files.values()].every(items => !items.length) && files.size, 21)
+  let prepared = 0
+  const partial = await prepareMatching(files, () => prepared > 0, (n: number) => { prepared = n }, async (chunk: string[]) => chunk)
+  check('目录准备阶段取消后不启动下一批', [prepared, partial.length], [20, 20])
+} finally {
+  fs.rmSync(folder, { recursive: true, force: true })
+}
 
 const makeState = (overrides: Record<string, unknown> = {}) => ({
   fileExists: true,
@@ -234,6 +271,7 @@ const runBatch = async(
   musics: any[],
   stateMap: Record<string, any>,
   options: {
+    targets?: { lyric: boolean, cover: boolean }
     lyricCandidates?: any[]
     lyricResult?: (index: number) => any
     applyLyricFail?: (index: number) => boolean
@@ -252,6 +290,7 @@ const runBatch = async(
 
   let matcher: any = null
   const deps: Record<string, any> = {
+    targets: options.targets,
     getListMusics: async() => musics,
     getFileState: async(filePath: string) => {
       const id = path.win32.basename(filePath, path.win32.extname(filePath))
@@ -306,6 +345,18 @@ const runBatch = async(
   const summary = await matcher.run('list-1')
   return { deps, summary, progress, calls, sleeps, lyricApplied, coverApplied }
 }
+
+for (const lyric of [true, false]) {
+  const targets = { lyric, cover: !lyric }
+  const single = await runBatch([makeMusic('a'), makeMusic('b')], {
+    a: makeState(),
+    b: makeState({ hasEmbeddedLyric: lyric, hasSidecarCover: !lyric }),
+  }, { targets })
+  check('单项补全只搜索所选缺失项', single.calls.filter(call => call.startsWith('search')), [lyric ? 'searchLyric:a' : 'searchCover:a'])
+  check('单项补全只写入所选缺失项', [single.lyricApplied.length, single.coverApplied.length], lyric ? [1, 0] : [0, 1])
+}
+const unreadable = await runBatch([makeMusic('a'), makeMusic('b')], {}, { failStateFor: ['a'] })
+check('失败和跳过不能报告为全部齐全', unreadable.summary.none, false)
 
 // 扫描：只处理本地 + 按项判定缺失；文件不存在计 skipped
 const scanMusics = [makeMusic('a'), makeMusic('b'), { ...makeMusic('c'), source: 'online' }, makeMusic('d')]
@@ -439,6 +490,17 @@ const cancelDeps: Record<string, any> = {
 }
 cancelControl.matcher = batch.createBatchMatcher(cancelDeps)
 const cancelSummary = await cancelControl.matcher.run('list-1')
+check('取消后进度保留实际完成数量', [cancelProgress.at(-1).current, cancelProgress.at(-1).total], [1, 2])
+const scanProgress: any[] = []
+const stopScan = batch.createBatchMatcher({
+  ...cancelDeps,
+  onProgress: (item: any) => {
+    scanProgress.push(item)
+    if (item.phase === 'scanning') stopScan.cancel()
+  },
+})
+await stopScan.run('list-1')
+check('扫描中取消保留扫描进度', [scanProgress.at(-1).current, scanProgress.at(-1).total], [1, 2])
 check('取消标记', cancelSummary.canceled, true)
 check('取消后当前歌曲完成、不再开始下一首', { processed: cancelSummary.processed, lyric: cancelSummary.lyric }, { processed: 1, lyric: 1 })
 check('取消后第二首不再查询', cancelCalls, ['search:a'])
@@ -597,7 +659,7 @@ check('纯逻辑默认 200ms 间隔', batchCoreSource.includes('DEFAULT_BATCH_IN
 check('文件状态判定默认跳过解析', batchFileStateSource.includes('shouldParseAudioMetadata'), true)
 
 console.log('\n== 真实本地文件集成（localmusic） ==')
-const localMusicRoot = 'E:\\WorkSpace\\LXMusic\\localmusic'
+const localMusicRoot = fileURLToPath(new URL('../../localmusic/', import.meta.url))
 if (!fs.existsSync(localMusicRoot)) {
   console.log(`  skip 未找到 ${localMusicRoot}，跳过真实文件验证`)
 } else {

@@ -921,7 +921,7 @@
   "batch_match__scan_current": "扫描中 {current}/{total}：{name}",
   "batch_match__matching": "正在补全…",
   "batch_match__match_current": "{current}/{total}：{name}",
-  "batch_match__none": "当前列表没有需要补全的歌曲",
+  "batch_match__none": "所选范围内没有需要补全的歌曲",
   "batch_match__no_local": "当前列表没有本地歌曲",
   "batch_match__cancel": "取消",
   "batch_match__canceled": "已取消，本次已处理 {done} 首",

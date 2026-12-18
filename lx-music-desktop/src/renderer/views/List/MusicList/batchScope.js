@@ -1,16 +1,14 @@
 import path from 'node:path'
-import { defaultList, loveList, userLists, tempList } from '@renderer/store/list/state'
-import { getListMusics } from '@renderer/store/list/action'
 import { isLocalMusicInfo } from '@common/utils/mediaMatch/batch'
-import { getAudioFilesFromFolder } from '../MyList/actions'
+import { getAudioFilesFromFolder } from '@common/utils/audioFolder'
 
-export const collectScope = async({ scope, listId, selected, folder, canceled, onFolderError }) => {
+export const collectScope = async({ scope, listId, selected, folder, canceled, onFolderError }, { getListMusics, getListIds }) => {
   const songs = new Map()
   if (scope === 'folder') {
     const paths = await getAudioFilesFromFolder(folder, canceled, onFolderError)
-    for (const file of paths) songs.set(file, [])
+    for (const file of paths) songs.set(path.normalize(file), [])
   } else {
-    const ids = scope === 'all' ? [defaultList, loveList, tempList, ...userLists].map(list => list.id) : [listId]
+    const ids = scope === 'all' ? getListIds() : [listId]
     for (const id of ids) {
       if (canceled()) break
       const list = scope === 'selected' ? selected : await getListMusics(id)
@@ -25,13 +23,13 @@ export const collectScope = async({ scope, listId, selected, folder, canceled, o
   return songs
 }
 
-export const prepareMatching = async(songs, canceled, progress) => {
+export const prepareMatching = async(songs, canceled, progress, readFiles) => {
   const files = [...songs.keys()]
   const result = []
   for (let i = 0; i < files.length && !canceled(); i += 20) {
     const chunk = files.slice(i, i + 20)
     if (songs.get(chunk[0]).length) result.push(...chunk.map(file => songs.get(file)[0].song))
-    else result.push(...await window.lx.worker.main.createLocalMusicInfos(chunk))
+    else result.push(...await readFiles(chunk))
     progress(Math.min(i + 20, files.length))
   }
   return result

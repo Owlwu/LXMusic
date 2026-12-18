@@ -6,7 +6,7 @@
           <transition :enter-active-class="inClass" :leave-active-class="outClass" @after-enter="$emit('after-enter', $event)" @after-leave="handleAfterLeave">
             <div v-show="showContent" :class="$style.content" :style="contentStyle" @click.stop>
               <header :class="$style.header">
-                <button v-if="closeBtn" type="button" @click="close">
+                <button v-if="closeBtn" type="button" :aria-label="$t('btn_close')" @click.stop="close">
                   <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="100%" viewBox="0 0 212.982 212.982" space="preserve">
                     <use xlink:href="#icon-delete" />
                   </svg>
@@ -268,6 +268,8 @@ export default {
 }
 
 .content {
+  // 弹窗可能覆盖底层工具栏的原生窗口拖动区域。
+  -webkit-app-region: no-drag;
   position: relative;
   border-radius: 4px;
   box-shadow: 0 0 4px rgba(0, 0, 0, .25);
@@ -291,6 +293,9 @@ export default {
   height: 18px;
 
   button {
+    -webkit-app-region: no-drag;
+    width: 30px;
+    height: 100%;
     border: none;
     cursor: pointer;
     padding: 4px 7px;
@@ -301,6 +306,7 @@ export default {
     line-height: 0;
 
     svg {
+      pointer-events: none;
       height: .7em;
     }
 

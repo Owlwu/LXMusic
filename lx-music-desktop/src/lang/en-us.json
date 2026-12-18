@@ -921,7 +921,7 @@
   "batch_match__scan_current": "Scanning {current}/{total}: {name}",
   "batch_match__matching": "Filling…",
   "batch_match__match_current": "{current}/{total}: {name}",
-  "batch_match__none": "No songs in the current list need filling",
+  "batch_match__none": "No songs in the selected scope need filling",
   "batch_match__no_local": "No local songs in the current list",
   "batch_match__cancel": "Cancel",
   "batch_match__canceled": "Canceled, processed {done} songs",

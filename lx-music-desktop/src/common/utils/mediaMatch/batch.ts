@@ -34,6 +34,7 @@ export interface BatchMatchSummary extends Omit<BatchMatchProgress, 'phase' | 'c
 }
 
 export interface BatchMatchDeps {
+  targets?: { lyric: boolean, cover: boolean }
   getListMusics: (listId: string) => Promise<LX.Music.MusicInfo[]>
   getFileState: (filePath: string) => Promise<LX.MediaMatch.FileState | null | undefined>
   searchLyricCandidates: (musicInfo: LX.Music.MusicInfo) => Promise<LX.MediaMatch.LyricsCandidate[]>
@@ -261,6 +262,8 @@ export const createBatchMatcher = (deps: BatchMatchDeps): BatchMatcher => {
     state.running = true
     canceled = false
     const summary = createSummary()
+    let scanned = 0
+    let matching = false
 
     const emitProgress = (phase: BatchMatchPhase, current: number, total: number, name: string) => {
       deps.onProgress?.({
@@ -305,6 +308,7 @@ export const createBatchMatcher = (deps: BatchMatchDeps): BatchMatcher => {
           deps.onError?.(err, 'get_file_state')
           readFailed = true
         }
+        scanned++
         if (readFailed) {
           summary.failed++
           continue
@@ -314,16 +318,17 @@ export const createBatchMatcher = (deps: BatchMatchDeps): BatchMatcher => {
           summary.skipped++
           continue
         }
-        const flags = getMissingFlags(state)
+        const flags = getMissingFlags(state, deps.targets)
         if (flags.missing) tasks.push({ musicInfo, flags })
       }
 
       summary.pending = tasks.length
       if (canceled) summary.canceled = true
-      else if (!tasks.length) summary.none = true
+      else if (!tasks.length && !summary.failed && !summary.skipped) summary.none = true
 
       // 补全阶段：串行逐首处理，取消后不再开始新歌曲（当前歌曲做完再收尾）
       if (!summary.canceled && tasks.length) {
+        matching = true
         for (let index = 0; index < tasks.length; index++) {
           if (canceled) {
             summary.canceled = true
@@ -359,13 +364,13 @@ export const createBatchMatcher = (deps: BatchMatchDeps): BatchMatcher => {
           if (index < tasks.length - 1 && !canceled) await sleep(intervalMs)
         }
         if (canceled) summary.canceled = true
-        if (!summary.processed) summary.none = true
       }
 
       return summary
     } finally {
       state.running = false
-      emitProgress('done', summary.pending, summary.pending, '')
+      if (matching) emitProgress('done', summary.processed, summary.pending, '')
+      else emitProgress('done', scanned, summary.totalLocal, '')
     }
   }
 

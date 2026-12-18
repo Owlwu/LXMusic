@@ -149,13 +149,16 @@ export const shouldParseAudioMetadata = (hasSidecarLyric: boolean, hasSidecarCov
 /**
  * 缺失判定真值表：内嵌或独立文件任一存在即不算缺失；空文件已在上游按不存在处理
  */
-export const getMissingFlags = (state: Pick<LX.MediaMatch.FileState, 'hasEmbeddedLyric' | 'hasSidecarLyric' | 'hasEmbeddedCover' | 'hasSidecarCover'> | null | undefined): MissingFlags => {
-  const hasLyric = !!state?.hasEmbeddedLyric || !!state?.hasSidecarLyric
-  const hasCover = !!state?.hasEmbeddedCover || !!state?.hasSidecarCover
+export const getMissingFlags = (
+  state: Pick<LX.MediaMatch.FileState, 'hasEmbeddedLyric' | 'hasSidecarLyric' | 'hasEmbeddedCover' | 'hasSidecarCover'> | null | undefined,
+  targets = { lyric: true, cover: true },
+): MissingFlags => {
+  const missingLyric = targets.lyric && !state?.hasEmbeddedLyric && !state?.hasSidecarLyric
+  const missingCover = targets.cover && !state?.hasEmbeddedCover && !state?.hasSidecarCover
   return {
-    missingLyric: !hasLyric,
-    missingCover: !hasCover,
-    missing: !hasLyric || !hasCover,
+    missingLyric,
+    missingCover,
+    missing: missingLyric || missingCover,
   }
 }
 

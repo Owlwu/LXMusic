@@ -160,6 +160,9 @@ body {
 }
 #root.show-modal > .view-container {
   opacity: .9;
+  #toolbar {
+    -webkit-app-region: no-drag;
+  }
 }
 #view.show-modal > .view-container {
   opacity: .2;

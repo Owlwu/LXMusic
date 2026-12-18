@@ -868,7 +868,7 @@
   "batch_match__scan_current": "검사 중 {current}/{total}: {name}",
   "batch_match__matching": "채우는 중…",
   "batch_match__match_current": "{current}/{total}: {name}",
-  "batch_match__none": "현재 목록에 채울 곡이 없습니다",
+  "batch_match__none": "선택한 범위에 채울 곡이 없습니다",
   "batch_match__no_local": "현재 목록에 로컬 곡이 없습니다",
   "batch_match__cancel": "취소",
   "batch_match__canceled": "취소됨, 이번에 {done}곡 처리",
