@@ -2,6 +2,11 @@ import { AppState, NativeEventEmitter, NativeModules } from 'react-native'
 
 const { UtilsModule } = NativeModules
 
+export const openMusicStage: (root: string, path: string) => Promise<string> = UtilsModule.openMusicStage
+export const appendMusicStage: (id: string, data: string, offset: number) => Promise<void> = UtilsModule.appendMusicStage
+export const commitMusicStage: (id: string, size: number, digest: string, targetDigest: string) => Promise<void> = UtilsModule.commitMusicStage
+export const discardMusicStage: (id: string) => Promise<void> = UtilsModule.discardMusicStage
+
 export const readMusicFileSlice = UtilsModule.readMusicFileSlice as
   ((path: string, offset: number, length: number) => Promise<string>) | undefined
 

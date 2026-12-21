@@ -25,7 +25,7 @@ import {
   type FileIndex,
   type PlanGroups,
   type ScanEntry,
-} from '../src/main/modules/sync/musicFile/diff.ts'
+} from '../../packages/sync-core/diff.ts'
 
 let failed = 0
 let passed = 0

@@ -6,6 +6,10 @@
  *
  * 运行：node tests/music-file-fs.test.ts
  */
+import ts from 'typescript'
+import { transferFile } from '../src/main/modules/sync/musicFile/transfer.ts'
+import * as repairChecks from '../src/main/modules/sync/musicFile/repairChecks.ts'
+import * as executor from '../src/main/modules/sync/musicFile/executor.ts'
 import { createHash } from 'node:crypto'
 import { checkRepairs, checkSelection, transferChecked } from '../src/main/modules/sync/musicFile/repairChecks.ts'
 import fs from 'node:fs'
@@ -39,15 +43,16 @@ const checkThrows = async(name: string, fn: () => Promise<unknown>) => {
   }
 }
 
-const diffSource = new URL('../src/main/modules/sync/musicFile/diff.ts', import.meta.url)
+const diffSource = new URL('../../packages/sync-core/diff.ts', import.meta.url)
 const localFsSource = new URL('../src/main/modules/sync/musicFile/localFs.ts', import.meta.url)
-const mobileDiffSource = new URL('../../lx-music-mobile/src/plugins/sync/client/modules/musicFile/diff.ts', import.meta.url)
 
 /** 把被测模块复制到临时目录，仅把无扩展名的相对导入补成 `.ts` 以便 node 直接运行 */
 const stageModules = () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lx-music-file-sync-'))
   fs.copyFileSync(diffSource, path.join(dir, 'diff.ts'))
+  fs.copyFileSync(new URL('receiver.ts', diffSource), path.join(dir, 'receiver.ts'))
   const localFsCode = fs.readFileSync(localFsSource, 'utf-8')
+    .replace(/from '[^']+sync-core\/receiver'/, "from './receiver.ts'")
     .replace("from './diff'", "from './diff.ts'")
     .replace("from './logger'", "from './logger.ts'")
   fs.writeFileSync(path.join(dir, 'localFs.ts'), localFsCode)
@@ -63,13 +68,6 @@ const stageModules = () => {
 const moduleDir = stageModules()
 const localFs = await import(pathToFileURL(path.join(moduleDir, 'localFs.ts')).href)
 const diff = await import(pathToFileURL(path.join(moduleDir, 'diff.ts')).href)
-
-console.log('\n== 两端共享同一份纯逻辑 ==')
-check(
-  'Android 端 diff.ts 与 PC 端完全一致',
-  fs.readFileSync(mobileDiffSource, 'utf-8') === fs.readFileSync(diffSource, 'utf-8'),
-  true,
-)
 
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'lx-music-file-sync-roots-'))
 const rootA = path.join(workspace, 'pc')
@@ -391,6 +389,9 @@ console.log('\n== 标签修复：首尾采样相同、文件中间不同 ==')
   await checkThrows('切换设备后禁止沿用旧选择', async() => checkSelection(preview, { ...preview, key: { ...key, pairId: 'b' } }, actions))
   const unsupported = await checkRepairs(key, local, { ...remote, repairDigestSupport: undefined }, [journal],
     readPC, async() => { throw Error('不应调用旧端') }, () => false)
+  const skipped = await checkRepairs(key, local, remote, [journal],
+    async() => { throw Error('不应读取 PC') }, async() => { throw Error('不应读取手机') }, () => false, new Set())
+  check('执行时不重复读未选中的历史修复', skipped.snapshots.size, 0)
   check('旧端回退并提示', [unsupported.unsupported, unsupported.results.size], [1, 0])
   await checkThrows('拒绝无效摘要', async() => checkRepairs(key, local, remote, [journal], readPC, async() => 'x', () => false))
   await checkThrows('中止摘要核对', async() => checkRepairs(key, local, remote, [journal], readPC, readPhone, () => true))
@@ -420,6 +421,107 @@ console.log('\n== 标签修复：首尾采样相同、文件中间不同 ==')
   const missing = { ...remote, files: [] }
   const absent = await checkRepairs(key, local, missing, [journal], readPC, readPhone, () => false)
   check('对端缺失时保留原删除判定', diff.buildPlan(local, missing, [rel], absent.results).remoteDeleted[0].path, rel)
+}
+
+// 生产发送循环 + 真实磁盘接收端，验证最后一次替换前不触碰旧文件。
+{
+  const name = 'staged.flac'
+  const file = path.join(rootA, name)
+  const original = Buffer.alloc(4096, 1)
+  const payload = Buffer.alloc(1540, 2)
+  const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex')
+  const meta = { id: 'one', root: rootA, size: payload.length }
+  const chunk = payload.subarray(0, 512).toString('base64')
+  const clean = () => fs.readdirSync(rootA).every(item => !item.endsWith('.part'))
+  const intact = () => fs.readFileSync(file).equals(original)
+  fs.writeFileSync(file, original)
+  for (const offset of [0, 128, 1024]) {
+    await localFs.writeFileChunk(rootA, name, 0, chunk, false, meta)
+    check('首片后原文件仍完整', intact(), true)
+    await checkThrows('拒绝重复、重叠或跳片 ' + offset, () => localFs.writeFileChunk(rootA, name, offset, chunk, false, meta))
+    check('清理错误分片', clean() && intact(), true)
+  }
+  const job = {
+    size: payload.length, root: rootA, chunkSize: 512, isCancelled: () => false, onBytes() {},
+    read: async(offset: number, length: number) => ({
+      data: payload.subarray(offset, offset + length).toString('base64'), eof: offset + length === payload.length,
+    }),
+    write: async(offset: number, data: string, last: boolean, info: object) =>
+      localFs.writeFileChunk(rootA, name, offset, data, last, info),
+  }
+  let cancelled = false
+  for (const [title, changes] of [
+    ['源文件被修改', { sourceDigest: sha(original) }],
+    ['旧目标已变化', { targetDigest: sha(payload) }],
+    ['写入数据损坏', { write: async(offset, data, last, info) => job.write(offset, offset ? data : Buffer.alloc(512).toString('base64'), last, info) }],
+    ['中途断线', { read: async(offset, length) => { if (offset) throw Error('offline'); return job.read(offset, length) } }],
+    ['取消', { isCancelled: () => cancelled, onBytes() { cancelled = true } }],
+    ['提前结束', { read: async() => ({ data: chunk, eof: true }) }],
+    ['空分片', { read: async() => ({ data: '', eof: false }) }],
+  ]) {
+    await checkThrows(title, async() => transferFile({ ...job, ...changes }))
+    check(title + '未覆盖原文件且无残留', intact() && clean(), true)
+  }
+  await transferFile({ ...job, targetDigest: sha(original), sourceDigest: sha(payload) })
+  check('重试后完整提交', fs.readFileSync(file).equals(payload) && clean(), true)
+  await transferFile({ ...job, size: 0, read: async() => ({ data: '', eof: true }) })
+  check('空文件显式完成', fs.statSync(file).size, 0)
+}
+
+// 用两份真实目录跑桌面发起端、移动端 RPC 处理器及其 service，只替换 RN 文件系统和网络。
+{
+  const pc = fs.mkdtempSync(path.join(workspace, 'pc-'))
+  const phone = fs.mkdtempSync(path.join(workspace, 'phone-'))
+  const song = '专辑/测试 %.flac'
+  const other = 'Android.mp3'
+  writeFile(pc, song, CHUNK * 2 + 31, 3)
+  writeFile(pc, '专辑/测试 %.lrc', 14, 4)
+  writeFile(phone, other, CHUNK + 17, 5)
+  if (process.env.LX_SYNC_SAMPLE) fs.copyFileSync(process.env.LX_SYNC_SAMPLE, path.join(pc, song))
+  const load = (url: URL, imports: Record<string, unknown>) => {
+    const { outputText } = ts.transpileModule(fs.readFileSync(url, 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: false },
+    })
+    const exports: any = {}
+    new Function('require', 'exports', outputText)((name: string) => imports[name], exports)
+    return exports
+  }
+  const mobile = new URL('../../lx-music-mobile/src/plugins/sync/client/modules/musicFile/', import.meta.url)
+  const logger = { default: { info() {}, err() {} } }
+  const remote = load(new URL('service.ts', mobile), {
+    './localFs': { ...localFs, getRootPath: () => phone }, './diff': diff, './logger': logger,
+  })
+  const handler = load(new URL('handler.ts', mobile), { './service': remote }).default
+  const socket = { moduleReadys: { musicFile: true } }
+  const rpc = Object.fromEntries(Object.keys(handler).map(key => [key, async(...args: any[]) =>
+    handler[key](socket, ...JSON.parse(JSON.stringify(args)))]))
+  let legacy = true
+  const mockPeer = { ...rpc, musicFile_get_index: async(scope: string[]) =>
+    ({ ...await rpc.musicFile_get_index(scope), stagedWriteSupport: !legacy }) }
+  const baselines: string[][] = []
+  globalThis.lxDataPath = workspace
+  const main = load(new URL('service.ts', localFsSource), {
+    'node:path': { default: path }, '../../metadataEdit/repair.js': { createRepairStore: () => ({ history: async() => [] }) },
+    '@main/modules/winMain': { sendSyncAction() {} }, './diff': diff, './logger': logger,
+    './localFs': { ...localFs, getRootPath: () => pc, getScope: () => [] },
+    './peer': { getPeerRef: () => ({ peer: mockPeer, pairId: 'phone' }) },
+    './baseline': { loadBaselineState: async() => ({ status: 'missing' }), saveBaseline: async(_, paths) => baselines.push(paths) },
+    './transfer': { transferFile }, './executor': executor, './repairChecks': repairChecks,
+  })
+  const selection = { checked: { ['localAdded:' + song]: true, ['remoteAdded:' + other]: true }, direction: {} }
+  await main.compare()
+  await checkThrows('旧端不支持暂存时上传前拒绝整批', () => main.apply(selection))
+  check('未修改旧端或基线', [fs.existsSync(path.join(phone, song)), baselines.length], [false, 0])
+  legacy = false
+  await main.compare()
+  const result = await main.apply(selection)
+  check('跨端 RPC 双向传输', [result.uploaded, result.downloaded, result.errors], [1, 1, []])
+  for (const rel of [song, '专辑/测试 %.lrc', other]) {
+    check('跨端逐字节比对 ' + rel, fs.readFileSync(path.join(phone, rel)).equals(fs.readFileSync(path.join(pc, rel))), true)
+  }
+  check('提交基线', baselines[0].length, 2)
+  check('重扫没有重复操作', Object.values((await main.compare()).plan).flat().length, 0)
+  await checkThrows('拒绝在已切换的目录删除', () => rpc.musicFile_delete_file(other, false, pc))
 }
 
 fs.rmSync(workspace, { recursive: true, force: true })

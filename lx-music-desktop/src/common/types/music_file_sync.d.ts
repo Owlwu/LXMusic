@@ -57,6 +57,7 @@ declare namespace LX {
          */
         coverSupport?: boolean
         repairDigestSupport?: boolean
+        stagedWriteSupport?: boolean
       }
 
       type FileGroupKey = 'remoteAdded' | 'localAdded' | 'remoteDeleted' | 'localDeleted' | 'conflict'

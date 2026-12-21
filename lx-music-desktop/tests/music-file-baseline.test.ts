@@ -19,7 +19,7 @@ import {
   type ScanEntry,
   type SidecarItem,
   type TransferAction,
-} from '../src/main/modules/sync/musicFile/diff.ts'
+} from '../../packages/sync-core/diff.ts'
 import { runActions } from '../src/main/modules/sync/musicFile/executor.ts'
 
 let failed = 0

@@ -44,6 +44,60 @@ import cn.toside.music.mobile.diagnostics.DiagnosticsLog;
 public class UtilsModule extends ReactContextBaseJavaModule {
   private static final ExecutorService musicFileWorker = Executors.newSingleThreadExecutor();
 
+  private final java.util.Map<String, MusicFileStage> stages = new java.util.HashMap<>();
+
+  @ReactMethod
+  public void openMusicStage(String root, String target, Promise promise) {
+    musicFileWorker.execute(() -> {
+      try {
+        String id = java.util.UUID.randomUUID().toString();
+        stages.put(id, new MusicFileStage(root, target));
+        promise.resolve(id);
+      } catch (Exception e) {
+        promise.reject("E_MUSIC_FILE_OPEN", e);
+      }
+    });
+  }
+
+  @ReactMethod
+  public void appendMusicStage(String id, String data, double offset, Promise promise) {
+    musicFileWorker.execute(() -> {
+      try {
+        stages.get(id).append(Base64.decode(data, Base64.NO_WRAP), (long) offset);
+        promise.resolve(null);
+      } catch (Exception e) {
+        promise.reject("E_MUSIC_FILE_WRITE", e);
+      }
+    });
+  }
+
+  @ReactMethod
+  public void commitMusicStage(String id, double size, String digest, String targetDigest, Promise promise) {
+    musicFileWorker.execute(() -> {
+      try {
+        stages.get(id).commit((long) size, digest, targetDigest,
+            (from, to) -> android.system.Os.rename(from.getPath(), to.getPath()));
+        stages.remove(id);
+        promise.resolve(null);
+      } catch (Exception e) {
+        promise.reject("E_MUSIC_FILE_COMMIT", e);
+      }
+    });
+  }
+
+  @ReactMethod
+  public void discardMusicStage(String id, Promise promise) {
+    musicFileWorker.execute(() -> {
+      try {
+        MusicFileStage stage = stages.remove(id);
+        if (stage != null) stage.discard();
+        promise.resolve(null);
+      } catch (Exception e) {
+        promise.reject("E_MUSIC_FILE_DISCARD", e);
+      }
+    });
+  }
+
   // 使用真实文件名，避免将 #、?、%xx 当作 URI 片段、查询和转义序列。
   @ReactMethod
   public void readMusicFileSlice(String path, double offset, int length, Promise promise) {

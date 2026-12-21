@@ -1,21 +1,16 @@
+import type { MusicFileRPC } from '../../../../packages/sync-core/rpc'
+
 type WarpSyncHandlerActions<Socket, Actions> = {
   [K in keyof Actions]: (...args: [Socket, ...Parameters<Actions[K]>]) => ReturnType<Actions[K]>
 }
 
-declare namespace LX {
-  namespace Sync {
+declare global {
+  namespace LX.Sync {
     /**
      * 本地音乐文件同步：两种角色都暴露同一组方法给对方调用。
      * 传输由用户在任一端手动发起，握手阶段不做任何文件读写。
      */
-    interface MusicFilePeerActions {
-      musicFile_get_root: () => string
-      musicFile_get_index: (scope: string[]) => LX.Sync.MusicFile.FileIndex
-      musicFile_get_digest: (path: string, expectedRoot: string) => string
-      musicFile_read_file: (path: string, offset: number, size: number) => LX.Sync.MusicFile.ReadFileResult
-      musicFile_write_file: (path: string, offset: number, data: string, isLast: boolean) => void
-      musicFile_delete_file: (path: string, withLyric: boolean) => void
-    }
+    type MusicFilePeerActions = MusicFileRPC<LX.Sync.MusicFile.FileIndex, LX.Sync.MusicFile.ReadFileResult>
 
     type ServerSyncActions = WarpPromiseRecord<{
       onFeatureChanged: (feature: EnabledFeatures) => void

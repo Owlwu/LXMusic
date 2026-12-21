@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto'
+import { createReceiver, type WriteMeta } from '../../../../../../packages/sync-core/receiver'
+import { createHash, randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
@@ -265,7 +266,7 @@ export const readFileChunk = async(root: string, relPath: string, offset: number
     const start = Math.max(0, Math.min(offset, stat.size))
     const length = Math.max(0, Math.min(size, stat.size - start))
     const buffer = Buffer.alloc(length)
-    if (length > 0) await handle.read(buffer, 0, length, start)
+    if (length > 0 && (await handle.read(buffer, 0, length, start)).bytesRead !== length) throw new Error('源文件读取不完整')
     log.info('read', `ok relPath=${relPath} absPath=${absPath} offset=${start} length=${length} total=${stat.size} eof=${start + length >= stat.size}`)
     return { data: buffer.toString('base64'), eof: start + length >= stat.size }
   } catch (err: any) {
@@ -276,31 +277,59 @@ export const readFileChunk = async(root: string, relPath: string, offset: number
   }
 }
 
-/**
- * 写入一个 base64 分片：offset 为 0 时重建文件，之后顺序追加。
- *
- * 单个路径名上限 255 字节（UTF-8），日文/中文长标题很容易超过，
- * 直写会抛 ENAMETOOLONG 让整个文件同步失败。因此落盘时统一压限：
- * 名字取自原始全名的短哈希，所以同名文件在任何一次同步里都得到同一个名字。
- */
-export const writeFileChunk = async(root: string, relPath: string, offset: number, data: string, isLast: boolean) => {
-  const outRelPath = shortenRelPath(canonicalizeRelPath(relPath))
-  const absPath = await resolveDiskPath(root, outRelPath)
-  const buffer = Buffer.from(data, 'base64')
-  try {
-    if (offset === 0) {
-      await fsp.mkdir(path.dirname(absPath), { recursive: true })
-      await fsp.writeFile(absPath, buffer)
-      log.info('write', `create relPath=${outRelPath} bytes=${buffer.length} isLast=${isLast}`)
-      return
-    }
-    await fsp.appendFile(absPath, buffer)
-    log.info('write', `append relPath=${outRelPath} offset=${offset} bytes=${buffer.length} isLast=${isLast}`)
-  } catch (err: any) {
-    log.err('write', `failed: offset=${offset} ${await describeReadFailure(absPath, root, outRelPath)} err=${err?.message ?? err}`)
-    throw err
+const stamp = async(target: string) => {
+  const info = await fsp.lstat(target).catch((err: NodeJS.ErrnoException) => {
+    if (err.code !== 'ENOENT') throw err
+  })
+  if (!info) return null
+  if (!info.isFile()) throw new Error('目标不是普通文件')
+  return [info.dev, info.ino, info.size, info.ctimeMs, info.mtimeMs].join(':')
+}
+
+const digestFile = async(file: string) => {
+  const digest = createHash('sha256')
+  for await (const chunk of fs.createReadStream(file)) digest.update(chunk)
+  return digest.digest('hex')
+}
+
+const receive = createReceiver(async(target, root) => {
+  const dir = path.dirname(target)
+  await fsp.mkdir(dir, { recursive: true })
+  const relative = path.relative(await fsp.realpath(root), await fsp.realpath(dir))
+  if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('超出同步目录')
+  const initial = await stamp(target)
+  const temp = path.join(dir, '.lx-sync-' + randomUUID() + '.part')
+  const file = await fsp.open(temp, 'wx')
+  return {
+    async append(data) {
+      await file.writeFile(Buffer.from(data, 'base64'))
+    },
+    async commit(size, digest, targetDigest) {
+      await file.sync()
+      await file.close()
+      if ((await fsp.stat(temp)).size !== size || (digest && await digestFile(temp) !== digest)) {
+        throw new Error('临时文件校验失败，未替换原文件')
+      }
+      if ((targetDigest !== undefined && await digestFile(target) !== targetDigest) || await stamp(target) !== initial) {
+        throw new Error('接收期间目标文件变化，请重新比较')
+      }
+      await fsp.rename(temp, target)
+      dirNameCache.delete(dir)
+    },
+    async discard() {
+      try { await file.close() } finally { await fsp.unlink(temp) }
+    },
   }
-  void isLast
+})
+
+const localWriter = {}
+
+export const writeFileChunk = async(root: string, relPath: string, offset: number, data: string, isLast: boolean,
+  meta?: WriteMeta, owner: object = localWriter) => {
+  if (!root) throw new Error('请设置同步目录')
+  assertSafeRelPath(relPath)
+  const target = await resolveDiskPath(root, shortenRelPath(canonicalizeRelPath(relPath)))
+  await receive(owner, root, target, offset, data, isLast, meta)
 }
 
 /**

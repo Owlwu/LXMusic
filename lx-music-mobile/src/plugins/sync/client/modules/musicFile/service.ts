@@ -1,4 +1,4 @@
-import { normalizeScope } from './diff'
+import { normalizeScope, type WriteMeta } from './diff'
 import * as localFs from './localFs'
 import log from './logger'
 
@@ -18,7 +18,7 @@ export const getIndex = async(scope: string[]) => {
   const root = localFs.getRootPath()
   log.info('rpc', `getIndex called by peer localRoot=${root} scope=${JSON.stringify(scope ?? [])}`)
   const index = await localFs.scanIndex(root, normalizeScope(scope ?? []))
-  return { ...index, repairDigestSupport: true }
+  return { ...index, repairDigestSupport: true, stagedWriteSupport: true }
 }
 
 /** 仅在协商支持后按相对路径核对修复文件，拒绝跨根目录请求。 */
@@ -29,20 +29,23 @@ export const getDigest = async(relPath: string, expectedRoot: string) => {
 }
 
 /** 协议：按偏移读取原文件，无需缓存整份音频。 */
-export const readChunk = async(relPath: string, offset: number, size: number) => {
+export const readChunk = async(relPath: string, offset: number, size: number, expectedRoot?: string) => {
   const root = localFs.getRootPath()
+  if (!root || (expectedRoot && root !== expectedRoot)) throw new Error('同步目录已变化，请重新扫描')
   log.info('rpc', `readChunk called by peer relPath=${relPath} offset=${offset} size=${size} localRoot=${root}`)
   return localFs.readFileChunk(root, relPath, offset, size)
 }
 
 /** 协议：写入本机文件分片 */
-export const writeChunk = async(relPath: string, offset: number, data: string, isLast: boolean) => {
+export const writeChunk = async(relPath: string, offset: number, data: string, isLast: boolean, meta: WriteMeta | undefined, owner: object) => {
   log.info('rpc', `writeChunk called by peer relPath=${relPath} offset=${offset} isLast=${isLast} localRoot=${localFs.getRootPath()}`)
-  await localFs.writeFileChunk(localFs.getRootPath(), relPath, offset, data, isLast)
+  await localFs.writeFileChunk(localFs.getRootPath(), relPath, offset, data, isLast, meta, owner)
 }
 
 /** 协议：删除本机文件 */
-export const removeFile = async(relPath: string, withLyric: boolean) => {
+export const removeFile = async(relPath: string, withLyric: boolean, expectedRoot?: string) => {
+  const root = localFs.getRootPath()
+  if (!root || (expectedRoot && root !== expectedRoot)) throw new Error('同步目录已变化，请重新扫描')
   log.info('rpc', `deleteFile called by peer relPath=${relPath} withLyric=${withLyric} localRoot=${localFs.getRootPath()}`)
-  await localFs.deleteFileWithLyric(localFs.getRootPath(), relPath, withLyric)
+  await localFs.deleteFileWithLyric(root, relPath, withLyric)
 }

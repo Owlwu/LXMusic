@@ -1,3 +1,4 @@
+import { createReceiver, type WriteMeta } from '../../../../../../../packages/sync-core/receiver'
 import {
   assertSafeRelPath,
   buildIndex,
@@ -15,18 +16,15 @@ import {
   type ScanEntry,
 } from './diff'
 import {
-  appendFile,
   existsFile,
   hash,
-  mkdir,
   readDir,
   readFileSlice,
   stat,
   unlink,
-  writeFile,
 } from '@/utils/fs'
 import settingState from '@/store/setting/state'
-import { readMusicFileSignatures } from '@/utils/nativeModules/utils'
+import { appendMusicStage, commitMusicStage, discardMusicStage, openMusicStage, readMusicFileSignatures } from '@/utils/nativeModules/utils'
 import log from './logger'
 
 /** 递归扫描的最大深度，防止异常目录结构导致栈溢出 */
@@ -262,43 +260,26 @@ export const readFileChunk = async(root: string, relPath: string, offset: number
   return { data, eof: start + length >= total }
 }
 
-/**
- * 写入一个 base64 分片：offset 为 0 时重建文件，之后顺序追加。
- *
- * Android 的单个路径名上限是 255 字节（UTF-8），日文/中文长标题很容易超过，
- * 直接写入会抛 ENAMETOOLONG 让整个文件同步失败。因此落盘时统一压限：
- * 名字取自原始全名的短哈希，所以同名文件在任何一次同步里都得到同一个名字。
- */
-export const writeFileChunk = async(root: string, relPath: string, offset: number, data: string, isLast: boolean) => {
-  const outRelPath = shortenRelPath(canonicalizeRelPath(relPath))
-  const absPath = await resolveDiskPath(root, outRelPath)
-  if (offset === 0) {
-    const index = absPath.lastIndexOf('/')
-    if (index > 0) {
-      const dir = absPath.substring(0, index)
-      try {
-        if (!await existsFile(dir)) await mkdir(dir)
-      } catch (err: any) {
-        log.err('write', `mkdir failed dir=${dir} relPath=${outRelPath} err=${err?.message ?? err}`)
-        throw err
-      }
-    }
-    try {
-      await writeFile(absPath, data, 'base64')
-    } catch (err: any) {
-      log.err('write', `writeFile failed: ${await describeReadFailure(absPath, root, outRelPath)} err=${err?.message ?? err}`)
-      throw err
-    }
-    log.info('write', `create relPath=${outRelPath} bytes=${data.length} isLast=${isLast}`)
-    return
+const receive = createReceiver(async(target, root) => {
+  const id = await openMusicStage(root, target)
+  return {
+    append: async(data, offset) => appendMusicStage(id, data, offset),
+    async commit(size, digest, targetDigest) {
+      await commitMusicStage(id, size, digest ?? '', targetDigest ?? '')
+      dirNameCache.delete(target.substring(0, target.lastIndexOf('/')))
+    },
+    discard: async() => discardMusicStage(id),
   }
-  try {
-    await appendFile(absPath, data, 'base64')
-  } catch (err: any) {
-    log.err('write', `appendFile failed: offset=${offset} ${await describeReadFailure(absPath, root, outRelPath)} err=${err?.message ?? err}`)
-    throw err
-  }
-  log.info('write', `append relPath=${outRelPath} offset=${offset} bytes=${data.length} isLast=${isLast}`)
+})
+
+const localWriter = {}
+
+export const writeFileChunk = async(root: string, relPath: string, offset: number, data: string, isLast: boolean,
+  meta?: WriteMeta, owner: object = localWriter) => {
+  if (!root) throw new Error('请设置同步目录')
+  assertSafeRelPath(relPath)
+  const target = await resolveDiskPath(root, shortenRelPath(canonicalizeRelPath(relPath)))
+  await receive(owner, root, target, offset, data, isLast, meta)
 }
 
 /**

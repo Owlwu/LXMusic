@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildSignature, getSignatureRanges } from '../src/plugins/sync/client/modules/musicFile/diff.ts'
+import { buildSignature, getSignatureRanges } from '../../packages/sync-core/diff.ts'
 
 if (spawnSync('javac', ['-version']).error?.code === 'ENOENT') {
   console.log('SKIP: native signature parity needs a JDK')

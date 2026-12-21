@@ -13,8 +13,8 @@ export class CancelledError extends Error {
 export interface ActionOps {
   /** 一个动作要处理的路径：音频 + 伴生歌词/封面（由调用方传入，保持本模块无运行时依赖） */
   targetsOf: (action: TransferAction) => string[]
-  download: (relPath: string, onBytes: (bytes: number) => void) => Promise<void>
-  upload: (relPath: string, onBytes: (bytes: number) => void) => Promise<void>
+  download: (relPath: string, onBytes: (bytes: number) => void, size: number) => Promise<void>
+  upload: (relPath: string, onBytes: (bytes: number) => void, size: number) => Promise<void>
   deleteLocal: (relPath: string) => Promise<void>
   deleteRemote: (relPath: string) => Promise<void>
   isCancelled: () => boolean
@@ -56,12 +56,15 @@ export const runActions = async(actions: readonly TransferAction[], ops: ActionO
           result.cancelled = true
           return result
         }
+        const size = 'size' in action && action.path === target
+          ? action.size
+          : action.sidecars.find(item => item.path === target)?.size ?? 0
         switch (action.kind) {
           case 'download':
-            await ops.download(target, (bytes) => ops.onBytes?.(bytes))
+            await ops.download(target, (bytes) => ops.onBytes?.(bytes), size)
             break
           case 'upload':
-            await ops.upload(target, (bytes) => ops.onBytes?.(bytes))
+            await ops.upload(target, (bytes) => ops.onBytes?.(bytes), size)
             break
           case 'delete_local':
             await ops.deleteLocal(target)

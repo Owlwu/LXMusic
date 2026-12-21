@@ -60,7 +60,7 @@
     "build:main": "cross-env NODE_ENV=production webpack --config build-config/main/webpack.config.prod.js --progress",
     "build:renderer": "cross-env NODE_ENV=production webpack --config build-config/renderer/webpack.config.prod.js --progress",
     "build:renderer-lyric": "cross-env NODE_ENV=production webpack --config build-config/renderer-lyric/webpack.config.prod.js --progress",
-    "lint": "eslint --ext .ts,.js,.vue -f node_modules/eslint-formatter-friendly src",
+    "lint": "eslint --ext .ts,.js,.vue -f node_modules/eslint-formatter-friendly src && eslint --config .eslintrc.cjs --resolve-plugins-relative-to . --ext .ts ../packages/sync-core",
     "lint:fix": "eslint --ext .ts,.js,.vue -f node_modules/eslint-formatter-friendly --fix src",
     "test": "node tests/run-all.mjs",
     "postinstall": "node build-config/postinstall.js",

@@ -7,7 +7,9 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config')
  * @type {import('metro-config').MetroConfig}
  */
 const config = {
+  watchFolders: [require('path').resolve(__dirname, '../packages/sync-core')],
   resolver: {
+    nodeModulesPaths: [require('path').resolve(__dirname, 'node_modules')],
     extraNodeModules: {
       // crypto: require.resolve('react-native-quick-crypto'),
       // stream: require.resolve('stream-browserify'),

@@ -1,14 +1,7 @@
 import { getSocket } from '../client/client'
 
 /** 本地音乐文件同步只需要这几个远端方法，两种角色的 socket.remote 都具备 */
-export interface MusicFilePeer {
-  musicFile_get_root: () => Promise<string>
-  musicFile_get_index: (scope: string[]) => Promise<LX.Sync.MusicFile.FileIndex>
-  musicFile_get_digest: (path: string, expectedRoot: string) => Promise<string>
-  musicFile_read_file: (path: string, offset: number, size: number) => Promise<LX.Sync.MusicFile.ReadFileResult>
-  musicFile_write_file: (path: string, offset: number, data: string, isLast: boolean) => Promise<void>
-  musicFile_delete_file: (path: string, withLyric: boolean) => Promise<void>
-}
+export type MusicFilePeer = WarpPromiseRecord<LX.Sync.MusicFilePeerActions>
 
 interface ReadyClientSocket {
   moduleReadys?: { musicFile?: boolean }

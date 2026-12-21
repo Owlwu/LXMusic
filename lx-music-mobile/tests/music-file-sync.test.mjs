@@ -3,7 +3,7 @@
  *
  * 运行：node tests/music-file-sync.test.mjs
  *
- * `diff.ts` 与桌面端逐字节镜像（桌面 `tests/music-file-fs.test.ts` 有字节一致断言），
+ * `diff.ts` 与桌面端共用同一份实现，
  * 本测试直接 import 真实源码，覆盖：
  * - 封面索引：`.jpg/.png` 小写、jpg 优先、png 回退、`.JPG` 不参与、孤立刻面忽略；
  * - `FileIndex.coverSupport`：buildIndex 不伪造、localFs.scanIndex 标记 true；
@@ -31,7 +31,7 @@ import {
   isCoverFileName,
   isSafeRelPath,
   planSelectionKey,
-} from '../src/plugins/sync/client/modules/musicFile/diff.ts'
+} from '../../packages/sync-core/diff.ts'
 
 let passed = 0
 let failed = 0
@@ -351,8 +351,9 @@ const copyWithRules = (relPath, destName, rules = []) => {
   fs.writeFileSync(path.join(moduleDir, destName), code, 'utf8')
 }
 
-copyWithRules('plugins/sync/client/modules/musicFile/diff.ts', 'diff.ts')
+for (const file of ['diff.ts', 'receiver.ts']) copyWithRules('../../packages/sync-core/' + file, file)
 copyWithRules('plugins/sync/client/modules/musicFile/localFs.ts', 'localFs.ts', [
+  [/from '[^']+sync-core\/receiver'/, "from './receiver.ts'"],
   [/from '\.\/diff'/g, "from './diff.ts'"],
   [/@\/utils\/fs/g, './fs.ts'],
   [/@\/utils\/nativeModules\/utils/g, './native.ts'],
@@ -361,6 +362,10 @@ copyWithRules('plugins/sync/client/modules/musicFile/localFs.ts', 'localFs.ts', 
 ])
 
 fs.writeFileSync(path.join(moduleDir, 'native.ts'), `
+export const openMusicStage = async (root, target) => target
+export const appendMusicStage = async (target, data, offset) => globalThis.__written.push([target, offset])
+export const commitMusicStage = async (target, size) => globalThis.__committed = [target, size]
+export const discardMusicStage = async () => { globalThis.__discarded = true }
 export let readMusicFileSignatures
 export const install = fn => { readMusicFileSignatures = fn }
 `, 'utf8')
@@ -516,7 +521,11 @@ check('分片读取使用真实文件名', (await localFs.readFileChunk('/unicod
 globalThis.__written = []
 await localFs.writeFileChunk('/unicode', rel + '.mp3', 0, 'AQI=', false)
 await localFs.writeFileChunk('/unicode', rel + '.mp3', 2, 'Aw==', true)
-check('分片续写使用同一真实路径', globalThis.__written, Array(2).fill(diskDir + '/' + diskStem + '.mp3'))
+check('分片续写使用同一真实路径', globalThis.__written, [0, 2].map(offset => [diskDir + '/' + diskStem + '.mp3', offset]))
+check('末片提交到真实路径', globalThis.__committed, [diskDir + '/' + diskStem + '.mp3', 3])
+await localFs.writeFileChunk('/unicode', rel + '.mp3', 0, 'AQI=', false)
+await localFs.writeFileChunk('/unicode', rel + '.mp3', 1, 'Aw==', true).then(
+  () => check('拒绝重叠', false, true), () => check('重叠清理临时文件', globalThis.__discarded, true))
 await localFs.deleteFileWithLyric('/unicode', album + '/!.mp3', false)
 await localFs.deleteFileWithLyric('/unicode', rel + '.mp3', true)
 let refused = false

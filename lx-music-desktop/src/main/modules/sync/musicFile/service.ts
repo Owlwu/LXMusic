@@ -1,3 +1,4 @@
+import { transferFile } from './transfer'
 import path from 'node:path'
 import { createRepairStore } from '../../metadataEdit/repair.js'
 import { checkRepairs, checkSelection, transferChecked, type RepairPreview } from './repairChecks'
@@ -14,6 +15,7 @@ import {
   type BaselineKey,
   type FileIndex,
   type TransferAction,
+  type WriteMeta,
 } from './diff'
 import * as localFs from './localFs'
 import { backupBaselineFile, loadBaselineState, saveBaseline } from './baseline'
@@ -120,12 +122,12 @@ const scanBoth = async(peer: MusicFilePeer, root: string, scope: string[]) => {
 
 let lastPreview: RepairPreview | null = null
 
-const inspectRepairs = async(peer: MusicFilePeer, key: BaselineKey, local: FileIndex, remote: FileIndex) => {
-  const records = await createRepairStore(path.join(global.lxDataPath, 'tag-repairs')).history()
+const inspectRepairs = async(peer: MusicFilePeer, key: BaselineKey, local: FileIndex, remote: FileIndex, selected?: Set<string>) => {
+  const records = selected?.size === 0 ? [] : await createRepairStore(path.join(global.lxDataPath, 'tag-repairs')).history()
   return checkRepairs(key, local, remote, records,
     async file => localFs.flacDigest(key.localRoot, file),
     async file => peer.musicFile_get_digest(file, key.remoteRoot),
-    () => cancelled)
+    () => cancelled, selected)
 }
 
 /** 扫描两端并生成变更清单 */
@@ -151,6 +153,7 @@ export const compare = async(): Promise<LX.Sync.MusicFile.CompareResult> => {
       }
     }
     const notices = needsConfirm ? [LEGACY_BASELINE_NOTICE, backupWarning] : []
+    if (!remoteIndex.stagedWriteSupport) notices.push('对端版本较旧，请升级后再上传文件。')
     if (preview.unsupported) notices.push(`对端不支持完整摘要，${preview.unsupported} 首修复相关文件仅按普通规则比较。请更新对端后再核对。`)
     const notice = notices.filter(Boolean).join(' ') || undefined
     log.info('compare', `plan ${JSON.stringify(Object.fromEntries(Object.entries(plan).map(([k, v]) => [k, v.length])))} baseline=${baseline.length} localFiles=${localIndex.files.length} remoteFiles=${remoteIndex.files.length}`)
@@ -159,38 +162,6 @@ export const compare = async(): Promise<LX.Sync.MusicFile.CompareResult> => {
     running = false
     updateProgress({ ...createProgress(), stage: 'idle', message: '' })
   }
-}
-
-const transferDownloadFile = async(peer: MusicFilePeer, root: string, relPath: string, onBytes: (bytes: number) => void) => {
-  log.info('transfer', `download start relPath=${relPath} -> localRoot=${root}`)
-  let offset = 0
-  for (;;) {
-    if (cancelled) throw new Error('已取消')
-    const chunk = await peer.musicFile_read_file(relPath, offset, MUSIC_FILE_CHUNK_SIZE)
-    const size = Buffer.from(chunk.data, 'base64').length
-    await localFs.writeFileChunk(root, relPath, offset, chunk.data, chunk.eof)
-    offset += size
-    onBytes(size)
-    if (chunk.eof) break
-    if (size === 0) break
-  }
-  log.info('transfer', `download done relPath=${relPath} bytes=${offset}`)
-}
-
-const transferUploadFile = async(peer: MusicFilePeer, root: string, relPath: string, onBytes: (bytes: number) => void) => {
-  log.info('transfer', `upload start relPath=${relPath} from localRoot=${root}`)
-  let offset = 0
-  for (;;) {
-    if (cancelled) throw new Error('已取消')
-    const chunk = await localFs.readFileChunk(root, relPath, offset, MUSIC_FILE_CHUNK_SIZE)
-    const size = Buffer.from(chunk.data, 'base64').length
-    await peer.musicFile_write_file(relPath, offset, chunk.data, chunk.eof)
-    offset += size
-    onBytes(size)
-    if (chunk.eof) break
-    if (size === 0) break
-  }
-  log.info('transfer', `upload done relPath=${relPath} bytes=${offset}`)
 }
 
 /**
@@ -219,10 +190,17 @@ export const apply = async(selection: LX.Sync.MusicFile.Selection): Promise<LX.S
     log.info('apply', `remote(${describeSide(remoteRoot, scope)}) folders=${remoteIndex.folders.length} files=${remoteIndex.files.length}`)
     const baselineKey = getBaselineKey(root, remoteRoot, pairId)
     const { baseline, pendingMigration } = await loadBaselineFor(localIndex, remoteIndex, baselineKey)
-    const current = await inspectRepairs(peer, baselineKey, localIndex, remoteIndex)
+    // 只有两端都存在的冲突项需要整文件摘要，避免为未勾选的历史修复再次读盘。
+    const selected = new Set(Object.keys(selection.checked)
+      .filter(key => selection.checked[key] && key.startsWith('conflict:'))
+      .map(key => key.slice('conflict:'.length)))
+    const current = await inspectRepairs(peer, baselineKey, localIndex, remoteIndex, selected)
     const plan = buildPlan(localIndex, remoteIndex, baseline, current.results)
     const actions = buildActions(plan, selection.checked, selection.direction)
     checkSelection(lastPreview, current, actions)
+    if (!remoteIndex.stagedWriteSupport && actions.some(action => action.kind === 'upload')) {
+      throw new Error('对端不支持安全接收文件，请先升级对端后再上传')
+    }
     log.info('apply', `actions=${actions.length} ${JSON.stringify(actions.map(a => `${a.kind}:${a.path}+${a.sidecars.length}`).slice(0, 200))}`)
     const totalBytes = sumActionBytes(actions)
 
@@ -238,21 +216,35 @@ export const apply = async(selection: LX.Sync.MusicFile.Selection): Promise<LX.S
       message: '',
     })
 
-    const transfer = async(kind: 'upload' | 'download', relPath: string, onBytes: (bytes: number) => void) =>
-      transferChecked(current, relPath, kind,
+    const transfer = async(kind: 'upload' | 'download', relPath: string, onBytes: (bytes: number) => void, size: number) => {
+      const snapshot = current.snapshots.get(relPath)
+      const upload = kind === 'upload'
+      await transferChecked(current, relPath, kind,
         async() => localFs.flacDigest(root, relPath),
         async() => peer.musicFile_get_digest(relPath, remoteRoot),
-        async() => kind === 'upload'
-          ? transferUploadFile(peer, root, relPath, onBytes)
-          : transferDownloadFile(peer, root, relPath, onBytes))
+        async() => transferFile({
+          root: upload ? remoteRoot : root,
+          size,
+          chunkSize: MUSIC_FILE_CHUNK_SIZE,
+          sourceDigest: upload ? snapshot?.local : snapshot?.remote,
+          targetDigest: upload ? snapshot?.remote : snapshot?.local,
+          isCancelled: () => cancelled || localFs.getRootPath() !== root,
+          onBytes,
+          read: async(offset, length) => upload
+            ? localFs.readFileChunk(root, relPath, offset, length)
+            : peer.musicFile_read_file(relPath, offset, length, remoteRoot),
+          write: async(offset, data, last, meta) => upload
+            ? peer.musicFile_write_file(relPath, offset, data, last, meta)
+            : localFs.writeFileChunk(root, relPath, offset, data, last, meta),
+        }))
+    }
     const run = await runActions(actions, {
       targetsOf: getActionTargets,
-      download: async(relPath, onBytes) => transfer('download', relPath, onBytes),
-      upload: async(relPath, onBytes) => transfer('upload', relPath, onBytes),
+      download: async(relPath, onBytes, size) => transfer('download', relPath, onBytes, size),
+      upload: async(relPath, onBytes, size) => transfer('upload', relPath, onBytes, size),
       deleteLocal: async(relPath) => localFs.deleteFile(root, relPath),
-      // 不改 RPC 签名：对音频与每个伴生文件分别调用 delete_file(path, false)
-      deleteRemote: async(relPath) => peer.musicFile_delete_file(relPath, false),
-      isCancelled: () => cancelled,
+      deleteRemote: async(relPath) => peer.musicFile_delete_file(relPath, false, remoteRoot),
+      isCancelled: () => cancelled || localFs.getRootPath() !== root,
       onActionStart: (action, index) => {
         updateProgress({ actionIndex: index + 1, kind: action.kind, path: action.path, fileBytes: 0 })
       },
@@ -294,6 +286,9 @@ export const apply = async(selection: LX.Sync.MusicFile.Selection): Promise<LX.S
 
     updateProgress({ stage: 'finishing', message: '正在更新同步基线…' })
     const { localIndex: finalLocal, remoteIndex: finalRemote } = await scanBoth(peer, root, scope)
+    if (localFs.getRootPath() !== root || await peer.musicFile_get_root() !== remoteRoot) {
+      throw new Error('同步目录已变化，未更新基线，请重新比较')
+    }
     // 执行完成视为用户已确认迁移结果，清除待确认标记
     await saveBaseline(baselineKey, computeNextBaseline(baseline, run.executed, finalLocal, finalRemote, scope), false)
     log.info('apply', `done downloaded=${result.downloaded} uploaded=${result.uploaded} deletedLocal=${result.deletedLocal} deletedRemote=${result.deletedRemote} errors=${result.errors.length}`)
@@ -327,7 +322,7 @@ export const getIndex = async(scope: string[]) => {
   const root = localFs.getRootPath()
   log.info('rpc', `getIndex called by peer localRoot=${root} scope=${JSON.stringify(scope ?? [])}`)
   const index = await localFs.scanIndex(root, normalizeScope(scope ?? []))
-  return { ...index, repairDigestSupport: true }
+  return { ...index, repairDigestSupport: true, stagedWriteSupport: true }
 }
 
 /** 仅在协商支持后按相对路径核对修复文件，拒绝跨根目录请求。 */
@@ -338,20 +333,24 @@ export const getDigest = async(relPath: string, expectedRoot: string) => {
 }
 
 /** 协议：读取本机文件分片 */
-export const readChunk = async(relPath: string, offset: number, size: number) => {
+export const readChunk = async(relPath: string, offset: number, size: number, expectedRoot?: string) => {
+  const root = localFs.getRootPath()
+  if (!root || (expectedRoot && root !== expectedRoot)) throw new Error('同步目录已变化，请重新扫描')
   // 对端请求读取本机文件：这条日志能直接回答“到底是谁在找哪个文件”
   log.info('rpc', `readChunk called by peer relPath=${relPath} offset=${offset} size=${size} localRoot=${localFs.getRootPath()}`)
-  return localFs.readFileChunk(localFs.getRootPath(), relPath, offset, size)
+  return localFs.readFileChunk(root, relPath, offset, size)
 }
 
 /** 协议：写入本机文件分片 */
-export const writeChunk = async(relPath: string, offset: number, data: string, isLast: boolean) => {
+export const writeChunk = async(relPath: string, offset: number, data: string, isLast: boolean, meta: WriteMeta | undefined, owner: object) => {
   log.info('rpc', `writeChunk called by peer relPath=${relPath} offset=${offset} isLast=${isLast} localRoot=${localFs.getRootPath()}`)
-  return localFs.writeFileChunk(localFs.getRootPath(), relPath, offset, data, isLast)
+  return localFs.writeFileChunk(localFs.getRootPath(), relPath, offset, data, isLast, meta, owner)
 }
 
 /** 协议：删除本机文件 */
-export const removeFile = async(relPath: string, withLyric: boolean) => {
+export const removeFile = async(relPath: string, withLyric: boolean, expectedRoot?: string) => {
+  const root = localFs.getRootPath()
+  if (!root || (expectedRoot && root !== expectedRoot)) throw new Error('同步目录已变化，请重新扫描')
   log.info('rpc', `deleteFile called by peer relPath=${relPath} withLyric=${withLyric} localRoot=${localFs.getRootPath()}`)
-  return localFs.deleteFileWithLyric(localFs.getRootPath(), relPath, withLyric)
+  return localFs.deleteFileWithLyric(root, relPath, withLyric)
 }

@@ -218,6 +218,12 @@ apply from: file("../../node_modules/@react-native-community/cli-platform-androi
  *
  * 这里在调试包构建前检查该文件相对 JS 源码是否过期，过期就打印醒目告警。
  */
+// 共享同步逻辑位于 RN 项目外，变更后也必须重打 JS 包。
+def syncCoreDir = file("../../../packages/sync-core")
+tasks.matching { it.name.startsWith("createBundle") && it.name.endsWith("JsAndAssets") }.configureEach {
+    inputs.dir(syncCoreDir)
+}
+
 def debugJsBundleFile = file("src/main/assets/index.android.bundle")
 
 def newestModifiedTime = { File target ->
@@ -238,7 +244,7 @@ tasks.register("checkDebugJsBundleFreshness") {
         }
         def jsRoot = rootProject.projectDir.parentFile
         long newestSource = 0L
-        [new File(jsRoot, "src"), new File(jsRoot, "index.js"), new File(jsRoot, "package.json"), new File(jsRoot, "babel.config.js")].each { f ->
+        [syncCoreDir, new File(jsRoot, "src"), new File(jsRoot, "index.js"), new File(jsRoot, "package.json"), new File(jsRoot, "babel.config.js")].each { f ->
             newestSource = Math.max(newestSource, newestModifiedTime(f))
         }
         if (newestSource > debugJsBundleFile.lastModified()) {

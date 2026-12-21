@@ -28,19 +28,19 @@ const handler: LX.Sync.ClientSyncHandlerMusicFilePeerActions<HandlerSocket> = {
     return getDigest(path, expectedRoot)
   },
 
-  async musicFile_read_file(socket, path, offset, size) {
+  async musicFile_read_file(socket, path, offset, size, expectedRoot) {
     assertReady(socket)
-    return readChunk(path, offset, size)
+    return readChunk(path, offset, size, expectedRoot)
   },
 
-  async musicFile_write_file(socket, path, offset, data, isLast) {
+  async musicFile_write_file(socket, path, offset, data, isLast, meta) {
     assertReady(socket)
-    await writeChunk(path, offset, data, isLast)
+    await writeChunk(path, offset, data, isLast, meta, socket)
   },
 
-  async musicFile_delete_file(socket, path, withLyric) {
+  async musicFile_delete_file(socket, path, withLyric, expectedRoot) {
     assertReady(socket)
-    await removeFile(path, withLyric)
+    await removeFile(path, withLyric, expectedRoot)
   },
 }
 
