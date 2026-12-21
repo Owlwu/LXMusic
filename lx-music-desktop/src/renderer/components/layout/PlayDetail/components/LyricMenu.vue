@@ -248,7 +248,7 @@ export default {
       if (source == 'embedded' && !sourceInfo.hasEmbedded) return
       if (source == 'lrc' && !sourceInfo.hasLrc) return
       await setMusicLyricSource(musicInfo, source, playMusicInfo.listId)
-      await refreshPlayLyric(musicInfo)
+      await refreshPlayLyric(musicInfo, source)
       await loadSourceInfo()
     }
 

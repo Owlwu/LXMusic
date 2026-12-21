@@ -41,31 +41,30 @@ export const getLyricInfo = async({ musicInfo, isRefresh }: {
   musicInfo: LX.Music.MusicInfo
   isRefresh?: boolean
 }): Promise<LX.Player.LyricInfo> => {
-  if (!isRefresh) {
-    const [lyricInfo, fileLyric] = await Promise.all([
-      getCachedLyricInfo(musicInfo),
-      window.lx.worker.main.getMusicFileLyric(musicInfo.meta.filePath),
-    ])
-    const preferred = getPreferredLyricSource(musicInfo.meta.lyricSource, appSetting['player.lyricSource'])
-    const actualSource = resolveLyricSource(
-      !!fileLyric?.embedded?.lyric,
-      !!fileLyric?.lrc?.lyric,
-      preferred,
-    )
-    const fileLyricInfo = actualSource === 'lrc'
-      ? fileLyric?.lrc
-      : actualSource === 'embedded' ? fileLyric?.embedded : null
+  // 修改来源、导入或删除歌词后立即读取文件，保留数据库里的手动编辑记录。
+  const [lyricInfo, fileLyric] = await Promise.all([
+    isRefresh ? null : getCachedLyricInfo(musicInfo),
+    window.lx.worker.main.getMusicFileLyric(musicInfo.meta.filePath),
+  ])
+  const preferred = getPreferredLyricSource(musicInfo.meta.lyricSource, appSetting['player.lyricSource'])
+  const actualSource = resolveLyricSource(
+    !!fileLyric?.embedded?.lyric,
+    !!fileLyric?.lrc?.lyric,
+    preferred,
+  )
+  const fileLyricInfo = actualSource === 'lrc'
+    ? fileLyric?.lrc
+    : actualSource === 'embedded' ? fileLyric?.embedded : null
 
-    // 只有用户手动编辑/调过偏移的歌词（DB edited）才优先于文件：
-    // 旧版本遗留的 raw 歌词缓存不能盖住新写入的 .lrc，否则在线匹配「应用」后看不到任何变化
-    if (lyricInfo?.isEdited && lyricInfo.lyric) {
-      return buildLyricInfo({ ...lyricInfo, rawlrcInfo: fileLyricInfo ?? lyricInfo.rawlrcInfo })
-    }
-
-    if (fileLyricInfo) return buildLyricInfo(fileLyricInfo)
-    // 文件里没有歌词时才退回 DB 缓存（旧版本的 raw 缓存）
-    if (lyricInfo?.lyric) return buildLyricInfo(lyricInfo)
+  // 只有用户手动编辑/调过偏移的歌词（DB edited）才优先于文件：
+  // 旧版本遗留的 raw 歌词缓存不能盖住新写入的 .lrc，否则在线匹配「应用」后看不到任何变化
+  if (lyricInfo?.isEdited && lyricInfo.lyric) {
+    return buildLyricInfo({ ...lyricInfo, rawlrcInfo: fileLyricInfo ?? lyricInfo.rawlrcInfo })
   }
+
+  if (fileLyricInfo) return buildLyricInfo(fileLyricInfo)
+  // 文件里没有歌词时才退回 DB 缓存（旧版本的 raw 缓存）
+  if (lyricInfo?.lyric) return buildLyricInfo(lyricInfo)
 
   return buildLyricInfo({ lyric: '', tlyric: '', rlyric: '', lxlyric: '' })
 }

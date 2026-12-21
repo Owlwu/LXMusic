@@ -13,7 +13,8 @@ import {
   removePlayedList,
 } from '@renderer/store/player/action'
 import { appSetting } from '@renderer/store/setting'
-import { getMusicUrl, getPicPath, getLyricInfo } from '../music/index'
+import { getMusicUrl, getPicPath } from '../music/index'
+import { refreshPlayLyric } from '../music/lyricSource'
 import { filterList } from './utils'
 
 import { getRandom } from '@renderer/utils/index'
@@ -118,17 +119,7 @@ const handleRestorePlay = async(restorePlayInfo: LX.Player.SavedPlayInfo) => {
     window.app_event.picUpdated()
   }).catch(_ => _)
 
-  void getLyricInfo({ musicInfo }).then((lyricInfo) => {
-    if (musicInfo.id != playMusicInfo.musicInfo?.id) return
-    setMusicInfo({
-      lrc: lyricInfo.lyric,
-      tlrc: lyricInfo.tlyric,
-      lxlrc: lyricInfo.lxlyric,
-      rlrc: lyricInfo.rlyric,
-      rawlrc: lyricInfo.rawlrcInfo.lyric,
-    })
-    window.app_event.lyricUpdated()
-  }).catch((err) => {
+  void refreshPlayLyric().catch((err) => {
     console.log(err)
     if (musicInfo.id != playMusicInfo.musicInfo?.id) return
     setAllStatus(window.i18n.t('lyric__load_error'))
@@ -169,17 +160,7 @@ const handlePlay = () => {
     window.app_event.picUpdated()
   }).catch(_ => _)
 
-  void getLyricInfo({ musicInfo }).then((lyricInfo) => {
-    if (musicInfo.id != playMusicInfo.musicInfo?.id) return
-    setMusicInfo({
-      lrc: lyricInfo.lyric,
-      tlrc: lyricInfo.tlyric,
-      lxlrc: lyricInfo.lxlyric,
-      rlrc: lyricInfo.rlyric,
-      rawlrc: lyricInfo.rawlrcInfo.lyric,
-    })
-    window.app_event.lyricUpdated()
-  }).catch((err) => {
+  void refreshPlayLyric().catch((err) => {
     console.log(err)
     if (musicInfo.id != playMusicInfo.musicInfo?.id) return
     setAllStatus(window.i18n.t('lyric__load_error'))

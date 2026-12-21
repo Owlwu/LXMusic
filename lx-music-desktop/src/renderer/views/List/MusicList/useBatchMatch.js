@@ -87,7 +87,7 @@ export default () => {
       for (const { id, song } of songs.get(path.normalize(plainMusicInfo.meta.filePath)) ?? []) {
         await setMusicLyricSource(toPlainMusicInfo(song), 'lrc', id)
       }
-      await refreshPlayLyric(plainMusicInfo)
+      await refreshPlayLyric(plainMusicInfo, 'lrc')
     },
     onCoverApplied: async(musicInfo) => {
       await refreshPlayCover(toPlainMusicInfo(musicInfo))
@@ -105,7 +105,7 @@ export default () => {
     const localCount = options.musics.length
     const targets = [options.lyric && '歌词', options.cover && '封面'].filter(Boolean).join('和')
     const confirm = await dialog.confirm({
-      message: `将检查所选范围内 ${localCount} 首本地歌曲，联网匹配缺失的${targets}，并将首个可用结果写入同目录伴生文件。是否继续？`,
+      message: `将检查所选范围内 ${localCount} 首本地歌曲，联网匹配缺失的${targets}，仅将符合条件的结果写入同目录伴生文件，已有内容会保留。是否继续？`,
       confirmButtonText: t('btn_confirm'),
       cancelButtonText: t('btn_cancel'),
     })

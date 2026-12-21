@@ -52,6 +52,7 @@ material-modal(:show="show" width="860px" max-width="90%" min-width="560px" heig
 </template>
 
 <script>
+import { canAutoMatch } from '@common/utils/mediaMatch/autoMatch'
 import { dialog } from '@renderer/plugins/Dialog'
 import { mediaMatchApplyLrc, mediaMatchGetLyric, mediaMatchGetWordSync, mediaMatchSearch } from '@renderer/utils/ipc'
 import { getMediaMatchErrorCode, getMediaMatchErrorKey } from '@renderer/utils/mediaMatch'
@@ -227,7 +228,8 @@ export default {
         })
         if (requestId != this.requestId) return
         this.candidates = result.candidates
-        if (this.candidates.length) void this.handleSelect(0)
+        const index = this.candidates.findIndex(candidate => canAutoMatch(this.musicInfo, candidate))
+        if (index >= 0) void this.handleSelect(index)
       } catch (err) {
         if (requestId != this.requestId) return
         console.log(err)
@@ -328,7 +330,7 @@ export default {
             if (token != this.previewRequestId) return
             const nextCandidate = this.candidates[nextIndex]
             // 只自动切换到可信度足够高的候选，避免把低分错配歌词当成结果展示
-            if (!nextCandidate || nextCandidate.instrumental || nextCandidate.score < 0.6) continue
+            if (!canAutoMatch(this.musicInfo, nextCandidate)) continue
             result = await this.fetchCandidateLyric(nextIndex)
             if (result) {
               targetIndex = nextIndex

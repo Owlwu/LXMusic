@@ -33,7 +33,7 @@
         <div v-if="notice" role="status" :class="$style.notice">{{ notice }}</div>
         <section v-if="tab === 'match'" :class="$style.intro">
           <h3>补全缺失的内容</h3>
-          <p>仅当内嵌和同目录文件都缺失时，才联网匹配并写入同名伴生文件。请先核对标签，避免匹配到其他歌曲。</p>
+          <p>歌词和封面分别检查，已有内嵌或同名文件的项目会保留。仅自动写入匹配度达到 90% 且歌手相符的结果。短歌名还需同名，双方有时长时相差不得超过 5 秒。</p>
           <div :class="$style.line">
             <label><input v-model="lyric" type="checkbox" :disabled="busy"> 歌词</label>
             <label><input v-model="cover" type="checkbox" :disabled="busy"> 封面</label>

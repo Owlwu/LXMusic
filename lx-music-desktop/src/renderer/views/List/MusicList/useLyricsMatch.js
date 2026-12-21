@@ -25,7 +25,7 @@ export default () => {
     if (!musicInfo) return
     // 应用成功后来源切到 LRC 文件（只改列表 meta，不写文件）
     await setMusicLyricSource(musicInfo, 'lrc', matchListId)
-    await refreshPlayLyric(musicInfo)
+    await refreshPlayLyric(musicInfo, 'lrc')
     await dialog({
       message: window.i18n.t(applied?.clearedDbLyric ? 'lyrics_match__apply_success_cleared' : 'lyrics_match__apply_success', {
         file: getFileName(applied?.lrcPath),

@@ -31,6 +31,10 @@ const repoRoot = path.dirname(sourceRoot)
 const moduleNames = [
   'common/utils/audioFolder.ts',
   'renderer/views/List/MusicList/batchScope.js',
+  'common/utils/mediaMatch/autoMatch.ts',
+  'common/utils/mediaMatch/score.ts',
+  'common/utils/mediaMatch/query.ts',
+  'common/utils/mediaMatch/normalize.ts',
   'common/utils/mediaMatch/fileState.ts',
   'common/utils/mediaMatch/batch.ts',
 ]
@@ -239,19 +243,17 @@ check('解析坏文件按无内嵌处理', brokenState.hasEmbeddedCover, false)
 check('解析失败回调被调用', parseError instanceof Error, true)
 
 console.log('\n== 自动选择顺序 ==')
-const lyricCandidates = [
-  { score: 0.95 }, // 0 必试
-  { instrumental: true, score: 0.99 }, // 纯音乐跳过
-  { score: 0.8 }, // 2 命中
-  { score: 0.59 }, // 低分跳过
-  { score: 0.6 }, // 4 边界命中
-  { score: 1 }, // 5 超出「最多 4 个回退」
-]
-check('歌词尝试顺序：第 1 个 + 最多 4 个 score>=0.6 且非 instrumental', batch.getLyricCandidateIndexes(lyricCandidates), [0, 2, 4])
-check('歌词尝试顺序可指定起点', batch.getLyricCandidateIndexes(lyricCandidates, 2), [2, 4, 5])
-check('歌词空候选', batch.getLyricCandidateIndexes(null), [])
-check('封面尝试顺序：第 1 个 + 后续 2 个', batch.getCoverCandidateIndexes([{}, {}, {}, {}, {}]), [0, 1, 2])
-check('封面候选不足 3 个', batch.getCoverCandidateIndexes([{}, {}]), [0, 1])
+const { canAutoMatch } = await load('autoMatch')
+const shortSong = { ...makeMusic('a'), name: '光' }
+const hit = { name: '光', singer: 'Artist / B', durationSec: 185, score: 0.9 }
+check('90% 且时长相差 5 秒、合作歌手命中', canAutoMatch(shortSong, hit), true)
+for (const mismatch of [
+  { score: 0.8999 }, { score: NaN }, { name: '光年' }, { singer: '' }, { singer: 'Artist2' },
+  { singer: 'Other' }, { durationSec: 186 }, { instrumental: true },
+]) {
+  check('自动选择排除 ' + JSON.stringify(mismatch), canAutoMatch(shortSong, { ...hit, score: 1, ...mismatch }), false)
+}
+check('缺少本地歌手不可自动选择', canAutoMatch({ ...shortSong, singer: '' }, hit), false)
 check('空白歌词不可用', batch.isUsableLyricResult({ lyric: '   ' }), false)
 check('null 歌词不可用', batch.isUsableLyricResult(null), false)
 check('正常歌词可用', batch.isUsableLyricResult({ lyric: '[00:01]line' }), true)
@@ -300,15 +302,16 @@ const runBatch = async(
     searchLyricCandidates: async(musicInfo: any) => {
       calls.push('searchLyric:' + musicInfo.id)
       if (options.failLyricSearchFor?.includes(musicInfo.id)) throw new Error('search failed: ' + musicInfo.id)
-      return options.lyricCandidates ?? [{ source: 'qq', id: 'c0', score: 0.95 }]
+      return (options.lyricCandidates ?? [{ source: 'qq', id: 'c0', score: 0.95 }])
+        .map(item => ({ name: musicInfo.name, singer: musicInfo.singer, ...item }))
     },
     getCandidateLyric: async(candidate: any) => {
-      const index = (options.lyricCandidates ?? []).indexOf(candidate)
+      const index = (options.lyricCandidates ?? []).findIndex(item => item.id === candidate.id)
       calls.push('getLyric:' + (candidate.id ?? index))
       return options.lyricResult ? options.lyricResult(index) : { lyric: '[00:01]line' }
     },
     applyLyric: async(musicInfo: any, candidate: any) => {
-      const index = (options.lyricCandidates ?? []).indexOf(candidate)
+      const index = (options.lyricCandidates ?? []).findIndex(item => item.id === candidate.id)
       calls.push('applyLyric:' + (candidate.id ?? index))
       if (options.applyLyricFail?.(index)) throw new Error('apply lyric failed')
       lyricApplied.push(musicInfo.id + ':' + (candidate.id ?? index))
@@ -316,10 +319,11 @@ const runBatch = async(
     },
     searchCoverCandidates: async(musicInfo: any) => {
       calls.push('searchCover:' + musicInfo.id)
-      return options.coverCandidates ?? [{ source: 'qq', id: 'cover0', coverUrl: 'https://example.com/0.jpg' }]
+      return (options.coverCandidates ?? [{ source: 'qq', id: 'cover0', coverUrl: 'https://example.com/0.jpg' }])
+        .map(item => ({ name: musicInfo.name, singer: musicInfo.singer, score: 0.95, ...item }))
     },
     applyCover: async(musicInfo: any, candidate: any) => {
-      const index = (options.coverCandidates ?? []).indexOf(candidate)
+      const index = (options.coverCandidates ?? []).findIndex(item => item.id === candidate.id)
       calls.push('applyCover:' + (candidate.id ?? index))
       if (options.applyCoverFail?.(index)) throw new Error('apply cover failed')
       coverApplied.push(musicInfo.id + ':' + (candidate.id ?? index))
@@ -355,6 +359,36 @@ for (const lyric of [true, false]) {
   check('单项补全只搜索所选缺失项', single.calls.filter(call => call.startsWith('search')), [lyric ? 'searchLyric:a' : 'searchCover:a'])
   check('单项补全只写入所选缺失项', [single.lyricApplied.length, single.coverApplied.length], lyric ? [1, 0] : [0, 1])
 }
+// 给仓库自带的静音 MP3 加单个 ID3v2.3 帧，走和主进程相同的元数据解析。
+const { parseFile } = await import('music-metadata')
+const silence = fs.readFileSync(path.join(sourceRoot, 'renderer/assets/medias/Silence02s.mp3'))
+const readSingleFrame = async(id: string, data: Buffer) => {
+  const file = path.join(workDir, id + '.mp3')
+  const header = Buffer.alloc(20)
+  header.write('ID3\x03')
+  // 两个测试帧均小于 128 字节，标签长度只需最低 7 位。
+  header[9] = data.length + 10
+  header.write(id, 10)
+  header.writeUInt32BE(data.length, 14)
+  fs.writeFileSync(file, Buffer.concat([header, data, silence]))
+  return fileState.getFileState(file, { parseAudioMetadata: path => parseFile(path, { duration: false }) })
+}
+const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
+const mixed = await runBatch([makeMusic('a'), makeMusic('b'), makeMusic('c')], {
+  a: await readSingleFrame('USLT', Buffer.from('\x00eng\x00[00:01]embedded lyrics')),
+  b: await readSingleFrame('APIC', Buffer.concat([Buffer.from('\x00image/png\x00\x03\x00'), pixel])),
+  c: makeState({ hasEmbeddedLyric: true, hasEmbeddedCover: true }),
+})
+check('同时勾选时各自保留内嵌项', mixed.calls.filter(call => call.startsWith('search')), ['searchCover:a', 'searchLyric:b'])
+check('仅写入互补缺失项', [mixed.lyricApplied, mixed.coverApplied], [['b:c0'], ['a:cover0']])
+const rejected = [{ ...hit, id: 'first', score: 0.89 }, { ...hit, id: 'second', score: 1, singer: 'Other' }]
+const unsafe = await runBatch([shortSong], { a: makeState() }, { lyricCandidates: rejected, coverCandidates: rejected })
+check('低分首选和同名异人回退都不下载或写入', unsafe.calls, ['searchLyric:a', 'searchCover:a'])
+const fallback = await runBatch([shortSong], { a: makeState() }, {
+  lyricCandidates: [...rejected, { ...hit, id: 'good' }],
+  coverCandidates: [...rejected, { ...hit, id: 'good' }],
+})
+check('只写符合条件的回退项', [fallback.lyricApplied, fallback.coverApplied], [['a:good'], ['a:good']])
 const unreadable = await runBatch([makeMusic('a'), makeMusic('b')], {}, { failStateFor: ['a'] })
 check('失败和跳过不能报告为全部齐全', unreadable.summary.none, false)
 
@@ -397,9 +431,9 @@ check('串行：先处理第一首再处理第二首', intervalRun.lyricApplied,
 const lyricRetryCandidates = [
   { source: 'lrclib', id: 'c0', score: 0.95 },
   { source: 'lrclib', id: 'c1', instrumental: true, score: 0.99 },
-  { source: 'qq', id: 'c2', score: 0.8 },
+  { source: 'qq', id: 'c2', score: 0.91 },
   { source: 'qq', id: 'c3', score: 0.5 },
-  { source: 'netease', id: 'c4', score: 0.6 },
+  { source: 'netease', id: 'c4', score: 0.9 },
   { source: 'netease', id: 'c5', score: 1 },
 ]
 const lyricRetryRun = await runBatch([makeMusic('a')], {
@@ -417,7 +451,7 @@ const lyricApplyFailRun = await runBatch([makeMusic('a')], {
 }, {
   lyricCandidates: [
     { source: 'lrclib', id: 'c0', score: 0.95 },
-    { source: 'qq', id: 'c2', score: 0.8 },
+    { source: 'qq', id: 'c2', score: 0.91 },
   ],
   applyLyricFail: index => index === 0,
 })
@@ -475,7 +509,7 @@ const cancelDeps: Record<string, any> = {
   getFileState: async() => makeState({ hasSidecarCover: true }),
   searchLyricCandidates: async(musicInfo: any) => {
     cancelCalls.push('search:' + musicInfo.id)
-    return [{ source: 'qq', id: 'c0', score: 0.95 }]
+    return [{ source: 'qq', id: 'c0', score: 0.95, name: musicInfo.name, singer: musicInfo.singer }]
   },
   getCandidateLyric: async() => ({ lyric: '[00:01]line' }),
   applyLyric: async() => ({}),
@@ -653,7 +687,6 @@ check('useBatchMatch 所有 IPC 参数转换普通对象', useBatchMatchSource.i
 check('进度弹窗使用 material-modal', batchModalSource.includes('material-modal'), true)
 check('进度弹窗显示阶段/歌曲/计数/取消', ['batch_match__scanning', 'batch_match__match_current', 'batch_match__count_lyric', 'batch_match__cancel'].every(key => batchModalSource.includes(key)), true)
 check('纯逻辑回退上限 4', batchCoreSource.includes('MAX_LYRIC_FALLBACK = 4'), true)
-check('纯逻辑歌词阈值 0.6', batchCoreSource.includes('MIN_LYRIC_SCORE = 0.6'), true)
 check('纯逻辑封面回退上限 2', batchCoreSource.includes('MAX_COVER_FALLBACK = 2'), true)
 check('纯逻辑默认 200ms 间隔', batchCoreSource.includes('DEFAULT_BATCH_INTERVAL = 200'), true)
 check('文件状态判定默认跳过解析', batchFileStateSource.includes('shouldParseAudioMetadata'), true)
@@ -663,7 +696,6 @@ const localMusicRoot = fileURLToPath(new URL('../../localmusic/', import.meta.ur
 if (!fs.existsSync(localMusicRoot)) {
   console.log(`  skip 未找到 ${localMusicRoot}，跳过真实文件验证`)
 } else {
-  const { parseFile } = await import('music-metadata')
   const realParse = async(filePath: string) => await parseFile(filePath, { duration: false })
   const starDir = path.join(localMusicRoot, '星辰恋曲的白色永恒')
   const starAudio = fs.readdirSync(starDir).find(name => /\.(?:ogg|flac|mp3|m4a)$/i.test(name))

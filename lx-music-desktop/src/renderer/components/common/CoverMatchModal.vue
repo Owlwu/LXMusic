@@ -51,6 +51,7 @@ material-modal(:show="show" max-width="78%" min-width="620px" @close="handleClos
 </template>
 
 <script>
+import { canAutoMatch } from '@common/utils/mediaMatch/autoMatch'
 import { dialog } from '@renderer/plugins/Dialog'
 import { coverMatchApply, coverMatchGetState, coverMatchDelete, coverMatchSearch } from '@renderer/utils/ipc'
 import { getCoverMatchErrorCode, getCoverMatchErrorKey } from '@renderer/utils/coverMatch'
@@ -199,7 +200,8 @@ export default {
         })
         if (requestId != this.requestId) return
         this.candidates = result.candidates
-        if (this.candidates.length) this.handleSelect(0)
+        const index = this.candidates.findIndex(candidate => canAutoMatch(this.musicInfo, candidate))
+        if (index >= 0) this.handleSelect(index)
       } catch (err) {
         if (requestId != this.requestId) return
         console.log(err)

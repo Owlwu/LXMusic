@@ -215,7 +215,7 @@ const applySource = async(item: LX.Music.MusicInfo, listId: string, type: MediaT
     await refreshPlayCover(item)
   } else if (type === 'lyric' && source !== 'file') {
     await persist(item, listId, {}, { lyricSource: source })
-    await refreshPlayLyric(item)
+    await refreshPlayLyric(item, source)
   }
 }
 

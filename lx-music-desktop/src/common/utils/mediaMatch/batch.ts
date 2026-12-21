@@ -1,3 +1,4 @@
+import { canAutoMatch } from './autoMatch'
 import { getMissingFlags } from './fileState'
 import type { MissingFlags } from './fileState'
 
@@ -68,10 +69,6 @@ export const MAX_LYRIC_FALLBACK = 4
  */
 export const MAX_COVER_FALLBACK = 2
 /**
- * 歌词回退候选的最低分
- */
-export const MIN_LYRIC_SCORE = 0.6
-/**
  * 每首之间的默认间隔（ms）
  */
 export const DEFAULT_BATCH_INTERVAL = 200
@@ -137,40 +134,6 @@ export const toPlainCoverCandidate = (candidate: LX.CoverMatch.CoverCandidate): 
 })
 
 /**
- * 歌词尝试顺序：第 1 个必试；其余只在 `start+1..start+4` 内挑非 instrumental 且 `score >= 0.6`
- */
-export const getLyricCandidateIndexes = (
-  candidates: Array<Pick<LX.MediaMatch.LyricsCandidate, 'instrumental' | 'score'>> | null | undefined,
-  startIndex = 0,
-): number[] => {
-  if (!Array.isArray(candidates) || !candidates.length) return []
-  const start = Number.isInteger(startIndex) && startIndex > 0 ? Math.min(startIndex, candidates.length - 1) : 0
-  const order = [start]
-  const maxIndex = Math.min(start + MAX_LYRIC_FALLBACK, candidates.length - 1)
-  for (let index = start + 1; index <= maxIndex; index++) {
-    const candidate = candidates[index]
-    if (!candidate || candidate.instrumental) continue
-    if (typeof candidate.score === 'number' && candidate.score >= MIN_LYRIC_SCORE) order.push(index)
-  }
-  return order
-}
-
-/**
- * 封面尝试顺序：第 1 个必试，失败按排序再试后续 2 个
- */
-export const getCoverCandidateIndexes = (
-  candidates: unknown[] | null | undefined,
-  startIndex = 0,
-): number[] => {
-  if (!Array.isArray(candidates) || !candidates.length) return []
-  const start = Number.isInteger(startIndex) && startIndex > 0 ? Math.min(startIndex, candidates.length - 1) : 0
-  const order: number[] = []
-  const maxIndex = Math.min(start + MAX_COVER_FALLBACK, candidates.length - 1)
-  for (let index = start; index <= maxIndex; index++) order.push(index)
-  return order
-}
-
-/**
  * 歌词是否可用：占位/纯音乐/接口失败通常返回空串或 null
  */
 export const isUsableLyricResult = (result: LX.MediaMatch.LyricResult | null | undefined): boolean => {
@@ -179,9 +142,8 @@ export const isUsableLyricResult = (result: LX.MediaMatch.LyricResult | null | u
 
 const matchLyric = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): Promise<boolean> => {
   const candidates = await deps.searchLyricCandidates(musicInfo)
-  for (const index of getLyricCandidateIndexes(candidates)) {
-    const candidate = candidates[index]
-    if (!candidate) continue
+  for (const candidate of candidates.slice(0, MAX_LYRIC_FALLBACK + 1)) {
+    if (!canAutoMatch(musicInfo, candidate)) continue
 
     let result: LX.MediaMatch.LyricResult | null | undefined
     try {
@@ -213,9 +175,8 @@ const matchLyric = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): P
 
 const matchCover = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): Promise<boolean> => {
   const candidates = await deps.searchCoverCandidates(musicInfo)
-  for (const index of getCoverCandidateIndexes(candidates)) {
-    const candidate = candidates[index]
-    if (!candidate) continue
+  for (const candidate of candidates.slice(0, MAX_COVER_FALLBACK + 1)) {
+    if (!canAutoMatch(musicInfo, candidate)) continue
     try {
       await deps.applyCover(musicInfo, candidate)
     } catch (err) {

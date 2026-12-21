@@ -1,3 +1,5 @@
+import path from 'node:path'
+import { toRaw } from '@common/utils/vueTools'
 import { getPreferredLyricSource, resolveLyricSource } from '@common/utils/mediaMatch/source'
 import { getLyricInfo } from '@renderer/core/music'
 import { setMusicInfo } from '@renderer/store/player/action'
@@ -17,7 +19,7 @@ export const setMusicLyricSource = async(
   const targetListId = listId ?? playMusicInfo.listId
   if (!targetListId) return
   try {
-    await updateListMusics([{ id: targetListId, musicInfo }])
+    await updateListMusics([{ id: targetListId, musicInfo: toRaw(musicInfo) }])
   } catch (err) {
     console.log(err)
   }
@@ -44,21 +46,28 @@ export const getFileLyricSourceInfo = async(musicInfo: LX.Music.MusicInfo): Prom
   }
 }
 
-/**
- * 重新读取当前播放歌曲的歌词并刷新显示
- */
-export const refreshPlayLyric = async(musicInfo?: LX.Music.MusicInfo): Promise<void> => {
-  const currentMusicInfo = playMusicInfo.musicInfo
-  if (!currentMusicInfo) return
-  if (musicInfo && currentMusicInfo.id != musicInfo.id) return
+let lyricRequest = 0
 
-  const lyricInfo = await getLyricInfo({ musicInfo: currentMusicInfo })
-  if (playMusicInfo.musicInfo?.id !== currentMusicInfo.id) return
+// 文件夹扫描、歌单和播放队列可能持有同一文件的不同副本。
+const sameFile = (a: LX.Music.MusicInfo, b: LX.Music.MusicInfo) => {
+  if (!a.meta.filePath || !b.meta.filePath) return a.id === b.id
+  return path.normalize(a.meta.filePath) === path.normalize(b.meta.filePath)
+}
+
+// 初次播放和恢复播放不传参数，修改歌词后传入目标曲目并绕过旧缓存。
+export const refreshPlayLyric = async(musicInfo?: LX.Music.MusicInfo, source?: LX.MediaMatch.LyricSource): Promise<void> => {
+  const current = playMusicInfo.musicInfo
+  if (!current || (musicInfo && !sameFile(current, musicInfo))) return
+  if (source) current.meta.lyricSource = source
+
+  const request = ++lyricRequest
+  const lyricInfo = await getLyricInfo({ musicInfo: current, isRefresh: !!musicInfo })
+  if (request !== lyricRequest || !playMusicInfo.musicInfo || !sameFile(current, playMusicInfo.musicInfo)) return
   setMusicInfo({
     lrc: lyricInfo.lyric,
-    tlrc: lyricInfo.tlyric,
-    lxlrc: lyricInfo.lxlyric,
-    rlrc: lyricInfo.rlyric,
+    tlrc: lyricInfo.tlyric ?? '',
+    lxlrc: lyricInfo.lxlyric ?? '',
+    rlrc: lyricInfo.rlyric ?? '',
     rawlrc: lyricInfo.rawlrcInfo.lyric,
   })
   window.app_event.lyricUpdated()
