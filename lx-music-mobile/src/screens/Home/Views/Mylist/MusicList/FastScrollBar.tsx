@@ -84,8 +84,13 @@ export default forwardRef<FastScrollBarType, FastScrollBarProps>(({ viewportHeig
         }}
         onValueChange={position => {
           // 键盘和读屏调节没有触摸开始及结束事件。
-          if (dragging.current) thumbOffset.setValue(position)
-          else jumpTo(position)
+          if (!dragging.current) {
+            jumpTo(position)
+            return
+          }
+          // 拖动时直接同步滑块和列表，松手后再回写 Slider 的 value。
+          thumbOffset.setValue(position)
+          onScrollTo(position)
         }}
         onSlidingComplete={position => {
           dragging.current = false

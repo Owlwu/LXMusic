@@ -1,5 +1,8 @@
 import TrackPlayer, { State } from 'react-native-track-player'
 import BackgroundTimer from 'react-native-background-timer'
+import { Platform } from 'react-native'
+import { cancelLocalStartup, watchLocalStartup } from './localStartup'
+import { info, warn } from '@/utils/runtimeLog'
 import { defaultUrl } from '@/config'
 // import { action as playerAction } from '@/store/modules/player'
 import settingState from '@/store/setting/state'
@@ -54,6 +57,8 @@ const buildTracks = (musicInfo: LX.Player.PlayMusic, url?: LX.Player.Track['url'
       // original: { ...musicInfo },
       duration,
     })
+    // Android 直接监听队列结束，不让 ExoPlayer 预读或播放静音 MP3。
+    if (Platform.OS === 'android') return track
   }
   track.push({
     id: `${mInfo.id}__//${Math.random()}__//default`,
@@ -137,53 +142,69 @@ export const initTrackInfo = async(musicInfo: LX.Player.PlayMusic, mInfo: LX.Pla
   await TrackPlayer.add(tracks).then(() => list.push(...tracks))
   const queue = await TrackPlayer.getQueue() as LX.Player.Track[]
   await TrackPlayer.skip(queue.findIndex(t => t.id == tracks[0].id))
+  if (Platform.OS === 'android') global.lx.playerTrackId = tracks[0].id as string
   delayUpdateMusicInfo(mInfo)
 }
 
 
-const handlePlayMusic = async(musicInfo: LX.Player.PlayMusic, url: string, time: number) => {
-// console.log(tracks, time)
+const handlePlayMusic = async(musicInfo: LX.Player.PlayMusic, url: string, time: number, id: number) => {
+  const android = Platform.OS === 'android'
+  const stale = () => id !== actionId || global.lx.isPlayedStop || playerState.playMusicInfo.musicInfo?.id !== musicInfo.id
+  if (android && stale()) return
   const tracks = buildTracks(musicInfo, url)
   const track = tracks[0]
-  // await updateMusicInfo(track)
   const currentTrackIndex = await TrackPlayer.getCurrentTrack()
   await TrackPlayer.add(tracks).then(() => list.push(...tracks))
   const queue = await TrackPlayer.getQueue() as LX.Player.Track[]
-  await TrackPlayer.skip(queue.findIndex(t => t.id == track.id))
+  const index = queue.findIndex(t => t.id == track.id)
+  if (index < 0) throw new Error('Added track missing from native queue')
+  if (!android || index !== 0) await TrackPlayer.skip(index)
 
-  if (currentTrackIndex == null) {
-    if (!isTempTrack(track.id as string)) {
-      if (time) await TrackPlayer.seekTo(time)
-      if (global.lx.restorePlayInfo) {
-        await TrackPlayer.pause()
-        // let startupAutoPlay = settingState.setting['player.startupAutoPlay']
-        global.lx.restorePlayInfo = null
+  // 先完成队列替换再起播，避免准备新歌时仍在删除旧轨道。
+  if (android && index > 0) {
+    await TrackPlayer.remove(Array.from({ length: index }, (_, i) => i))
+    list.splice(0, index)
+  }
+  if (android) {
+    if (stale()) return
+    global.lx.playerTrackId = track.id as string
+    info('PLAYBACK', 'android track selected', { id: musicInfo.id, removed: index, time })
+  } else if (currentTrackIndex != null) await TrackPlayer.pause()
 
-      // TODO startupAutoPlay
-      // if (startupAutoPlay) store.dispatch(playerAction.playMusic())
-      } else {
-        await TrackPlayer.play()
-      }
-    }
-  } else {
-    await TrackPlayer.pause()
-    if (!isTempTrack(track.id as string)) {
-      await TrackPlayer.seekTo(time)
+  if (!isTempTrack(track.id as string)) {
+    if (time || (!android && currentTrackIndex != null)) await TrackPlayer.seekTo(time)
+    if (currentTrackIndex == null && global.lx.restorePlayInfo) {
+      await TrackPlayer.pause()
+      global.lx.restorePlayInfo = null
+    } else {
+      if (android && stale()) return
+      if (android && !time && url.startsWith('file://')) watchLocalStartup(track)
       await TrackPlayer.play()
     }
   }
 
-  if (queue.length > 2) {
+  if (!android && queue.length > 2) {
     void TrackPlayer.remove(Array(queue.length - 2).fill(null).map((_, i) => i)).then(() => list.splice(0, list.length - 2))
   }
 }
 let playPromise = Promise.resolve()
-let actionId = Math.random()
+let actionId = 0
+export const invalidateAndroidTrack = () => {
+  actionId++
+  global.lx.playerTrackId = ''
+}
+
 export const playMusic = (musicInfo: LX.Player.PlayMusic, url: string, time: number) => {
-  const id = actionId = Math.random()
-  void playPromise.finally(() => {
-    if (id != actionId) return
-    playPromise = handlePlayMusic(musicInfo, url, time)
+  cancelLocalStartup()
+  const id = ++actionId
+  playPromise = playPromise.then(async() => {
+    if (id !== actionId) return
+    await handlePlayMusic(musicInfo, url, time, id)
+  }).catch((err: unknown) => {
+    warn('PLAYBACK', 'track setup failed', { id: musicInfo.id, message: String(err) })
+    if (id !== actionId || playerState.playMusicInfo.musicInfo?.id !== musicInfo.id) return
+    global.app_event.error()
+    global.app_event.playerError()
   })
 }
 

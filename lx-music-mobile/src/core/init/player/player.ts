@@ -1,3 +1,5 @@
+import { Platform } from 'react-native'
+import { setNowPlayTime } from '@/core/player/progress'
 import { addPlayedList, clearPlayedList } from '@/core/player/playedList'
 import { pause, playNext } from '@/core/player/player'
 import { setStatusText, setIsPlay } from '@/core/player/playStatus'
@@ -45,7 +47,9 @@ export default async(setting: LX.AppSetting) => {
     }
     // resetPlayerMusicInfo()
     // global.app_event.stop()
-    global.app_event.setProgress(0)
+    // 只重置应用进度。setProgress 还会 seek，让已结束的原生轨道重新准备。
+    if (Platform.OS === 'android') setNowPlayTime(0)
+    else global.app_event.setProgress(0)
     setStatusText(global.i18n.t('player__end'))
     void playNext(true)
     // })

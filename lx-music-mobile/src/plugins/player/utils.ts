@@ -1,6 +1,8 @@
 import TrackPlayer, { Capability, Event, RepeatMode, State } from 'react-native-track-player'
 import BackgroundTimer from 'react-native-background-timer'
-import { playMusic as handlePlayMusic } from './playList'
+import { cancelLocalStartup } from './localStartup'
+import { Platform } from 'react-native'
+import { invalidateAndroidTrack, playMusic as handlePlayMusic } from './playList'
 import { existsFile, moveFile, privateStorageDirectoryPath, temporaryDirectoryPath } from '@/utils/fs'
 import { toast } from '@/utils/tools'
 import { info } from '@/utils/runtimeLog'
@@ -167,15 +169,17 @@ export const setPlay = async() => {
 export const getPosition = async() => TrackPlayer.getPosition()
 export const getDuration = async() => TrackPlayer.getDuration()
 export const setStop = async() => {
+  cancelLocalStartup()
   // 注意：TrackPlayer.stop() / skipToNext() 是纯原生 Promise、无超时。
   // 若原生播放器处于坏状态（解码器卡死 / audio offload 异常），这里可能永不 resolve，
   // 导致 handlePlay() 后续取 URL、播放全部不执行 —— 这是"歌曲不播放"的头号嫌疑点。
   markEvent('player.setStop.start', { isEmpty: isEmpty() })
   const stopStart = Date.now()
   info('PLAYER', 'setStop start', { isEmpty: isEmpty() })
+  if (Platform.OS === 'android') invalidateAndroidTrack()
   await TrackPlayer.stop()
   info('PLAYER', 'setStop TrackPlayer.stop done', { elapsed: Date.now() - stopStart })
-  if (!isEmpty()) {
+  if (Platform.OS !== 'android' && !isEmpty()) {
     markEvent('player.setStop.skipToNext.start')
     const skipStart = Date.now()
     await TrackPlayer.skipToNext()
@@ -187,6 +191,7 @@ export const setStop = async() => {
 export const setLoop = async(loop: boolean) => TrackPlayer.setRepeatMode(loop ? RepeatMode.Off : RepeatMode.Track)
 
 export const setPause = async() => {
+  cancelLocalStartup()
   markEvent('player.setPause')
   return TrackPlayer.pause()
 }
