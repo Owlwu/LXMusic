@@ -21,6 +21,15 @@ export const parseDurationSec = (interval: string | null | undefined): number | 
   return Number(result[1]) * 60 + Number(result[2])
 }
 
+export const defaultKeyword = (music?: LX.Music.MusicInfo | null) =>
+  music ? [music.name, music.singer].filter(Boolean).join(' ') : ''
+
+export const formatDuration = (durationSec?: number | null) => {
+  if (durationSec == null) return '--:--'
+  const total = Math.round(durationSec)
+  return [Math.floor(total / 60), total % 60].map(value => String(value).padStart(2, '0')).join(':')
+}
+
 const dedupeVariants = (variants: string[]): string[] => {
   const set = new Set<string>()
   for (const variant of variants) {

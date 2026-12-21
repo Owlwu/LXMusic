@@ -51,6 +51,8 @@ material-modal(:show="show" max-width="78%" min-width="620px" @close="handleClos
 </template>
 
 <script>
+import { defaultKeyword, formatDuration } from '@common/utils/mediaMatch/query'
+import { toPlainMusicInfo, toPlainCoverCandidate } from '@common/utils/mediaMatch/batch'
 import { canAutoMatch } from '@common/utils/mediaMatch/autoMatch'
 import { dialog } from '@renderer/plugins/Dialog'
 import { coverMatchApply, coverMatchGetState, coverMatchDelete, coverMatchSearch } from '@renderer/utils/ipc'
@@ -100,7 +102,7 @@ export default {
         this.stateRequestId++
         return
       }
-      this.keyword = this.buildDefaultKeyword()
+      this.keyword = defaultKeyword(this.musicInfo)
       this.candidates = []
       this.errorText = ''
       this.selectedIndex = -1
@@ -113,49 +115,9 @@ export default {
     },
   },
   methods: {
-    buildDefaultKeyword() {
-      if (!this.musicInfo) return ''
-      return [this.musicInfo.name, this.musicInfo.singer].filter(Boolean).join(' ')
-    },
+    formatDuration,
     focusInput() {
       this.$refs.input?.focus()
-    },
-    formatDuration(durationSec) {
-      if (durationSec == null) return '--:--'
-      const total = Math.round(durationSec)
-      const m = Math.floor(total / 60)
-      const s = total % 60
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-    },
-    /**
-     * IPC 参数必须是可 structured clone 的普通对象：
-     * data 里的候选是 Vue 响应式 Proxy，直接传会抛 "An object could not be cloned."。
-     */
-    toPlainCandidate(candidate) {
-      if (!candidate) return candidate
-      return {
-        source: candidate.source,
-        id: candidate.id,
-        name: candidate.name,
-        singer: candidate.singer,
-        albumName: candidate.albumName,
-        durationSec: candidate.durationSec,
-        coverUrl: candidate.coverUrl,
-        thumbnailUrl: candidate.thumbnailUrl,
-        score: candidate.score,
-      }
-    },
-    toPlainMusicInfo() {
-      const info = this.musicInfo
-      if (!info) return info
-      return {
-        id: info.id,
-        name: info.name,
-        singer: info.singer,
-        source: info.source,
-        interval: info.interval,
-        meta: { ...info.meta },
-      }
     },
     async refreshState() {
       const filePath = this.musicInfo?.meta?.filePath
@@ -192,11 +154,11 @@ export default {
       this.previewBroken = false
 
       const keyword = this.keyword.trim()
-      const defaultKeyword = this.buildDefaultKeyword()
+      const initialKeyword = defaultKeyword(this.musicInfo)
       try {
         const result = await coverMatchSearch({
-          musicInfo: this.toPlainMusicInfo(),
-          keyword: keyword && keyword != defaultKeyword ? keyword : undefined,
+          musicInfo: toPlainMusicInfo(this.musicInfo),
+          keyword: keyword && keyword != initialKeyword ? keyword : undefined,
         })
         if (requestId != this.requestId) return
         this.candidates = result.candidates
@@ -225,8 +187,8 @@ export default {
           if (!confirm) return
         }
         const result = await coverMatchApply({
-          musicInfo: this.toPlainMusicInfo(),
-          candidate: this.toPlainCandidate(candidate),
+          musicInfo: toPlainMusicInfo(this.musicInfo),
+          candidate: toPlainCoverCandidate(candidate),
         })
         this.$emit('applied', result)
         this.handleClose()

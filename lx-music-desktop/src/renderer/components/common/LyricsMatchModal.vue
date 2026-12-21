@@ -52,6 +52,8 @@ material-modal(:show="show" width="860px" max-width="90%" min-width="560px" heig
 </template>
 
 <script>
+import { defaultKeyword, formatDuration } from '@common/utils/mediaMatch/query'
+import { toPlainMusicInfo, toPlainLyricCandidate } from '@common/utils/mediaMatch/batch'
 import { canAutoMatch } from '@common/utils/mediaMatch/autoMatch'
 import { dialog } from '@renderer/plugins/Dialog'
 import { mediaMatchApplyLrc, mediaMatchGetLyric, mediaMatchGetWordSync, mediaMatchSearch } from '@renderer/utils/ipc'
@@ -132,7 +134,7 @@ export default {
         this.requestId++
         return
       }
-      this.keyword = this.buildDefaultKeyword()
+      this.keyword = defaultKeyword(this.musicInfo)
       this.candidates = []
       this.errorText = ''
       this.selectedIndex = -1
@@ -148,55 +150,12 @@ export default {
     },
   },
   methods: {
-    buildDefaultKeyword() {
-      if (!this.musicInfo) return ''
-      return [this.musicInfo.name, this.musicInfo.singer].filter(Boolean).join(' ')
-    },
+    formatDuration,
     focusInput() {
       this.$refs.input?.focus()
     },
     getSelectedCandidate() {
       return this.candidates[this.selectedIndex] ?? null
-    },
-    /**
-     * IPC 参数必须是可 structured clone 的普通对象：
-     * data 里的候选是 Vue 响应式 Proxy，直接传会抛 "An object could not be cloned."。
-     */
-    toPlainCandidate(candidate) {
-      if (!candidate) return candidate
-      return {
-        source: candidate.source,
-        id: candidate.id,
-        name: candidate.name,
-        singer: candidate.singer,
-        albumName: candidate.albumName,
-        durationSec: candidate.durationSec,
-        hasSynced: candidate.hasSynced,
-        instrumental: candidate.instrumental,
-        score: candidate.score,
-        // QRC 逐字需要数字 songid；缺少时主进程会直接返回 null
-        trackId: candidate.trackId,
-        hasWordSync: candidate.hasWordSync,
-      }
-    },
-    toPlainMusicInfo() {
-      const info = this.musicInfo
-      if (!info) return info
-      return {
-        id: info.id,
-        name: info.name,
-        singer: info.singer,
-        source: info.source,
-        interval: info.interval,
-        meta: { ...info.meta },
-      }
-    },
-    formatDuration(durationSec) {
-      if (durationSec == null) return '--:--'
-      const total = Math.round(durationSec)
-      const m = Math.floor(total / 60)
-      const s = total % 60
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
     },
     handleClose() {
       this.requestId++
@@ -220,11 +179,11 @@ export default {
       this.wordSyncStatus = {}
 
       const keyword = this.keyword.trim()
-      const defaultKeyword = this.buildDefaultKeyword()
+      const initialKeyword = defaultKeyword(this.musicInfo)
       try {
         const result = await mediaMatchSearch({
-          musicInfo: this.toPlainMusicInfo(),
-          keyword: keyword && keyword != defaultKeyword ? keyword : undefined,
+          musicInfo: toPlainMusicInfo(this.musicInfo),
+          keyword: keyword && keyword != initialKeyword ? keyword : undefined,
         })
         if (requestId != this.requestId) return
         this.candidates = result.candidates
@@ -245,7 +204,7 @@ export default {
       try {
         // 注意：IPC 走 structured clone，Vue 响应式 Proxy 无法被克隆，
         // 必须传普通对象，否则会抛 "An object could not be cloned." 导致预览一直为空。
-        return await mediaMatchGetLyric({ candidate: this.toPlainCandidate(candidate) })
+        return await mediaMatchGetLyric({ candidate: toPlainLyricCandidate(candidate) })
       } catch (err) {
         console.log(err)
         return null
@@ -280,7 +239,7 @@ export default {
       }
       setStatus('checking')
       try {
-        const result = await mediaMatchGetWordSync({ candidate: this.toPlainCandidate(candidate) })
+        const result = await mediaMatchGetWordSync({ candidate: toPlainLyricCandidate(candidate) })
         if (!result?.lxlyric) {
           setStatus('line_only')
           return null
@@ -381,8 +340,8 @@ export default {
       this.applying = true
       try {
         const result = await mediaMatchApplyLrc({
-          musicInfo: this.toPlainMusicInfo(),
-          candidate: this.toPlainCandidate(candidate),
+          musicInfo: toPlainMusicInfo(this.musicInfo),
+          candidate: toPlainLyricCandidate(candidate),
         })
         this.$emit('applied', result)
         this.handleClose()
