@@ -6,6 +6,7 @@
 | --- | --- |
 | [lx-music-desktop](lx-music-desktop/) | Electron 桌面端 |
 | [lx-music-mobile](lx-music-mobile/) | React Native Android 端 |
+| [packages/sync-core](packages/sync-core/) | 双端共享的同步规则、协议和分片接收逻辑 |
 | [docs](docs/) | 双端设计、验收记录和维护文档 |
 
 ## 桌面端批量处理
@@ -15,6 +16,8 @@
 「修复预览」可逐字段确认并写入符合条件的 FLAC。「修复历史」支持单首或整批撤销，文件有后续编辑时拒绝覆盖。修复备份与分析记录独立保存在本机，尚未接入自动同步。
 
 「分析记录」仅在本机保留最近 10 批结果。可标注误报、漏报或候选错误，再导出 JSON。导出文件含文件名和标签，分享前请检查内容。详见[扫描规则与记录格式](docs/design/批量处理与标签修复.md)。
+
+双端安装后可按[手机联调清单](docs/qa/phone-sync-checklist.md)验证同步、切歌和匹配功能。
 
 ## 本地开发
 

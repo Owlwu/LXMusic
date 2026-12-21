@@ -45,7 +45,7 @@ flowchart LR
 
 - 音频按规范化相对路径匹配。同路径音频优先比较大小及首尾各至多 4 KiB 的签名。任一端签名不可用时退回比较大小。只有音频差异才产生同步项。
 - 伴生文件跟随音频动作；传输计划只补目标端缺的类型。同步索引覆盖 `.lrc` 和小写 `.jpg/.png`。旧对端缺少 `coverSupport` 时，新桌面跳过封面传输和对端封面删除。
-- 桌面执行前会重新扫描并生成动作。同步基线按设备和根目录组合保存，根据已完成动作增量更新。同步规划 `diff.ts` 在两个子项目内镜像保存。变更路径规则、动作模型或能力字段时，需同时检查两端类型、兼容分支和测试。 [桌面服务](../../lx-music-desktop/src/main/modules/sync/musicFile/service.ts) · [桌面规划](../../lx-music-desktop/src/main/modules/sync/musicFile/diff.ts) · [移动 RPC](../../lx-music-mobile/src/plugins/sync/client/modules/musicFile/) · [基线修复记录](../archive/reviews/deepseek/issues-review.md)
+- 桌面执行前会重新扫描并生成动作。同步基线按设备和根目录组合保存，根据已完成动作增量更新。两端共用 [sync-core](../../packages/sync-core/) 的规划、传输类型和分片接收逻辑。变更路径规则、动作模型或能力字段时，需同时检查两端类型、兼容分支和测试。 [桌面服务](../../lx-music-desktop/src/main/modules/sync/musicFile/service.ts) · [共享规划](../../packages/sync-core/diff.ts) · [移动 RPC](../../lx-music-mobile/src/plugins/sync/client/modules/musicFile/) · [基线修复记录](../archive/reviews/deepseek/issues-review.md)
 
 ## 后续开发入口
 
