@@ -1,5 +1,5 @@
 // 这个文件导出的方法将暴露给对方设备调用，第一个参数固定为当前 socket 对象
-import { getIndex, getRoot, readChunk, removeFile, writeChunk } from './service'
+import { getDigest, getIndex, getRoot, readChunk, removeFile, writeChunk } from './service'
 
 type HandlerSocket = LX.Sync.Client.Socket | LX.Sync.Server.Socket
 
@@ -21,6 +21,11 @@ const handler: LX.Sync.ClientSyncHandlerMusicFilePeerActions<HandlerSocket> = {
   async musicFile_get_index(socket, scope) {
     assertReady(socket)
     return getIndex(scope)
+  },
+
+  async musicFile_get_digest(socket, path, expectedRoot) {
+    assertReady(socket)
+    return getDigest(path, expectedRoot)
   },
 
   async musicFile_read_file(socket, path, offset, size) {

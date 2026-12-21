@@ -58,6 +58,7 @@ declare namespace LX {
          * 旧对端没有该字段 → 发起端不传/不删对端封面，避免覆盖。
          */
         coverSupport?: boolean
+        repairDigestSupport?: boolean
       }
 
       interface ReadFileResult {

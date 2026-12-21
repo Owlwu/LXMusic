@@ -1,3 +1,6 @@
+import path from 'node:path'
+import { createRepairStore } from '../../metadataEdit/repair.js'
+import { checkRepairs, checkSelection, transferChecked, type RepairPreview } from './repairChecks'
 import { sendSyncAction } from '@main/modules/winMain'
 import {
   applyExecutedToBaseline,
@@ -115,9 +118,21 @@ const scanBoth = async(peer: MusicFilePeer, root: string, scope: string[]) => {
   return { localIndex: local.value, remoteIndex: remote.value }
 }
 
+let lastPreview: RepairPreview | null = null
+
+const inspectRepairs = async(peer: MusicFilePeer, key: BaselineKey, local: FileIndex, remote: FileIndex) => {
+  const records = await createRepairStore(path.join(global.lxDataPath, 'tag-repairs')).history()
+  return checkRepairs(key, local, remote, records,
+    async file => localFs.flacDigest(key.localRoot, file),
+    async file => peer.musicFile_get_digest(file, key.remoteRoot),
+    () => cancelled)
+}
+
 /** 扫描两端并生成变更清单 */
 export const compare = async(): Promise<LX.Sync.MusicFile.CompareResult> => {
   const { peer, root, scope, pairId } = await requirePeer()
+  cancelled = false
+  lastPreview = null
   try {
     updateProgress({ ...createProgress(), running: true, stage: 'comparing', message: '正在扫描本地和对端文件…' })
     log.info('compare', `start role=initiator local(${describeSide(root, scope)})`)
@@ -126,14 +141,18 @@ export const compare = async(): Promise<LX.Sync.MusicFile.CompareResult> => {
     const { localIndex, remoteIndex } = await scanBoth(peer, root, scope)
     log.info('compare', `remote(${describeSide(remoteRoot, scope)}) folders=${remoteIndex.folders.length} files=${remoteIndex.files.length}`)
     const { baseline, needsConfirm, backupWarning } = await loadBaselineFor(localIndex, remoteIndex, getBaselineKey(root, remoteRoot, pairId))
-    const plan = buildPlan(localIndex, remoteIndex, baseline)
+    const preview = await inspectRepairs(peer, getBaselineKey(root, remoteRoot, pairId), localIndex, remoteIndex)
+    const plan = buildPlan(localIndex, remoteIndex, baseline, preview.results)
+    lastPreview = preview
     if (needsConfirm) {
       // 旧基线迁移/损坏恢复尚未确认：本次不做默认勾选，要求用户逐项复核，避免静默改变操作方向
       for (const items of Object.values(plan)) {
         for (const item of items) item.defaultChecked = false
       }
     }
-    const notice = needsConfirm ? [LEGACY_BASELINE_NOTICE, backupWarning].filter(Boolean).join(' ') : undefined
+    const notices = needsConfirm ? [LEGACY_BASELINE_NOTICE, backupWarning] : []
+    if (preview.unsupported) notices.push(`对端不支持完整摘要，${preview.unsupported} 首修复相关文件仅按普通规则比较。请更新对端后再核对。`)
+    const notice = notices.filter(Boolean).join(' ') || undefined
     log.info('compare', `plan ${JSON.stringify(Object.fromEntries(Object.entries(plan).map(([k, v]) => [k, v.length])))} baseline=${baseline.length} localFiles=${localIndex.files.length} remoteFiles=${remoteIndex.files.length}`)
     return { plan, localRoot: root, remoteRoot, notice }
   } finally {
@@ -200,8 +219,10 @@ export const apply = async(selection: LX.Sync.MusicFile.Selection): Promise<LX.S
     log.info('apply', `remote(${describeSide(remoteRoot, scope)}) folders=${remoteIndex.folders.length} files=${remoteIndex.files.length}`)
     const baselineKey = getBaselineKey(root, remoteRoot, pairId)
     const { baseline, pendingMigration } = await loadBaselineFor(localIndex, remoteIndex, baselineKey)
-    const plan = buildPlan(localIndex, remoteIndex, baseline)
+    const current = await inspectRepairs(peer, baselineKey, localIndex, remoteIndex)
+    const plan = buildPlan(localIndex, remoteIndex, baseline, current.results)
     const actions = buildActions(plan, selection.checked, selection.direction)
+    checkSelection(lastPreview, current, actions)
     log.info('apply', `actions=${actions.length} ${JSON.stringify(actions.map(a => `${a.kind}:${a.path}+${a.sidecars.length}`).slice(0, 200))}`)
     const totalBytes = sumActionBytes(actions)
 
@@ -217,10 +238,17 @@ export const apply = async(selection: LX.Sync.MusicFile.Selection): Promise<LX.S
       message: '',
     })
 
+    const transfer = async(kind: 'upload' | 'download', relPath: string, onBytes: (bytes: number) => void) =>
+      transferChecked(current, relPath, kind,
+        async() => localFs.flacDigest(root, relPath),
+        async() => peer.musicFile_get_digest(relPath, remoteRoot),
+        async() => kind === 'upload'
+          ? transferUploadFile(peer, root, relPath, onBytes)
+          : transferDownloadFile(peer, root, relPath, onBytes))
     const run = await runActions(actions, {
       targetsOf: getActionTargets,
-      download: async(relPath, onBytes) => transferDownloadFile(peer, root, relPath, onBytes),
-      upload: async(relPath, onBytes) => transferUploadFile(peer, root, relPath, onBytes),
+      download: async(relPath, onBytes) => transfer('download', relPath, onBytes),
+      upload: async(relPath, onBytes) => transfer('upload', relPath, onBytes),
       deleteLocal: async(relPath) => localFs.deleteFile(root, relPath),
       // 不改 RPC 签名：对音频与每个伴生文件分别调用 delete_file(path, false)
       deleteRemote: async(relPath) => peer.musicFile_delete_file(relPath, false),
@@ -298,7 +326,15 @@ export const getRoot = () => localFs.getRootPath()
 export const getIndex = async(scope: string[]) => {
   const root = localFs.getRootPath()
   log.info('rpc', `getIndex called by peer localRoot=${root} scope=${JSON.stringify(scope ?? [])}`)
-  return localFs.scanIndex(root, normalizeScope(scope ?? []))
+  const index = await localFs.scanIndex(root, normalizeScope(scope ?? []))
+  return { ...index, repairDigestSupport: true }
+}
+
+/** 仅在协商支持后按相对路径核对修复文件，拒绝跨根目录请求。 */
+export const getDigest = async(relPath: string, expectedRoot: string) => {
+  const root = localFs.getRootPath()
+  if (!root || root !== expectedRoot) throw new Error('同步目录已变化，请重新扫描')
+  return localFs.flacDigest(root, relPath)
 }
 
 /** 协议：读取本机文件分片 */

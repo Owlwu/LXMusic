@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
@@ -228,6 +229,25 @@ const describeReadFailure = async(absPath: string, root: string, relPath: string
 const openForRead = async(root: string, relPath: string): Promise<{ handle: fsp.FileHandle, absPath: string }> => {
   const target = await resolveDiskPath(root, relPath)
   return { handle: await fsp.open(target, 'r'), absPath: target }
+}
+
+export const flacDigest = async(root: string, relPath: string) => {
+  if (!root || !/\.flac$/i.test(relPath)) throw new Error('仅支持 FLAC 摘要')
+  const target = await resolveDiskPath(root, relPath)
+  const relative = path.relative(await fsp.realpath(root), await fsp.realpath(target))
+  if (!relative || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('文件超出同步目录')
+  const handle = await fsp.open(target, 'r')
+  try {
+    const before = await handle.stat()
+    if (!before.isFile()) throw new Error('不是普通文件')
+    const hash = createHash('sha256')
+    for await (const chunk of handle.createReadStream({ autoClose: false })) hash.update(chunk)
+    const after = await fsp.stat(target)
+    if (after.ino !== before.ino || after.size !== before.size || after.ctimeMs !== before.ctimeMs) throw new Error('文件已变化，请重新扫描')
+    return hash.digest('hex')
+  } finally {
+    await handle.close()
+  }
 }
 
 /** 读取一个 base64 分片 */

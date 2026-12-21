@@ -178,6 +178,7 @@ export default {
 
     const itemMeta = (item) => {
       const parts = []
+      if (item.repairComparison) parts.push(t('setting__sync_music_file_tags_' + item.repairComparison))
       if (item.sameSize) parts.push(t('setting__sync_music_file_content_diff'))
       if (item.localSize != null) parts.push(`${t('setting__sync_music_file_local')} ${formatSize(item.localSize)}`)
       if (item.remoteSize != null) parts.push(`${t('setting__sync_music_file_remote')} ${formatSize(item.remoteSize)}`)

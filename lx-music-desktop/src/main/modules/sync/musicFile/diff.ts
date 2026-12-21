@@ -79,9 +79,13 @@ export interface FileIndex {
    * 旧对端没有该字段，发起端因此不传/不删对端封面，避免覆盖旧对端已有封面。
    */
   coverSupport?: boolean
+  repairDigestSupport?: boolean
 }
 
+export type RepairComparison = 'equal' | 'repair' | 'undo' | 'diverged'
+
 export interface PlanItem {
+  repairComparison?: RepairComparison
   group: FileGroupKey
   path: string
   localSize: number | null
@@ -842,7 +846,10 @@ const toCoverSidecars = (path: string, covers: readonly CoverItem[]): SidecarIte
  * 伴生文件**不参与**变更判定：只改 `.lrc` / `.jpg` / `.png` 不会产生 PlanItem。
  * sidecar 列表只表达「跟随哪次传输/删除、且 target 没有才带上」，不会覆盖 target 已有文件。
  */
-export const buildPlan = (localIndex: FileIndex, remoteIndex: FileIndex, baseline: readonly string[]): PlanGroups => {
+export const buildPlan = (
+  localIndex: FileIndex, remoteIndex: FileIndex, baseline: readonly string[],
+  repairs?: ReadonlyMap<string, RepairComparison>,
+): PlanGroups => {
   const local = indexMap(localIndex)
   const remote = indexMap(remoteIndex)
   const baselineSet = new Set(baseline)
@@ -877,12 +884,14 @@ export const buildPlan = (localIndex: FileIndex, remoteIndex: FileIndex, baselin
 
     let group: FileGroupKey
     let sameSize = false
+    const repairComparison = localFile && remoteFile ? repairs?.get(path) : undefined
     if (localFile && remoteFile) {
+      if (repairComparison === 'equal') continue
       if (localFile.size === remoteFile.size) {
         const localSig = localFile.sig
         const remoteSig = remoteFile.sig
         // 两端都有签名时才做内容比对；签名一致 = 内容一致
-        if (!localSig || !remoteSig || localSig === remoteSig) continue
+        if (!repairComparison && (!localSig || !remoteSig || localSig === remoteSig)) continue
         sameSize = true
       }
       group = 'conflict'
@@ -937,7 +946,8 @@ export const buildPlan = (localIndex: FileIndex, remoteIndex: FileIndex, baselin
       localSidecars,
       remoteSidecars,
       defaultChecked: getDefaultChecked(group),
-      defaultDirection: getDefaultDirection(group),
+      defaultDirection: repairComparison === 'repair' || repairComparison === 'undo' ? 'push' : getDefaultDirection(group),
+      repairComparison,
       sameSize: group === 'conflict' ? sameSize : undefined,
     })
   }

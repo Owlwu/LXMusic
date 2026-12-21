@@ -17,6 +17,7 @@ import {
 import {
   appendFile,
   existsFile,
+  hash,
   mkdir,
   readDir,
   readFileSlice,
@@ -224,6 +225,17 @@ const statExisting = async(root: string, relPath: string): Promise<{ absPath: st
   const info = await stat(target)
   if (!info.isFile) throw new Error(`不是普通文件：${relPath}`)
   return { absPath: target, total: info.size ?? 0 }
+}
+
+export const flacDigest = async(root: string, relPath: string) => {
+  if (!root || !/\.flac$/i.test(relPath)) throw new Error('仅支持 FLAC 摘要')
+  const absPath = await resolveDiskPath(root, relPath)
+  const before = await stat(absPath)
+  if (!before.isFile) throw new Error('不是普通文件')
+  const digest = await hash(absPath, 'sha256')
+  const after = await stat(absPath)
+  if (!after.isFile || after.size !== before.size || before.lastModified !== after.lastModified) throw new Error('文件已变化，请重新扫描')
+  return digest
 }
 
 export const readFileChunk = async(root: string, relPath: string, offset: number, size: number): Promise<LX.Sync.MusicFile.ReadFileResult> => {

@@ -17,7 +17,15 @@ export const getRoot = () => localFs.getRootPath()
 export const getIndex = async(scope: string[]) => {
   const root = localFs.getRootPath()
   log.info('rpc', `getIndex called by peer localRoot=${root} scope=${JSON.stringify(scope ?? [])}`)
-  return localFs.scanIndex(root, normalizeScope(scope ?? []))
+  const index = await localFs.scanIndex(root, normalizeScope(scope ?? []))
+  return { ...index, repairDigestSupport: true }
+}
+
+/** 仅在协商支持后按相对路径核对修复文件，拒绝跨根目录请求。 */
+export const getDigest = async(relPath: string, expectedRoot: string) => {
+  const root = localFs.getRootPath()
+  if (!root || root !== expectedRoot) throw new Error('同步目录已变化，请重新扫描')
+  return localFs.flacDigest(root, relPath)
 }
 
 /** 协议：按偏移读取原文件，无需缓存整份音频。 */

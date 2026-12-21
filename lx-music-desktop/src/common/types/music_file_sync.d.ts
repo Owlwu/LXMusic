@@ -56,6 +56,7 @@ declare namespace LX {
          * 旧对端没有该字段，发起端因此不传/不删对端封面，避免覆盖旧对端已有封面。
          */
         coverSupport?: boolean
+        repairDigestSupport?: boolean
       }
 
       type FileGroupKey = 'remoteAdded' | 'localAdded' | 'remoteDeleted' | 'localDeleted' | 'conflict'
@@ -63,6 +64,7 @@ declare namespace LX {
       type TransferDirection = 'push' | 'pull'
 
       interface PlanItem {
+        repairComparison?: 'equal' | 'repair' | 'undo' | 'diverged'
         group: FileGroupKey
         path: string
         localSize: number | null

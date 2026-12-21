@@ -4,6 +4,7 @@ import { getSocket } from '../client/client'
 export interface MusicFilePeer {
   musicFile_get_root: () => Promise<string>
   musicFile_get_index: (scope: string[]) => Promise<LX.Sync.MusicFile.FileIndex>
+  musicFile_get_digest: (path: string, expectedRoot: string) => Promise<string>
   musicFile_read_file: (path: string, offset: number, size: number) => Promise<LX.Sync.MusicFile.ReadFileResult>
   musicFile_write_file: (path: string, offset: number, data: string, isLast: boolean) => Promise<void>
   musicFile_delete_file: (path: string, withLyric: boolean) => Promise<void>

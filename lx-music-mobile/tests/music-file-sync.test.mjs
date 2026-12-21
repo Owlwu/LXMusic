@@ -379,6 +379,10 @@ export default log
 fs.writeFileSync(path.join(moduleDir, 'fs.ts'), `
 export const temporaryDirectoryPath = '/cache'
 const lookup = path => Object.values(globalThis.__fakeDirs).flat().find(file => file.path === path)
+export const hash = async (path, algorithm) => {
+  if (algorithm !== 'sha256' || !lookup(path)) throw Error('bad digest request')
+  return 'a'.repeat(64)
+}
 export const existsFile = async path => !!lookup(path)
 export const stat = async path => lookup(path) ?? { size: 0 }
 export const mkdir = async () => {}
@@ -433,6 +437,10 @@ globalThis.__fakeDirs = {
 
 const localFs = await import(pathToFileURL(path.join(moduleDir, 'localFs.ts')).href)
 const scanned = await localFs.scanIndex('/root', [])
+check('按需读取 FLAC 完整摘要', await localFs.flacDigest('/root', 'Album/song.flac'), 'a'.repeat(64))
+for (const rel of ['../escape.flac', 'Album/song.lrc', 'missing.flac']) {
+  check('拒绝无效摘要路径 ' + rel, await localFs.flacDigest('/root', rel).then(() => false, () => true), true)
+}
 check('scanIndex 返回 coverSupport:true', scanned.coverSupport, true)
 check('scanIndex 只保留音频', scanned.files.map(file => file.path), ['Album/song.flac', 'Album/song2.flac', 'root.mp3'])
 check('scanIndex 收集文件夹', scanned.folders, ['Album'])

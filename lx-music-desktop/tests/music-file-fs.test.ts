@@ -6,6 +6,8 @@
  *
  * 运行：node tests/music-file-fs.test.ts
  */
+import { createHash } from 'node:crypto'
+import { checkRepairs, checkSelection, transferChecked } from '../src/main/modules/sync/musicFile/repairChecks.ts'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -345,6 +347,80 @@ await checkThrows('拒绝 ../ 逃逸', () => localFs.readFileChunk(rootA, '../se
 await checkThrows('拒绝绝对路径', () => localFs.writeFileChunk(rootA, '/tmp/x.mp3', 0, 'AAAA', true))
 await checkThrows('拒绝盘符路径', () => localFs.deleteFileWithLyric(rootA, 'C:/Windows/x.mp3', false))
 check('越界文件未被创建', fs.existsSync(path.join(workspace, 'secret.txt')), false)
+
+console.log('\n== 标签修复：首尾采样相同、文件中间不同 ==')
+{
+  const rel = 'テスト/ぼ.flac'
+  const disk = rel.normalize('NFD')
+  const pc = path.join(workspace, 'digest-pc')
+  const phone = path.join(workspace, 'digest-mobile')
+  const key = { pairId: 'device-a', localRoot: pc, remoteRoot: phone }
+  writeFile(pc, disk, 24000)
+  writeFile(phone, rel, 24000)
+  writeFile(pc, 'ordinary.flac', 11000)
+  writeFile(phone, 'ordinary.flac', 11000)
+  const src = path.join(pc, disk)
+  const dst = path.join(phone, rel)
+  const bytes = fs.readFileSync(src)
+  const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex')
+  const before = sha(bytes)
+  bytes[12000] ^= 1
+  fs.writeFileSync(src, bytes)
+  const after = sha(bytes)
+  const journal = { id: 'a', file: src, status: 'done', time: 100, pendingSync: true, before, after }
+  const local = await localFs.scanIndex(pc, [])
+  const remote = { ...await localFs.scanIndex(phone, []), repairDigestSupport: true }
+  check('普通首尾取样无法发现此差异', diff.buildPlan(local, remote, []).conflict.length, 0)
+  const reads: string[] = []
+  const readPC = async (name: string) => localFs.flacDigest(pc, name)
+  const readPhone = async (name: string) => {
+    reads.push(name)
+    return localFs.flacDigest(phone, name)
+  }
+  const audit = async(records = [journal]) => checkRepairs(key, local, remote, records, readPC, readPhone, () => false)
+  const preview = await audit([journal, { ...journal, file: path.join(workspace, 'outside.flac') },
+    { ...journal, file: path.join(pc, 'ordinary.flac'), status: 'aborted' }, { ...journal, time: 1, after: before }])
+  check('仅对范围内已完成修复请求摘要，路径使用 NFC', reads, [rel])
+  check('本地 NFD 文件完整摘要', await readPC(rel), after)
+  const repairPlan = diff.buildPlan(local, remote, [], preview.results)
+  check('完整摘要识别修复，建议推送但不自动勾选', repairPlan.conflict.map((item: any) =>
+    [item.path, item.repairComparison, item.defaultDirection, item.defaultChecked]), [[rel, 'repair', 'push', false]])
+  const actions = diff.buildActions(repairPlan, { [diff.planSelectionKey('conflict', rel)]: true }, {})
+  check('手动勾选后推送', actions[0].kind, 'upload')
+  checkSelection(preview, await audit(), actions)
+  await checkThrows('切换设备后禁止沿用旧选择', async() => checkSelection(preview, { ...preview, key: { ...key, pairId: 'b' } }, actions))
+  const unsupported = await checkRepairs(key, local, { ...remote, repairDigestSupport: undefined }, [journal],
+    readPC, async() => { throw Error('不应调用旧端') }, () => false)
+  check('旧端回退并提示', [unsupported.unsupported, unsupported.results.size], [1, 0])
+  await checkThrows('拒绝无效摘要', async() => checkRepairs(key, local, remote, [journal], readPC, async() => 'x', () => false))
+  await checkThrows('中止摘要核对', async() => checkRepairs(key, local, remote, [journal], readPC, readPhone, () => true))
+  await checkThrows('摘要拒绝越界', async() => readPC('../outside.flac'))
+  await checkThrows('摘要拒绝非 FLAC', async() => readPC('bad.txt'))
+  bytes[12001] ^= 1
+  fs.writeFileSync(dst, bytes)
+  const changed = await audit()
+  check('对端另有编辑转为冲突', changed.results.get(rel), 'diverged')
+  await checkThrows('核对后发生编辑，拒绝原选择', async() => checkSelection(preview, changed, actions))
+  const push = async(fn: () => Promise<void>) => transferChecked(preview, rel, 'upload', async() => readPC(rel), async() => readPhone(rel), fn)
+  let writes = 0
+  await checkThrows('传输前文件变化时终止', async() => push(async() => { writes++ }))
+  check('未覆盖对端后续编辑', writes, 0)
+  bytes[12001] ^= 1
+  bytes[12000] ^= 1
+  fs.writeFileSync(dst, bytes)
+  await checkThrows('目标端未写入不能记成功', async() => push(async() => {}))
+  await push(async() => fs.copyFileSync(src, dst))
+  const equal = await audit()
+  check('摘要相同不重复提示', diff.buildPlan(local, remote, [], equal.results).conflict.length, 0)
+  fs.writeFileSync(src, bytes)
+  const undo = { ...journal, id: 'b', time: 101, before: after, after: before, undoOf: 'a' }
+  check('撤销后对端仍为已修复版本', (await audit([journal, undo])).results.get(rel), 'undo')
+  await transferChecked(await audit([journal, undo]), rel, 'download', async() => readPC(rel), async() => readPhone(rel), async() => fs.copyFileSync(dst, src))
+  check('下载后完整摘要一致', await readPC(rel), after)
+  const missing = { ...remote, files: [] }
+  const absent = await checkRepairs(key, local, missing, [journal], readPC, readPhone, () => false)
+  check('对端缺失时保留原删除判定', diff.buildPlan(local, missing, [rel], absent.results).remoteDeleted[0].path, rel)
+}
 
 fs.rmSync(workspace, { recursive: true, force: true })
 fs.rmSync(moduleDir, { recursive: true, force: true })
