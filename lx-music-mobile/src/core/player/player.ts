@@ -1,3 +1,4 @@
+import { adjacentHistory, adjacentIndex, createNextTrackCache } from './queue'
 import { isInitialized, initial as playerInitial, isEmpty, setPause, setPlay, setResource, setStop, initTrackInfo } from '@/plugins/player'
 import {
   setStatusText,
@@ -401,26 +402,19 @@ const handleToggleStop = async() => {
 }
 
 
-const randomNextMusicInfo = {
-  info: null as LX.Player.PlayMusicInfo | null,
-  // index: -1,
-}
-export const resetRandomNextMusicInfo = () => {
-  if (randomNextMusicInfo.info) {
-    randomNextMusicInfo.info = null
-    // randomNextMusicInfo.index = -1
-  }
-}
+const randomNext = createNextTrackCache<LX.Player.PlayMusicInfo>()
+export const resetRandomNextMusicInfo = randomNext.reset
 
 export const getNextPlayMusicInfo = async(): Promise<LX.Player.PlayMusicInfo | null> => {
-  if (playerState.tempPlayList.length) { // 如果稍后播放列表存在歌曲则直接播放改列表的歌曲
+  if (playerState.tempPlayList.length) { // 如果稍后播放列表存在歌曲则直接播放该列表的歌曲
     const playMusicInfo = playerState.tempPlayList[0]
     return playMusicInfo
   }
 
   if (playerState.playMusicInfo.musicInfo == null) return null
 
-  if (randomNextMusicInfo.info) return randomNextMusicInfo.info
+  const pending = randomNext.snapshot()
+  if (pending.value) return pending.value
 
   const playMusicInfo = playerState.playMusicInfo
   const playInfo = playerState.playInfo
@@ -430,30 +424,11 @@ export const getNextPlayMusicInfo = async(): Promise<LX.Player.PlayMusicInfo | n
   const currentList = getList(currentListId)
 
   const playedList = playerState.playedList
-  if (playedList.length) { // 移除已播放列表内不存在原列表的歌曲
-    let currentId: string
-    if (playMusicInfo.isTempPlay) {
-      const musicInfo = currentList[playInfo.playerPlayIndex]
-      if (musicInfo) currentId = musicInfo.id
-    } else {
-      currentId = playMusicInfo.musicInfo!.id
-    }
-    // 从已播放列表移除播放列表已删除的歌曲
-    let index
-    for (index = playedList.findIndex(m => m.musicInfo.id === currentId) + 1; index < playedList.length; index++) {
-      const playMusicInfo = playedList[index]
-      const currentId = playMusicInfo.musicInfo.id
-      if (playMusicInfo.listId == currentListId && !currentList.some(m => m.id === currentId)) {
-        removePlayedList(index)
-        continue
-      }
-      break
-    }
-
-    if (index < playedList.length) return playedList[index]
-  }
+  const currentId = playMusicInfo.isTempPlay ? currentList[playInfo.playerPlayIndex]?.id : playMusicInfo.musicInfo?.id
+  const historyItem = adjacentHistory(playedList, currentId, currentListId, currentList, 1, removePlayedList)
+  if (historyItem) return historyItem
   // const isCheckFile = findNum > 2 // 针对下载列表，如果超过两次都碰到无效歌曲，则过滤整个列表内的无效歌曲
-  let { filteredList, playerIndex } = await filterList({ // 过滤已播放歌曲
+  const { filteredList, playerIndex } = await filterList({ // 过滤已播放歌曲
     listId: currentListId,
     list: currentList,
     playedList,
@@ -461,27 +436,11 @@ export const getNextPlayMusicInfo = async(): Promise<LX.Player.PlayMusicInfo | n
     isNext: true,
   })
 
-  if (!filteredList.length) return null
-  // let currentIndex: number = filteredList.indexOf(currentList[playInfo.playerPlayIndex])
-  if (playerIndex == -1 && filteredList.length) playerIndex = 0
-  let nextIndex = playerIndex
-
-  let togglePlayMethod = settingState.setting['player.togglePlayMethod']
-  switch (togglePlayMethod) {
-    case 'listLoop':
-      nextIndex = playerIndex === filteredList.length - 1 ? 0 : playerIndex + 1
-      break
-    case 'random':
-      nextIndex = getRandom(0, filteredList.length)
-      break
-    case 'list':
-      nextIndex = playerIndex === filteredList.length - 1 ? -1 : playerIndex + 1
-      break
-    case 'singleLoop':
-      break
-    default:
-      return null
-  }
+  if (pending !== randomNext.snapshot() || !filteredList.length) return null
+  const togglePlayMethod = settingState.setting['player.togglePlayMethod']
+  const nextIndex = adjacentIndex(
+    togglePlayMethod, playerIndex, filteredList.length, 1, true, getRandom,
+  )
   if (nextIndex < 0) return null
 
   const nextPlayMusicInfo = {
@@ -490,10 +449,7 @@ export const getNextPlayMusicInfo = async(): Promise<LX.Player.PlayMusicInfo | n
     isTempPlay: false,
   }
 
-  if (togglePlayMethod == 'random') {
-    randomNextMusicInfo.info = nextPlayMusicInfo
-    // randomNextMusicInfo.index = nextIndex
-  }
+  if (togglePlayMethod == 'random') return randomNext.save(pending, nextPlayMusicInfo)
   return nextPlayMusicInfo
 }
 
@@ -517,7 +473,7 @@ export const playNext = async(isAutoToggle = false): Promise<void> => {
     playedListSize: playerState.playedList.length,
     listId: playerState.playInfo.playerListId ?? '',
   })
-  if (playerState.tempPlayList.length) { // 如果稍后播放列表存在歌曲则直接播放改列表的歌曲
+  if (playerState.tempPlayList.length) { // 如果稍后播放列表存在歌曲则直接播放该列表的歌曲
     const playMusicInfo = playerState.tempPlayList[0]
     removeTempPlayList(0)
     await handlePlayNext(playMusicInfo)
@@ -546,40 +502,22 @@ export const playNext = async(isAutoToggle = false): Promise<void> => {
 
   const playedList = playerState.playedList
 
-  if (playedList.length) { // 移除已播放列表内不存在原列表的歌曲
-    let currentId: string
-    if (playMusicInfo.isTempPlay) {
-      const musicInfo = currentList[playInfo.playerPlayIndex]
-      if (musicInfo) currentId = musicInfo.id
-    } else {
-      currentId = playMusicInfo.musicInfo.id
-    }
-    // 从已播放列表移除播放列表已删除的歌曲
-    let index
-    for (index = playedList.findIndex(m => m.musicInfo.id === currentId) + 1; index < playedList.length; index++) {
-      const playMusicInfo = playedList[index]
-      const currentId = playMusicInfo.musicInfo.id
-      if (playMusicInfo.listId == currentListId && !currentList.some(m => m.id === currentId)) {
-        removePlayedList(index)
-        continue
-      }
-      break
-    }
-
-    if (index < playedList.length) {
-      await handlePlayNext(playedList[index])
-      info('PLAYER', 'playNext exit via playedList', {
-        id: playedList[index].musicInfo.id,
-        elapsed: Date.now() - startTime,
-      })
-      markEvent('player.playNext.exit', { via: 'playedList', elapsed: Date.now() - startTime })
-      return
-    }
+  const currentId = playMusicInfo.isTempPlay ? currentList[playInfo.playerPlayIndex]?.id : playMusicInfo.musicInfo?.id
+  const historyItem = adjacentHistory(playedList, currentId, currentListId, currentList, 1, removePlayedList)
+  if (historyItem) {
+    await handlePlayNext(historyItem)
+    info('PLAYER', 'playNext exit via playedList', {
+      id: historyItem.musicInfo.id,
+      elapsed: Date.now() - startTime,
+    })
+    markEvent('player.playNext.exit', { via: 'playedList', elapsed: Date.now() - startTime })
+    return
   }
-  if (randomNextMusicInfo.info) {
-    await handlePlayNext(randomNextMusicInfo.info)
+  const randomItem = randomNext.snapshot().value
+  if (randomItem) {
+    await handlePlayNext(randomItem)
     info('PLAYER', 'playNext exit via randomNextMusicInfo', {
-      id: randomNextMusicInfo.info.musicInfo.id,
+      id: randomItem.musicInfo.id,
       elapsed: Date.now() - startTime,
     })
     markEvent('player.playNext.exit', { via: 'random', elapsed: Date.now() - startTime })
@@ -587,7 +525,7 @@ export const playNext = async(isAutoToggle = false): Promise<void> => {
   }
   // const isCheckFile = findNum > 2 // 针对下载列表，如果超过两次都碰到无效歌曲，则过滤整个列表内的无效歌曲
   const filterStart = Date.now()
-  let { filteredList, playerIndex } = await filterList({ // 过滤已播放歌曲
+  const { filteredList, playerIndex } = await filterList({ // 过滤已播放歌曲
     listId: currentListId,
     list: currentList,
     playedList,
@@ -604,36 +542,10 @@ export const playNext = async(isAutoToggle = false): Promise<void> => {
     info('PLAYER', 'playNext exit via handleToggleStop (empty filteredList)')
     return handleToggleStop()
   }
-  // let currentIndex: number = filteredList.indexOf(currentList[playInfo.playerPlayIndex])
-  if (playerIndex == -1 && filteredList.length) playerIndex = 0
-  let nextIndex = playerIndex
-
-  let togglePlayMethod = settingState.setting['player.togglePlayMethod']
-  if (!isAutoToggle) {
-    switch (togglePlayMethod) {
-      case 'list':
-      case 'singleLoop':
-      case 'none':
-        togglePlayMethod = 'listLoop'
-    }
-  }
-  switch (togglePlayMethod) {
-    case 'listLoop':
-      nextIndex = playerIndex === filteredList.length - 1 ? 0 : playerIndex + 1
-      break
-    case 'random':
-      nextIndex = getRandom(0, filteredList.length)
-      break
-    case 'list':
-      nextIndex = playerIndex === filteredList.length - 1 ? -1 : playerIndex + 1
-      break
-    case 'singleLoop':
-      break
-    default:
-      nextIndex = -1
-      info('PLAYER', 'playNext exit via default method')
-      return
-  }
+  const togglePlayMethod = settingState.setting['player.togglePlayMethod']
+  const nextIndex = adjacentIndex(
+    togglePlayMethod, playerIndex, filteredList.length, 1, isAutoToggle, getRandom,
+  )
   if (nextIndex < 0) {
     info('PLAYER', 'playNext exit via nextIndex < 0', { togglePlayMethod })
     return
@@ -681,40 +593,20 @@ export const playPrev = async(isAutoToggle = false): Promise<void> => {
   const currentList = getList(currentListId)
 
   const playedList = playerState.playedList
-  if (playedList.length) {
-    let currentId: string
-    if (playMusicInfo.isTempPlay) {
-      const musicInfo = currentList[playInfo.playerPlayIndex]
-      if (musicInfo) currentId = musicInfo.id
-    } else {
-      currentId = playMusicInfo.musicInfo.id
-    }
-    // 从已播放列表移除播放列表已删除的歌曲
-    let index
-    for (index = playedList.findIndex(m => m.musicInfo.id === currentId) - 1; index > -1; index--) {
-      const playMusicInfo = playedList[index]
-      const currentId = playMusicInfo.musicInfo.id
-      if (playMusicInfo.listId == currentListId && !currentList.some(m => m.id === currentId)) {
-        removePlayedList(index)
-        continue
-      }
-      break
-    }
-
-    if (index > -1) {
-      await handlePlayNext(playedList[index])
-      info('PLAYER', 'playPrev exit via playedList', {
-        id: playedList[index].musicInfo.id,
-        elapsed: Date.now() - startTime,
-      })
-      markEvent('player.playPrev.exit', { via: 'playedList', elapsed: Date.now() - startTime })
-      return
-    }
+  const currentId = playMusicInfo.isTempPlay ? currentList[playInfo.playerPlayIndex]?.id : playMusicInfo.musicInfo?.id
+  const historyItem = adjacentHistory(playedList, currentId, currentListId, currentList, -1, removePlayedList)
+  if (historyItem) {
+    await handlePlayNext(historyItem)
+    info('PLAYER', 'playPrev exit via playedList', {
+      id: historyItem.musicInfo.id,
+      elapsed: Date.now() - startTime,
+    })
+    markEvent('player.playPrev.exit', { via: 'playedList', elapsed: Date.now() - startTime })
+    return
   }
-
   // const isCheckFile = findNum > 2
   const filterStart = Date.now()
-  let { filteredList, playerIndex } = await filterList({ // 过滤已播放歌曲
+  const { filteredList, playerIndex } = await filterList({ // 过滤已播放歌曲
     listId: currentListId,
     list: currentList,
     playedList,
@@ -731,40 +623,11 @@ export const playPrev = async(isAutoToggle = false): Promise<void> => {
     return handleToggleStop()
   }
 
-  // let currentIndex = filteredList.indexOf(currentList[playInfo.playerPlayIndex])
-  if (playerIndex == -1 && filteredList.length) playerIndex = 0
-  let nextIndex = playerIndex
-  if (!playMusicInfo.isTempPlay) {
-    let togglePlayMethod = settingState.setting['player.togglePlayMethod']
-    if (!isAutoToggle) {
-      switch (togglePlayMethod) {
-        case 'list':
-        case 'singleLoop':
-        case 'none':
-          togglePlayMethod = 'listLoop'
-      }
-    }
-    switch (togglePlayMethod) {
-      case 'random':
-        nextIndex = getRandom(0, filteredList.length)
-        break
-      case 'listLoop':
-      case 'list':
-        nextIndex = playerIndex === 0 ? filteredList.length - 1 : playerIndex - 1
-        break
-      case 'singleLoop':
-        break
-      default:
-        nextIndex = -1
-        info('PLAYER', 'playPrev exit via default method')
-        return
-    }
-    if (nextIndex < 0) {
-      info('PLAYER', 'playPrev exit via nextIndex < 0', { togglePlayMethod })
-      return
-    }
-  }
-
+  const togglePlayMethod = settingState.setting['player.togglePlayMethod']
+  const nextIndex = playMusicInfo.isTempPlay ? Math.max(0, playerIndex) : adjacentIndex(
+    togglePlayMethod, playerIndex, filteredList.length, -1, isAutoToggle, getRandom,
+  )
+  if (nextIndex < 0) return
 
   await handlePlayNext({
     musicInfo: filteredList[nextIndex],
