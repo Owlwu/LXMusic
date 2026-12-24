@@ -53,3 +53,6 @@ allprojects {
         maven { url 'https://www.jitpack.io' }
     }
 }
+
+// Extend the pinned TrackPlayer bridge without modifying node_modules.
+apply from: file("trackplayer/bridge.gradle")

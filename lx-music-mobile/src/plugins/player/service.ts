@@ -6,7 +6,7 @@ import TrackPlayer, { State as TPState, Event as TPEvent } from 'react-native-tr
 import { isTempId, isEmpty } from './utils'
 // import { play as lrcPlay, pause as lrcPause } from '@/core/lyric'
 import { exitApp } from '@/core/common'
-import { cancelLocalStartup } from './localStartup'
+import { cancelLocalStartup, confirmLocalStartup } from './localStartup'
 import { getCurrentTrackId } from './playList'
 import { pause, play, playNext, playPrev } from '@/core/player/player'
 import { setStatusText } from '@/core/player/playStatus'
@@ -181,7 +181,7 @@ const registerPlaybackService = async() => {
         global.app_event.pause()
         break
       case TPState.Playing:
-        cancelLocalStartup()
+        confirmLocalStartup()
         global.app_event.playerPlaying()
         global.app_event.play()
         break
