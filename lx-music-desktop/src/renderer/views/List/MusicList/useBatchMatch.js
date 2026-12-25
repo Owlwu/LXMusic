@@ -59,7 +59,7 @@ export default () => {
     targets: { lyric, cover },
     getFileState: mediaMatchGetFileState,
     searchLyricCandidates: async(musicInfo) => {
-      const result = await mediaMatchSearch({ musicInfo: toPlainMusicInfo(musicInfo) })
+      const result = await mediaMatchSearch({ musicInfo: toPlainMusicInfo(musicInfo), batch: true })
       return result?.candidates ?? []
     },
     getCandidateLyric: async(candidate) => {
@@ -72,7 +72,7 @@ export default () => {
       })
     },
     searchCoverCandidates: async(musicInfo) => {
-      const result = await coverMatchSearch({ musicInfo: toPlainMusicInfo(musicInfo) })
+      const result = await coverMatchSearch({ musicInfo: toPlainMusicInfo(musicInfo), batch: true })
       return result?.candidates ?? []
     },
     applyCover: async(musicInfo, candidate) => {

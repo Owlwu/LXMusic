@@ -25,16 +25,21 @@ npm --prefix lx-music-mobile test
 
 ### 桌面端批量处理与标签扫描
 
-从仓库根目录运行以下两项测试。
+从仓库根目录运行以下三项测试。
 
 ```bash
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lx-music-desktop/tests/tag-scan.test.ts
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lx-music-desktop/tests/batch-match.test.ts
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lx-music-desktop/tests/batch-search.test.ts
 ```
 
 标签测试覆盖《深雪》的标签文本、正常外文、多解、跨目录隔离、取消、单文件失败和报告筛选。10,000 首用例使用合成元数据，未计入真实磁盘读取、音频解析和界面渲染时间。
 
-批量补全测试还覆盖四种范围、跨歌单去重与归属、只补歌词或封面、全部读取失败或跳过、扫描和匹配阶段取消后的实际进度。标签测试会对仓库 localmusic 中的 FLAC、OGG 比较扫描前后的 SHA-256。可将环境变量 `LX_TAG_SAMPLE` 指向原始乱码版《3-02. 深雪.flac》，额外核对真实文件的标签、候选和摘要。已修复的文件不适用该断言。
+`batch-search.test.ts` 模拟三个歌词来源和两个封面来源，检查批量查询只使用歌名、本地评分区分歌手、同分优先同专辑和手动关键词保留。该测试不访问在线服务。
+
+`batch-match.test.ts` 验证歌词和封面四种有无组合，检查前 5 条歌词或前 3 张封面都不合格时仍会尝试后续合格候选。测试还覆盖四种范围、跨歌单去重与归属、只补歌词或封面、全部读取失败或跳过、扫描和匹配阶段取消后的实际进度。
+
+标签测试会对仓库 localmusic 中的 FLAC、OGG 比较扫描前后的 SHA-256。可将环境变量 `LX_TAG_SAMPLE` 指向原始乱码版《3-02. 深雪.flac》，额外核对真实文件的标签、候选和摘要。已修复的文件不适用该断言。
 
 2026-12-17 在 Windows 上只读复验了《深雪》所在目录的 57 首 FLAC。曲名均未检出异常，专辑均有高可信候选，艺术家均需确认，扫描前后文件摘要一致。在 JVM 中调用移动端所用的 jaudiotagger，读取 TITLE、ARTIST 和 ALBUM 后重新编码为 UTF-8，171 个结果与 FLAC Vorbis Comment 中对应的原始值逐字节一致。该检查覆盖原生解析库，不覆盖手机曲库缓存或界面显示。
 

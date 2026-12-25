@@ -389,6 +389,24 @@ const fallback = await runBatch([shortSong], { a: makeState() }, {
   coverCandidates: [...rejected, { ...hit, id: 'good' }],
 })
 check('只写符合条件的回退项', [fallback.lyricApplied, fallback.coverApplied], [['a:good'], ['a:good']])
+// 排在前面的高分异人版本不应消耗下载次数。
+const otherArtists = Array.from({ length: 5 }, (_, i) => ({ ...hit, id: 'other' + i, score: 1, singer: 'Artist' + i }))
+const sidecars = await runBatch(['a', 'b', 'c', 'd'].map(id => ({ ...makeMusic(id), name: shortSong.name })), {
+  a: makeState({ hasSidecarLyric: true }),
+  b: makeState({ hasSidecarCover: true }),
+  c: makeState(),
+  d: makeState({ hasSidecarLyric: true, hasSidecarCover: true }),
+}, {
+  targets: { lyric: true, cover: true },
+  lyricCandidates: [...otherArtists, { ...hit, id: 'lrc' }],
+  coverCandidates: [...otherArtists.slice(0, 3), { ...hit, id: 'jpg' }],
+})
+check('同名文件按项补缺，两项齐全时不搜索', sidecars.calls.filter(call => call.startsWith('search')), [
+  'searchCover:a', 'searchLyric:b', 'searchLyric:c', 'searchCover:c',
+])
+check('前五条不合格时仍可补歌词', sidecars.lyricApplied, ['b:lrc', 'c:lrc'])
+check('前三条不合格时仍可补封面', sidecars.coverApplied, ['a:jpg', 'c:jpg'])
+check('排除的候选不下载', sidecars.calls.some(call => call.includes(':other')), false)
 const unreadable = await runBatch([makeMusic('a'), makeMusic('b')], {}, { failStateFor: ['a'] })
 check('失败和跳过不能报告为全部齐全', unreadable.summary.none, false)
 

@@ -142,9 +142,8 @@ export const isUsableLyricResult = (result: LX.MediaMatch.LyricResult | null | u
 
 const matchLyric = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): Promise<boolean> => {
   const candidates = await deps.searchLyricCandidates(musicInfo)
-  for (const candidate of candidates.slice(0, MAX_LYRIC_FALLBACK + 1)) {
-    if (!canAutoMatch(musicInfo, candidate)) continue
-
+  const eligible = candidates.filter(candidate => canAutoMatch(musicInfo, candidate))
+  for (const candidate of eligible.slice(0, MAX_LYRIC_FALLBACK + 1)) {
     let result: LX.MediaMatch.LyricResult | null | undefined
     try {
       result = await deps.getCandidateLyric(candidate)
@@ -175,8 +174,8 @@ const matchLyric = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): P
 
 const matchCover = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): Promise<boolean> => {
   const candidates = await deps.searchCoverCandidates(musicInfo)
-  for (const candidate of candidates.slice(0, MAX_COVER_FALLBACK + 1)) {
-    if (!canAutoMatch(musicInfo, candidate)) continue
+  const eligible = candidates.filter(candidate => canAutoMatch(musicInfo, candidate))
+  for (const candidate of eligible.slice(0, MAX_COVER_FALLBACK + 1)) {
     try {
       await deps.applyCover(musicInfo, candidate)
     } catch (err) {

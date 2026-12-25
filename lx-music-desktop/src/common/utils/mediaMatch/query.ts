@@ -1,4 +1,4 @@
-import { cleanQueryName, normalizeSpace } from './normalize'
+import { cleanQueryName, normalizeKey, normalizeSpace } from './normalize'
 
 const fileExtRxp = /\.[^.\\/]+$/
 const fileNameRxp = /^.*[\\/]/
@@ -79,6 +79,23 @@ export const createMatchQuery = (musicInfo: LX.Music.MusicInfo): LX.MediaMatch.M
     fileStem,
     variants: buildVariants(name, singer, fileStem),
   }
+}
+
+/** 批量搜索只发送歌名，原始查询保留给本地评分。 */
+export const createTitleQuery = (name: string): LX.MediaMatch.MatchQuery => ({
+  name,
+  singer: '',
+  albumName: '',
+  durationSec: null,
+  fileStem: '',
+  variants: dedupeVariants([name, cleanQueryName(name)]),
+})
+
+/** 在去重前优先排列同专辑版本，后续稳定排序仍以匹配分数为主。 */
+export const prioritizeAlbum = (albumName: string, candidates: Array<{ albumName: string }>): void => {
+  const album = normalizeKey(albumName)
+  if (!album) return
+  candidates.sort((a, b) => Number(normalizeKey(b.albumName) === album) - Number(normalizeKey(a.albumName) === album))
 }
 
 /**

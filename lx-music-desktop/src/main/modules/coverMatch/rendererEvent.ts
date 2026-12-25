@@ -80,7 +80,7 @@ export default () => {
       controller.abort()
     }, SEARCH_TIMEOUT)
     try {
-      const candidates = await searchCandidates(query, controller.signal)
+      const candidates = await searchCandidates(query, controller.signal, params?.batch)
       return { candidates }
     } finally {
       clearTimeout(timer)
