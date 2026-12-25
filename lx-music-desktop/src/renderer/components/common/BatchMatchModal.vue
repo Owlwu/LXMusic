@@ -1,7 +1,7 @@
 <template lang="pug">
 material-modal(
   :show="show" width="520px" height="320px" max-width="90%" min-width="380px"
-  :bg-close="false" :close-btn="false" @close="handleClose"
+  :bg-close="true" :close-btn="true" @close="handleClose"
 )
   main(:class="$style.main")
     h2(:class="$style.title") {{ $t('batch_match__title') }}
@@ -14,10 +14,11 @@ material-modal(
       span(:class="$style.stat") {{ $t('batch_match__count_cover', { cover: progress.cover }) }}
       span(:class="[$style.stat, $style.statFailed]") {{ $t('batch_match__count_failed', { failed: progress.failed }) }}
       span(:class="$style.stat") {{ $t('batch_match__count_skipped', { skipped: progress.skipped }) }}
-    div(v-if="isDone" :class="$style.summary") {{ summaryText }}
+    div(v-if="isDone" :class="$style.summary") {{ summaryText }} {{ progress.notice }}
     div(:class="$style.footer")
-      base-btn(v-if="!isDone" :class="$style.btn" :disabled="canceling" @click="handleCancel")
-        | {{ canceling ? $t('batch_match__canceling') : $t('batch_match__cancel') }}
+      base-btn(v-if="!isDone" :class="$style.btn" @click="handleClose") {{ $t('batch_match__background') }}
+      base-btn(v-if="!isDone" :class="$style.btn" :disabled="progress.canceling" @click="handleCancel")
+        | {{ progress.canceling ? $t('batch_match__canceling') : $t('batch_match__cancel') }}
       base-btn(v-else :class="$style.btn" @click="handleClose") {{ $t('btn_confirm') }}
 </template>
 
@@ -46,17 +47,13 @@ export default {
     },
   },
   emits: ['update:show', 'cancel'],
-  data() {
-    return {
-      canceling: false,
-    }
-  },
   computed: {
     isDone() {
       return this.progress.phase === 'done'
     },
     phaseText() {
       switch (this.progress.phase) {
+        case 'preparing':
         case 'scanning':
           return this.$t('batch_match__scanning')
         case 'matching':
@@ -71,6 +68,7 @@ export default {
         total: this.progress.total,
         name: this.progress.name || '--',
       }
+      if (this.progress.phase === 'preparing') return this.progress.total ? `${data.current}/${data.total}` : ''
       if (this.progress.phase === 'scanning') return this.$t('batch_match__scan_current', data)
       if (this.progress.phase === 'matching') return this.$t('batch_match__match_current', data)
       return ''
@@ -82,6 +80,7 @@ export default {
     },
     summaryText() {
       if (this.progress.canceled) return this.$t('batch_match__canceled', { done: this.progress.processed ?? 0 })
+      if (this.progress.notice && !this.progress.processed && !this.progress.failed && !this.progress.skipped) return ''
       if (this.progress.none) return this.$t('batch_match__none')
       return this.$t('batch_match__summary', {
         lyric: this.progress.lyric,
@@ -91,22 +90,11 @@ export default {
       })
     },
   },
-  watch: {
-    show(val) {
-      if (val) this.canceling = false
-    },
-    'progress.phase'(val) {
-      if (val === 'done') this.canceling = false
-    },
-  },
   methods: {
     handleCancel() {
-      if (this.canceling) return
-      this.canceling = true
       this.$emit('cancel')
     },
     handleClose() {
-      if (!this.isDone) return
       this.$emit('update:show', false)
     },
   },
@@ -195,6 +183,7 @@ export default {
 }
 
 .footer {
+  gap: 8px;
   flex: auto;
   display: flex;
   flex-flow: row nowrap;

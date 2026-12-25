@@ -255,6 +255,8 @@ check('覆盖同名 JPEG', fs.readFileSync(jpgPath).equals(secondJpeg), true)
 check('覆盖不产生备份', fs.existsSync(jpgBackupPath), false)
 
 const pngData = makePng(600, 600, 4)
+check('后台复查已有 JPG 时跳过 PNG', await coverFile.applyCoverImage(audioPath, pngData, async() => !fs.existsSync(jpgPath)), null)
+check('后台跳过时保留手动封面', fs.readFileSync(jpgPath).equals(secondJpeg), true)
 const originalWriteFile = fsPromises.writeFile
 fsPromises.writeFile = async () => {
   throw Object.assign(new Error('no space left on device'), { code: 'ENOSPC' })

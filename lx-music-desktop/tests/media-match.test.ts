@@ -344,6 +344,7 @@ const lrcPath = path.join(workDir, 'Artist - Song.lrc')
 const upperLrcPath = path.join(workDir, 'Artist - Song.LRC')
 const backupPath = lrcPath + '.bak'
 check('首次写入返回同名 LRC 路径', await lrcFile.applyLrc(audioPath, '[ti:Song]\n[00:01]hello\n'), { lrcPath })
+check('后台复查已有歌词时跳过写入', await lrcFile.applyLrc(audioPath, 'background', async() => !fs.existsSync(lrcPath)), null)
 check('首次写入内容正确', fs.readFileSync(lrcPath, 'utf8'), '[ti:Song]\n[00:01]hello\n')
 await lrcFile.applyLrc(audioPath, 'matched-lrc')
 check('直接覆盖旧歌词', fs.readFileSync(lrcPath, 'utf8'), 'matched-lrc')

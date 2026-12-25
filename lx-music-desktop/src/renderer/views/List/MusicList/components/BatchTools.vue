@@ -143,7 +143,7 @@ import { readTrack, scanTracks, ruleVersion, strategies } from '@common/utils/ta
 import { summarize, samples, groupFeedback, canMark, markRows, feedbackLabels } from '@common/utils/tagScan/report'
 import { openSaveDir, showSelectDialog } from '@renderer/utils/ipc'
 import { dialog } from '@renderer/plugins/Dialog'
-import { collectScope, prepareMatching } from '../batchScope'
+import { collectScope } from '../batchScope'
 import { loadReports, clearReports, saveReport } from '../scanHistory'
 
 const pageSize = 30
@@ -256,6 +256,19 @@ export default {
           await this.choose()
           if (!this.folder) return
         }
+        if (this.tab === 'match') {
+          const started = await this.match({
+            scope: this.scope,
+            label: this.scope === 'folder' ? this.folder : this.scopes[this.scope],
+            listId: this.listId,
+            selected: this.scope === 'selected' ? [...this.selected] : [],
+            folder: this.folder,
+            lyric: this.lyric,
+            cover: this.cover,
+          })
+          if (started) this.$emit('update:show', false)
+          return
+        }
         const canceled = () => this.stopped
         const progress = done => { this.done = done }
         const listId = this.listId
@@ -271,13 +284,6 @@ export default {
         this.total = songs.size
         if (!songs.size) {
           this.notice += '所选范围内没有本地歌曲。'
-          return
-        }
-        if (this.tab === 'match') {
-          const musics = await prepareMatching(songs, canceled, progress, async files => await window.lx.worker.main.createLocalMusicInfos(files))
-          if (canceled()) return
-          if (musics.length !== songs.size) this.notice += '无法读取 ' + (songs.size - musics.length) + ' 首。'
-          if (musics.length) await this.match({ songs, musics, listId, lyric: this.lyric, cover: this.cover })
           return
         }
         const files = [...songs.keys()]

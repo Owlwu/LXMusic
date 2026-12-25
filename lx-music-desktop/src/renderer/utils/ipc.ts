@@ -451,7 +451,7 @@ export const mediaMatchGetLyric = async(params: LX.MediaMatch.GetLyricParams) =>
  * 在线匹配歌词：写入同名 LRC（主进程负责原子写）
  */
 export const mediaMatchApplyLrc = async(params: LX.MediaMatch.ApplyParams) => {
-  return rendererInvoke<LX.MediaMatch.ApplyParams, LX.MediaMatch.ApplyResult>(MEDIA_MATCH_EVENT_NAME.apply_lrc, params)
+  return rendererInvoke<LX.MediaMatch.ApplyParams, LX.MediaMatch.ApplyResult | null>(MEDIA_MATCH_EVENT_NAME.apply_lrc, params)
 }
 
 /**
@@ -495,7 +495,7 @@ export const coverMatchSearch = async(params: LX.CoverMatch.SearchParams) => {
  * 在线匹配封面：下载并写入同名封面（主进程负责校验和原子写）
  */
 export const coverMatchApply = async(params: LX.CoverMatch.ApplyParams) => {
-  return rendererInvoke<LX.CoverMatch.ApplyParams, LX.CoverMatch.ApplyResult>(COVER_MATCH_EVENT_NAME.apply, params)
+  return rendererInvoke<LX.CoverMatch.ApplyParams, LX.CoverMatch.ApplyResult | null>(COVER_MATCH_EVENT_NAME.apply, params)
 }
 
 /**

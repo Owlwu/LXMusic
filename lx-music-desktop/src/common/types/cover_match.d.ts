@@ -47,6 +47,7 @@ declare namespace LX {
     }
 
     interface ApplyParams {
+      onlyIfMissing?: boolean
       musicInfo: LX.Music.MusicInfo
       candidate: CoverCandidate
     }

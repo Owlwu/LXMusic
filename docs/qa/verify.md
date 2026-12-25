@@ -25,15 +25,18 @@ npm --prefix lx-music-mobile test
 
 ### 桌面端批量处理与标签扫描
 
-从仓库根目录运行以下三项测试。
+从仓库根目录运行以下四项测试。
 
 ```bash
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lx-music-desktop/tests/tag-scan.test.ts
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lx-music-desktop/tests/batch-match.test.ts
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lx-music-desktop/tests/batch-search.test.ts
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lx-music-desktop/tests/batch-background.test.ts
 ```
 
 标签测试覆盖《深雪》的标签文本、正常外文、多解、跨目录隔离、取消、单文件失败和报告筛选。10,000 首用例使用合成元数据，未计入真实磁盘读取、音频解析和界面渲染时间。
+
+`batch-background.test.ts` 在文件枚举和搜索时模拟等待，检查跨页面共享任务、防止重复启动、取消、收起详情和跳过已补项。手动回归时，在临时目录启动补全，切换歌单并打开设置，从顶部工具栏查看进度。收起详情后确认任务继续，再打开详情并取消。另跑一批至完成，确认不会弹窗打断操作，工具栏可打开结果。
 
 `batch-search.test.ts` 模拟三个歌词来源和两个封面来源，检查批量查询只使用歌名、本地评分区分歌手、同分优先同专辑和手动关键词保留。该测试不访问在线服务。
 
