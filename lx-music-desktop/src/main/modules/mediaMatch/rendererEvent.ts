@@ -5,7 +5,7 @@ import { buildAwlrcLrcText } from '@common/utils/mediaMatch/qrcLyric'
 import { checkPath } from '@common/utils/nodejs'
 import { log } from '@common/utils'
 import { mediaMatchError } from './errors'
-import { getFileState } from './fileState'
+import { getFileState, stillMissing } from './fileState'
 import { createQuery, getCandidateLyric, getCandidateWordSync, searchCandidates } from './matcher'
 import { applyLrc, getLrcState, LrcFileError, deleteLrc } from './lrcFile'
 
@@ -41,7 +41,9 @@ const assertCandidate = (candidate: LX.MediaMatch.LyricsCandidate | null | undef
 const applyLyricFile = async(
   musicInfo: LX.Music.MusicInfo,
   candidate: LX.MediaMatch.LyricsCandidate,
-): Promise<LX.MediaMatch.ApplyResult> => {
+  onlyIfMissing = false,
+): Promise<LX.MediaMatch.ApplyResult | null> => {
+  const canWrite = onlyIfMissing ? async() => stillMissing(musicInfo.meta.filePath, 'missingLyric') : undefined
   // QQ 候选先尝试逐字：成功且可用 → 正文用 QRC 转出的行级歌词，并追加 [awlrc:]
   // 逐字路径不合并翻译/罗马音：QRC 时间轴与第三方行级翻译可能错位，保持二期行为不变。
   const wordSync = candidate.source === 'qq' ? await getCandidateWordSync(candidate) : null
@@ -55,7 +57,8 @@ const applyLyricFile = async(
     })
     if (!body) throw mediaMatchError('no_lyric')
     try {
-      const result = await applyLrc(musicInfo.meta.filePath, buildAwlrcLrcText(body, wordSync.lxlyric))
+      const result = await applyLrc(musicInfo.meta.filePath, buildAwlrcLrcText(body, wordSync.lxlyric), canWrite)
+      if (!result) return null
       return { ...result, hasWordSync: true }
     } catch (err) {
       throw toIpcError(err, lrcFileErrorPrefix)
@@ -81,7 +84,8 @@ const applyLyricFile = async(
   const extendedText = buildExtendedLrcText(text, { tlyric, rlyric })
 
   try {
-    const result = await applyLrc(musicInfo.meta.filePath, extendedText)
+    const result = await applyLrc(musicInfo.meta.filePath, extendedText, canWrite)
+    if (!result) return null
     return {
       ...result,
       hasWordSync: false,
@@ -133,7 +137,7 @@ export default () => {
       controller.abort()
     }, SEARCH_TIMEOUT)
     try {
-      const candidates = await searchCandidates(query, controller.signal)
+      const candidates = await searchCandidates(query, controller.signal, params?.batch)
       return { candidates }
     } finally {
       clearTimeout(timer)
@@ -150,10 +154,11 @@ export default () => {
     return getCandidateWordSync(candidate)
   })
 
-  mainHandle<LX.MediaMatch.ApplyParams, LX.MediaMatch.ApplyResult>(MEDIA_MATCH_EVENT_NAME.apply_lrc, async({ params }) => {
+  mainHandle<LX.MediaMatch.ApplyParams, LX.MediaMatch.ApplyResult | null>(MEDIA_MATCH_EVENT_NAME.apply_lrc, async({ params }) => {
     const musicInfo = await assertMusicInfo(params?.musicInfo)
     const candidate = assertCandidate(params?.candidate)
-    const result = await applyLyricFile(musicInfo, candidate)
+    const result = await applyLyricFile(musicInfo, candidate, params.onlyIfMissing)
+    if (!result) return null
     // 新 LRC 已成为该曲歌词的唯一来源：清掉旧快照，避免刷新时被 DB 缓存盖住
     const clearedDbLyric = await clearDbLyricOverride(musicInfo.id)
     return { ...result, clearedDbLyric }

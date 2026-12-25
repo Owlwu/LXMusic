@@ -103,7 +103,6 @@
     <common-lyrics-match-modal v-model:show="isShowLyricsMatch" :music-info="matchMusicInfo" @applied="handleLyricsMatchApplied" />
     <common-cover-match-modal v-model:show="isShowCoverMatch" :music-info="matchCoverMusicInfo" @applied="handleCoverMatchApplied" @deleted="handleCoverMatchDeleted" />
     <batch-tools v-model:show="batchOpen" :list-id="listId" :selected="selectedList" :match="startBatchMatch" />
-    <common-batch-match-modal v-model:show="isShowBatchMatch" :progress="batchProgress" @cancel="cancelBatchMatch" />
     <base-menu v-model="isShowItemMenu" :menus="menus" :xy="menuLocation" item-name="name" @menu-click="handleMenuClick" />
   </div>
 </template>
@@ -218,11 +217,8 @@ export default {
     } = useCoverMatch()
 
     const {
-      isShowBatchMatch,
       isBatchRunning,
-      batchProgress,
       startBatchMatch,
-      cancelBatchMatch,
     } = useBatchMatch()
 
     const {
@@ -367,11 +363,8 @@ export default {
       handleCoverMatchDeleted,
 
       batchOpen: ref(false),
-      isShowBatchMatch,
       isBatchRunning,
-      batchProgress,
       startBatchMatch,
-      cancelBatchMatch,
 
       scrollToTop,
 

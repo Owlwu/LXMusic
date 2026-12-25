@@ -200,7 +200,7 @@ export const getCoverState = async(filePath: string): Promise<LX.CoverMatch.Cove
   return { imageExists: false }
 }
 
-export const applyCoverImage = async(filePath: string, data: Uint8Array): Promise<LX.CoverMatch.ApplyResult> => {
+export const applyCoverImage = async(filePath: string, data: Uint8Array, canWrite?: () => Promise<boolean>): Promise<LX.CoverMatch.ApplyResult | null> => {
   if (!await isAudioFilePath(filePath)) {
     throw new CoverFileError('invalid_file', 'invalid audio file path')
   }
@@ -211,6 +211,7 @@ export const applyCoverImage = async(filePath: string, data: Uint8Array): Promis
   const otherPath = format === 'jpg' ? pngPath : jpgPath
 
   return withSidecarWrite(jpgPath, async() => {
+    if (canWrite && !await canWrite()) return null
     const tmpPath = imagePath + '.tmp'
     try {
       await unlinkSidecar(tmpPath)

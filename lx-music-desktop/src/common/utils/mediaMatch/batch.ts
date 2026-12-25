@@ -140,11 +140,10 @@ export const isUsableLyricResult = (result: LX.MediaMatch.LyricResult | null | u
   return typeof result?.lyric === 'string' && !!result.lyric.trim()
 }
 
-const matchLyric = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): Promise<boolean> => {
+const matchLyric = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): Promise<boolean | null> => {
   const candidates = await deps.searchLyricCandidates(musicInfo)
-  for (const candidate of candidates.slice(0, MAX_LYRIC_FALLBACK + 1)) {
-    if (!canAutoMatch(musicInfo, candidate)) continue
-
+  const eligible = candidates.filter(candidate => canAutoMatch(musicInfo, candidate))
+  for (const candidate of eligible.slice(0, MAX_LYRIC_FALLBACK + 1)) {
     let result: LX.MediaMatch.LyricResult | null | undefined
     try {
       result = await deps.getCandidateLyric(candidate)
@@ -155,7 +154,7 @@ const matchLyric = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): P
     if (!isUsableLyricResult(result)) continue
 
     try {
-      await deps.applyLyric(musicInfo, candidate)
+      if (await deps.applyLyric(musicInfo, candidate) === null) return null
     } catch (err) {
       // 该候选写入失败（网络/目录权限等）：按顺序尝试下一个可用候选
       deps.onError?.(err, 'apply_lyric')
@@ -173,12 +172,12 @@ const matchLyric = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): P
   return false
 }
 
-const matchCover = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): Promise<boolean> => {
+const matchCover = async(musicInfo: LX.Music.MusicInfo, deps: BatchMatchDeps): Promise<boolean | null> => {
   const candidates = await deps.searchCoverCandidates(musicInfo)
-  for (const candidate of candidates.slice(0, MAX_COVER_FALLBACK + 1)) {
-    if (!canAutoMatch(musicInfo, candidate)) continue
+  const eligible = candidates.filter(candidate => canAutoMatch(musicInfo, candidate))
+  for (const candidate of eligible.slice(0, MAX_COVER_FALLBACK + 1)) {
     try {
-      await deps.applyCover(musicInfo, candidate)
+      if (await deps.applyCover(musicInfo, candidate) === null) return null
     } catch (err) {
       deps.onError?.(err, 'apply_cover')
       continue
@@ -299,27 +298,33 @@ export const createBatchMatcher = (deps: BatchMatchDeps): BatchMatcher => {
           emitProgress('matching', index + 1, tasks.length, musicInfo.name)
 
           let failedThisSong = false
+          let applied = false
           if (flags.missingLyric) {
-            let ok = false
+            let ok: boolean | null = false
             try {
               ok = await matchLyric(musicInfo, deps)
             } catch (err) {
               deps.onError?.(err, 'match_lyric')
             }
-            if (ok) summary.lyric++
-            else failedThisSong = true
+            if (ok) {
+              summary.lyric++
+              applied = true
+            } else if (ok === false) failedThisSong = true
           }
           if (flags.missingCover) {
-            let ok = false
+            let ok: boolean | null = false
             try {
               ok = await matchCover(musicInfo, deps)
             } catch (err) {
               deps.onError?.(err, 'match_cover')
             }
-            if (ok) summary.cover++
-            else failedThisSong = true
+            if (ok) {
+              summary.cover++
+              applied = true
+            } else if (ok === false) failedThisSong = true
           }
           if (failedThisSong) summary.failed++
+          else if (!applied) summary.skipped++
           summary.processed++
 
           if (index < tasks.length - 1 && !canceled) await sleep(intervalMs)

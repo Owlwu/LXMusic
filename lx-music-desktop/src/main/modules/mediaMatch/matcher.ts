@@ -1,5 +1,5 @@
 import { log } from '@common/utils'
-import { createKeywordQuery, createMatchQuery } from '@common/utils/mediaMatch/query'
+import { createKeywordQuery, createMatchQuery, createTitleQuery, prioritizeAlbum } from '@common/utils/mediaMatch/query'
 import { rankCandidates } from '@common/utils/mediaMatch/score'
 import { mediaMatchError } from './errors'
 import lrclib from './providers/lrclib'
@@ -66,12 +66,15 @@ export const createQuery = (
 export const searchCandidates = async(
   query: LX.MediaMatch.MatchQuery,
   signal?: AbortSignal,
+  batch = false,
 ): Promise<LX.MediaMatch.LyricsCandidate[]> => {
+  const searchQuery = batch ? createTitleQuery(query.name) : query
   const startedAt = Date.now()
   // 各源并行 + 单源超时：慢源不再拖住整体（原实现等 allSettled，总耗时由最慢的源决定）
-  const outcomes = await Promise.all(providers.map(async provider => await searchSource(provider, query, signal)))
+  const outcomes = await Promise.all(providers.map(async provider => await searchSource(provider, searchQuery, signal)))
   const candidates: LX.MediaMatch.LyricsCandidate[] = []
   for (const outcome of outcomes) candidates.push(...outcome.candidates)
+  if (batch) prioritizeAlbum(query.albumName, candidates)
   const ranked = rankCandidates(query, candidates)
   log.debug('[mediaMatch] search aggregated', {
     cost: Date.now() - startedAt,

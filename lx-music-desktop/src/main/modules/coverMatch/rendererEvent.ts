@@ -4,6 +4,7 @@ import { log } from '@common/utils'
 import { checkPath } from '@common/utils/nodejs'
 import { createQuery, downloadCoverImage, searchCandidates, CoverMatchError } from './matcher'
 import { applyCoverImage, CoverFileError, getCoverState, deleteCover } from './coverFile'
+import { stillMissing } from '../mediaMatch/fileState'
 import { buildQqCoverUrl } from './providers/qq'
 
 const SEARCH_TIMEOUT = 15000
@@ -80,20 +81,21 @@ export default () => {
       controller.abort()
     }, SEARCH_TIMEOUT)
     try {
-      const candidates = await searchCandidates(query, controller.signal)
+      const candidates = await searchCandidates(query, controller.signal, params?.batch)
       return { candidates }
     } finally {
       clearTimeout(timer)
     }
   })
 
-  mainHandle<LX.CoverMatch.ApplyParams, LX.CoverMatch.ApplyResult>(COVER_MATCH_EVENT_NAME.apply, async({ params }) => {
+  mainHandle<LX.CoverMatch.ApplyParams, LX.CoverMatch.ApplyResult | null>(COVER_MATCH_EVENT_NAME.apply, async({ params }) => {
     const musicInfo = await assertMusicInfo(params?.musicInfo)
     const candidate = assertCandidate(params?.candidate)
     try {
       // 10s 下载超时在 downloadCoverImage 内；下载内容再做 magic/尺寸/写盘校验
       const data = await downloadCoverImage(candidate.coverUrl)
-      return await applyCoverImage(musicInfo.meta.filePath, data)
+      const canWrite = params.onlyIfMissing ? async() => stillMissing(musicInfo.meta.filePath, 'missingCover') : undefined
+      return await applyCoverImage(musicInfo.meta.filePath, data, canWrite)
     } catch (err) {
       throw toIpcError(err)
     }

@@ -389,6 +389,24 @@ const fallback = await runBatch([shortSong], { a: makeState() }, {
   coverCandidates: [...rejected, { ...hit, id: 'good' }],
 })
 check('只写符合条件的回退项', [fallback.lyricApplied, fallback.coverApplied], [['a:good'], ['a:good']])
+// 排在前面的高分异人版本不应消耗下载次数。
+const otherArtists = Array.from({ length: 5 }, (_, i) => ({ ...hit, id: 'other' + i, score: 1, singer: 'Artist' + i }))
+const sidecars = await runBatch(['a', 'b', 'c', 'd'].map(id => ({ ...makeMusic(id), name: shortSong.name })), {
+  a: makeState({ hasSidecarLyric: true }),
+  b: makeState({ hasSidecarCover: true }),
+  c: makeState(),
+  d: makeState({ hasSidecarLyric: true, hasSidecarCover: true }),
+}, {
+  targets: { lyric: true, cover: true },
+  lyricCandidates: [...otherArtists, { ...hit, id: 'lrc' }],
+  coverCandidates: [...otherArtists.slice(0, 3), { ...hit, id: 'jpg' }],
+})
+check('同名文件按项补缺，两项齐全时不搜索', sidecars.calls.filter(call => call.startsWith('search')), [
+  'searchCover:a', 'searchLyric:b', 'searchLyric:c', 'searchCover:c',
+])
+check('前五条不合格时仍可补歌词', sidecars.lyricApplied, ['b:lrc', 'c:lrc'])
+check('前三条不合格时仍可补封面', sidecars.coverApplied, ['a:jpg', 'c:jpg'])
+check('排除的候选不下载', sidecars.calls.some(call => call.includes(':other')), false)
 const unreadable = await runBatch([makeMusic('a'), makeMusic('b')], {}, { failStateFor: ['a'] })
 check('失败和跳过不能报告为全部齐全', unreadable.summary.none, false)
 
@@ -675,8 +693,9 @@ check('渲染层导出 mediaMatchGetFileState', rendererIpcSource.includes('medi
 check('渲染层使用 MEDIA_MATCH_EVENT_NAME.get_file_state', rendererIpcSource.includes('MEDIA_MATCH_EVENT_NAME.get_file_state'), true)
 check('MusicList 顶部有 batch_match__btn 按钮', musicListSource.includes('batch_match__btn'), true)
 check('MusicList 引入 useBatchMatch', musicListSource.includes('useBatchMatch'), true)
-check('MusicList 渲染进度弹窗', musicListSource.includes('common-batch-match-modal'), true)
-check('MusicList 取消按钮接线', /@cancel="cancelBatchMatch"/.test(musicListSource), true)
+const appSource = readSource('renderer/App.vue')
+check('全局进度弹窗独立于歌单', appSource.includes('common-batch-match-modal') && !musicListSource.includes('common-batch-match-modal'), true)
+check('全局取消按钮接线', /@cancel="cancelBatchMatch"/.test(appSource), true)
 check('入口不在每首歌右键菜单', musicListMenuSource.includes('batch_match'), false)
 check('useBatchMatch 使用纯逻辑编排', useBatchMatchSource.includes('createBatchMatcher'), true)
 check('useBatchMatch 调用 get_file_state 包装', useBatchMatchSource.includes('mediaMatchGetFileState'), true)

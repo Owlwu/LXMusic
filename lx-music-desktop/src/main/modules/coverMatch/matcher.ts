@@ -1,5 +1,5 @@
 import { log } from '@common/utils'
-import { createKeywordQuery, createMatchQuery } from '@common/utils/mediaMatch/query'
+import { createKeywordQuery, createMatchQuery, createTitleQuery, prioritizeAlbum } from '@common/utils/mediaMatch/query'
 import { rankCoverCandidates } from '@common/utils/coverMatch/score'
 import { request } from '@common/utils/request'
 import { MAX_IMAGE_BYTES } from './coverFile'
@@ -65,14 +65,17 @@ export const createQuery = (
 export const searchCandidates = async(
   query: LX.MediaMatch.MatchQuery,
   signal?: AbortSignal,
+  batch = false,
 ): Promise<LX.CoverMatch.CoverCandidate[]> => {
+  const searchQuery = batch ? createTitleQuery(query.name) : query
   const startedAt = Date.now()
-  const results = await Promise.allSettled(providers.map(async provider => await provider.search(query, signal)))
+  const results = await Promise.allSettled(providers.map(async provider => await provider.search(searchQuery, signal)))
   const candidates: LX.CoverMatch.CoverCandidate[] = []
   results.forEach((result, index) => {
     if (result.status === 'fulfilled') candidates.push(...result.value)
     else log.debug('[coverMatch] provider failed', providers[index].id, result.reason)
   })
+  if (batch) prioritizeAlbum(query.albumName, candidates)
   const ranked = rankCoverCandidates(query, candidates, MAX_RESULT_COUNT)
   log.debug('[coverMatch] search aggregated', {
     cost: Date.now() - startedAt,

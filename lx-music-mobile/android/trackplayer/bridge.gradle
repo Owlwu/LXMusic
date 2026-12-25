@@ -1,0 +1,21 @@
+project(':react-native-track-player') { tp ->
+    tp.plugins.withId('com.android.library') {
+        def extensionDir = rootProject.file('trackplayer')
+        def bridge = new File(extensionDir, 'bridge.inc')
+        def generated = tp.layout.buildDirectory.dir('generated/lxTrackPlayer')
+        def generate = tp.tasks.register('generateLxTrackPlayer', Sync) {
+            inputs.file(bridge)
+            from(tp.file('src/main/java')) {
+                filesMatching('**/module/MusicModule.java') {
+                    filter { line ->
+                        line.contains('public class MusicModule extends') ? line + '\n' + bridge.getText('UTF-8') : line
+                    }
+                }
+            }
+            from(extensionDir) { include '*.java' }
+            into(generated)
+        }
+        tp.android.sourceSets.main.java.setSrcDirs([generated])
+        tp.tasks.named('preBuild').configure { dependsOn(generate) }
+    }
+}

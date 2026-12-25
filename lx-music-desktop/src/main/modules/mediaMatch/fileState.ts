@@ -1,5 +1,5 @@
 import { log } from '@common/utils'
-import { createEmptyFileState, getFileState as readFileState, type AudioMetadataLike } from '@common/utils/mediaMatch/fileState'
+import { createEmptyFileState, getMissingFlags, getFileState as readFileState, type AudioMetadataLike } from '@common/utils/mediaMatch/fileState'
 
 /**
  * 一次 music-metadata 解析同时判定内嵌歌词/内嵌封面；同目录文件用 fs.stat 判断（>0 字节）
@@ -20,4 +20,10 @@ export const getFileState = async(filePath?: string | null): Promise<LX.MediaMat
       log.debug('[mediaMatch] read file state failed', err)
     },
   })
+}
+
+// 在同名文件写入队列内复查，避免后台任务覆盖扫描后手动补上的内容。
+export const stillMissing = async(filePath: string, target: 'missingLyric' | 'missingCover'): Promise<boolean> => {
+  const state = await getFileState(filePath)
+  return state.fileExists && getMissingFlags(state)[target]
 }

@@ -35,8 +35,23 @@ const player = {
   getBufferedPosition: async () => buffered,
   getPosition: async () => position,
 }
+const bridgeCalls = []
+let retryResult = 'unsupported'
+const bridge = async (action, value) => {
+  bridgeCalls.push([action, value])
+  if (action === 'select') return 'enabled'
+  assert.equal(value, global.lx.playerTrackId)
+  if (action === 'confirm') return 'saved'
+  assert.equal(action, 'retry')
+  if (retryResult === 'early') {
+    await events.PlaybackState({ state: 3 })
+    return 'fallback-active'
+  }
+  if (retryResult === 'error') throw new Error('native retry failed')
+  return retryResult
+}
 const mocks = {
-  'react-native': { Platform: { OS: 'android' } },
+  'react-native': { Platform: { OS: 'android' }, NativeModules: { TrackPlayerModule: { lxAudioOffload: bridge } } },
   'react-native-track-player': { default: player, State: { Buffering: 6, Playing: 3, Stopped: 1 },
     Event: new Proxy({}, { get: (_, key) => key }) },
   'react-native-background-timer': { default: {
@@ -107,6 +122,37 @@ for (const change of [
   await tick()
   assert.deepEqual(calls, ['play'])
 }
+// 只有原生重试后当前曲目进入 Playing 才确认。也覆盖 Playing 先于 Promise 的情况。
+for (retryResult of ['fallback', 'early', 'restart', 'stale', 'error']) {
+  bridgeCalls.length = 0
+  await start()
+  const id = global.lx.playerTrackId
+  await tick()
+  if (retryResult === 'error') assert.deepEqual(calls, ['play', 'error', 'playerError'])
+  else assert.deepEqual(calls, ['play'])
+  if (retryResult === 'stale' || retryResult === 'error') assert.equal(timers.size, 0)
+  await events.PlaybackState({ state: 3 })
+  const expected = [['select', 'file:///song.mp3'], ['retry', id]]
+  if (['fallback', 'early'].includes(retryResult)) expected.push(['confirm', id])
+  assert.deepEqual(bridgeCalls, expected)
+  assert.equal(timers.size, 0)
+}
+retryResult = 'fallback'
+await start()
+await tick()
+await tick()
+assert.deepEqual(calls, ['play', 'error', 'playerError'])
+bridgeCalls.length = 0
+await events.PlaybackState({ state: 3 })
+assert.deepEqual(bridgeCalls, [])
+await start()
+await tick()
+bridgeCalls.length = 0
+await start(0, 'https://example.org/next.mp3')
+await events.PlaybackState({ state: 3 })
+assert.deepEqual(bridgeCalls, [['select', 'https://example.org/next.mp3']])
+retryResult = 'unsupported'
+
 // 真实结束事件只消费一次，手动停止和过期事件均不推进列表。
 global.app_event.playerEnded = () => calls.push('ended')
 global.app_event.playerEmptied = () => calls.push('emptied')

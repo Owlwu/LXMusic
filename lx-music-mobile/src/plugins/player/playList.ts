@@ -1,7 +1,7 @@
 import TrackPlayer, { State } from 'react-native-track-player'
 import BackgroundTimer from 'react-native-background-timer'
 import { Platform } from 'react-native'
-import { cancelLocalStartup, watchLocalStartup } from './localStartup'
+import { cancelLocalStartup, selectAudioOffload, watchLocalStartup } from './localStartup'
 import { info, warn } from '@/utils/runtimeLog'
 import { defaultUrl } from '@/config'
 // import { action as playerAction } from '@/store/modules/player'
@@ -151,6 +151,11 @@ const handlePlayMusic = async(musicInfo: LX.Player.PlayMusic, url: string, time:
   const android = Platform.OS === 'android'
   const stale = () => id !== actionId || global.lx.isPlayedStop || playerState.playMusicInfo.musicInfo?.id !== musicInfo.id
   if (android && stale()) return
+  if (android) {
+    // LocalPlayback.add 会立即 prepare，必须在入队前恢复或禁用卸载。
+    await selectAudioOffload(url, musicInfo.id)
+    if (stale()) return
+  }
   const tracks = buildTracks(musicInfo, url)
   const track = tracks[0]
   const currentTrackIndex = await TrackPlayer.getCurrentTrack()

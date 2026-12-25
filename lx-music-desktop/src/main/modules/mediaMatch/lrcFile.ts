@@ -65,13 +65,14 @@ const toLrcError = (err: unknown): LrcFileError => {
   return new LrcFileError(code, message)
 }
 
-export const applyLrc = async(filePath: string, text: string): Promise<{ lrcPath: string }> => {
+export const applyLrc = async(filePath: string, text: string, canWrite?: () => Promise<boolean>): Promise<{ lrcPath: string } | null> => {
   if (!await isAudioFilePath(filePath)) {
     throw new LrcFileError('invalid_file', 'invalid audio file path')
   }
 
   const lrcPath = getLrcPath(filePath)
   return withSidecarWrite(lrcPath, async() => {
+    if (canWrite && !await canWrite()) return null
     const tmpPath = lrcPath + '.tmp'
     try {
       await unlinkSidecar(tmpPath)

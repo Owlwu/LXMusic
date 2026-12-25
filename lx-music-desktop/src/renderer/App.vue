@@ -11,6 +11,10 @@
     <layout-sync-mode-modal />
     <layout-sync-auth-code-modal />
     <layout-play-detail />
+    <common-batch-match-modal
+      :show="isShowBatchMatch" :progress="batchProgress"
+      @update:show="hideBatchMatch" @cancel="cancelBatchMatch"
+    />
   </div>
 </template>
 
@@ -18,6 +22,7 @@
 import { onMounted } from '@common/utils/vueTools'
 // import BubbleCursor from '@common/utils/effects/cursor-effects/bubbleCursor'
 // import '@common/utils/effects/snow.min'
+import { batchProgress, isShowBatchMatch, hideBatchMatch, cancelBatchMatch } from '@renderer/views/List/MusicList/useBatchMatch'
 import useApp from '@renderer/core/useApp'
 
 useApp()

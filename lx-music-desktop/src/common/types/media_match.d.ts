@@ -92,6 +92,8 @@ declare namespace LX {
        * 用户手动修改后的搜索关键词；为空则用歌曲信息自动生成
        */
       keyword?: string
+      /** 批量补全仅按歌名搜索，歌手和专辑留在本地排序。 */
+      batch?: boolean
     }
 
     interface SearchResult {
@@ -103,6 +105,7 @@ declare namespace LX {
     }
 
     interface ApplyParams {
+      onlyIfMissing?: boolean
       musicInfo: LX.Music.MusicInfo
       candidate: LyricsCandidate
     }
