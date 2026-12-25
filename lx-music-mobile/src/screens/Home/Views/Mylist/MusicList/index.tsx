@@ -122,9 +122,8 @@ export default () => {
     if (info.musicInfo.source != 'local') return
     coverMatchRef.current?.show({ musicInfo: info.musicInfo, listId: info.listId })
   }, [])
-  const handleBatchMatch = useCallback(() => {
-    const listId = listState.activeListId
-    batchMatchRef.current?.show({ listId })
+  const handleBatchMatch = useCallback((listId: string, listName: string) => {
+    batchMatchRef.current?.show({ listId, listName })
   }, [])
 
   return (

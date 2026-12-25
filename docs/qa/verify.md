@@ -23,6 +23,12 @@ npm --prefix lx-music-mobile test
 
 单跑时进入对应子项目目录。桌面运行 `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/<name>.test.ts`，移动运行 `node tests/<name>.test.mjs`。
 
+### 移动端后台补全
+
+运行 `node lx-music-mobile/tests/batch-match.test.mjs` 验证页面取消订阅后任务继续、切换歌单不重复启动、确认前零联网和零写入、取消及结果保留。
+
+真机回归时，在歌单 A 启动扫描，按返回键收起窗口，切到歌单 B。点击「待确认」核对原歌单 A 的名称和缺失项，选择「后台补全」。切歌或进入设置后回到列表，检查进度，分别验证取消和自然完成。关闭结果后应可对歌单 B 启动新任务。
+
 ### 桌面端批量处理与标签扫描
 
 从仓库根目录运行以下四项测试。

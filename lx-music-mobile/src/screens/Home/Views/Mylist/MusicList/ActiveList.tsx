@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useState, useSyncExternalStore } from 'react'
 import { TouchableOpacity } from 'react-native'
 
 import { Icon } from '@/components/common/Icon'
@@ -13,12 +13,13 @@ import Text from '@/components/common/Text'
 import { LIST_IDS } from '@/config/constant'
 import Loading from '@/components/common/Loading'
 import { useSettingValue } from '@/store/setting/hook'
+import { getBatchTask, subscribeBatchTask } from '@/core/batchMatch/task'
 import { useI18n } from '@/lang'
 
 export interface ActiveListProps {
   onShowSearchBar: () => void
   onScrollToTop: () => void
-  onBatchMatch: () => void
+  onBatchMatch: (listId: string, listName: string) => void
 }
 export interface ActiveListType {
   setVisibleBar: (visible: boolean) => void
@@ -26,6 +27,16 @@ export interface ActiveListType {
 
 export default forwardRef<ActiveListType, ActiveListProps>(({ onShowSearchBar, onScrollToTop, onBatchMatch }, ref) => {
   const t = useI18n()
+  const task = useSyncExternalStore(subscribeBatchTask, getBatchTask)
+  const view = task?.view
+  let label = t('batch_match__btn_short')
+  if (view?.type === 'review') label = t('batch_match__review')
+  else if (view?.type === 'progress') {
+    const { phase, current, total } = view.progress
+    label = t(phase === 'scanning' ? 'batch_match__scan_short' : 'batch_match__fill_short', { current, total })
+  } else if (view?.type === 'starting') label = t('batch_match__scanning')
+  else if (view?.type === 'canceling') label = t('batch_match__canceling')
+  else if (view) label = t('batch_match__result')
   const theme = useTheme()
   const currentListId = useActiveListId()
   const fetching = useListFetching(currentListId)
@@ -71,11 +82,12 @@ export default forwardRef<ActiveListType, ActiveListProps>(({ onShowSearchBar, o
       </TouchableOpacity>
       <TouchableOpacity
         style={styles.batchMatchBtn}
-        onPress={onBatchMatch}
+        onPress={() => { onBatchMatch(currentListId, currentListName) }}
         accessibilityRole="button"
         accessibilityLabel={t('batch_match__title')}
+        accessibilityValue={{ text: task ? `${task.listName} ${label}` : label }}
       >
-        <Text size={12} color={theme['c-button-font']} numberOfLines={1}>{t('batch_match__btn_short')}</Text>
+        <Text size={12} color={theme['c-button-font']} numberOfLines={1}>{label}</Text>
       </TouchableOpacity>
     </TouchableOpacity>
   )

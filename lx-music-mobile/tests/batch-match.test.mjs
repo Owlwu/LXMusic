@@ -313,6 +313,7 @@ const readSource = relPath => fs.readFileSync(path.join(sourceRoot, relPath), 'u
 const activeListSource = readSource('screens/Home/Views/Mylist/MusicList/ActiveList.tsx')
 const musicListSource = readSource('screens/Home/Views/Mylist/MusicList/index.tsx')
 const modalSource = readSource('components/BatchMatchModal/index.tsx')
+const taskSource = readSource('core/batchMatch/task.ts')
 const coreSource = readSource('core/batchMatch/index.ts')
 const stateSource = readSource('utils/batchMatch/state.ts')
 
@@ -321,14 +322,14 @@ check('ActiveList 使用短文案 batch_match__btn_short', activeListSource.incl
 check('ActiveList 按钮 accessibilityLabel=batch_match__title', activeListSource.includes("accessibilityLabel={t('batch_match__title')}"), true)
 check('ActiveList 搜索按钮旁渲染补全按钮', /search-2[\s\S]{0,400}batchMatchBtn/.test(activeListSource), true)
 check('MusicList 引入 BatchMatchModal', musicListSource.includes('BatchMatchModal'), true)
-check('扫描完成后在批量弹窗确认', modalSource.includes('batch_match__confirm') && modalSource.includes('confirmTargets'), true)
+check('扫描完成后在批量弹窗确认', modalSource.includes('batch_match__confirm') && taskSource.includes('confirmTargets'), true)
 check('批量弹窗提示列表没有本地歌曲', modalSource.includes('batch_match__no_local'), true)
-check('MusicList 确认后以 listId 启动批次', musicListSource.includes('batchMatchRef.current?.show({ listId })'), true)
+check('MusicList 启动时传入歌单 ID 与名称', musicListSource.includes('batchMatchRef.current?.show({ listId, listName })'), true)
 check('MusicList 渲染 BatchMatchModal 并接线按钮', musicListSource.includes('<BatchMatchModal ref={batchMatchRef} />') && musicListSource.includes('onBatchMatch={handleBatchMatch}'), true)
 check('弹窗使用 common/Dialog', modalSource.includes("from '@/components/common/Dialog'"), true)
 check('弹窗显示扫描/补全阶段与当前歌曲', modalSource.includes('batch_match__scanning') && modalSource.includes('batch_match__match_current'), true)
-check('弹窗有取消按钮', modalSource.includes('batch_match__cancel') && modalSource.includes('const cancel'), true)
-check('弹窗结束用 toast/tipDialog 汇报', modalSource.includes('batch_match__canceled') && modalSource.includes('batch_match__none') && modalSource.includes('batch_match__summary') && modalSource.includes("type: 'result'"), true)
+check('弹窗有取消按钮', modalSource.includes('batch_match__cancel') && modalSource.includes('cancelBatchTask'), true)
+check('任务结束后保留结果供弹窗查看', modalSource.includes('batch_match__canceled') && modalSource.includes('batch_match__none') && modalSource.includes('batch_match__summary') && taskSource.includes("type: 'result'"), true)
 check('core 使用 getListMusics 扫描当前列表', coreSource.includes('getListMusics(listId)'), true)
 check('core 使用 state 判定缺失', coreSource.includes('getLocalMusicFileState') && coreSource.includes('getMissingKinds'), true)
 check('core 歌词链路完整', ['searchLyrics', 'getCandidateLyric', 'applyLrcToMusic', "source: 'lrc'"].every(token => coreSource.includes(token)), true)
@@ -605,6 +606,34 @@ recordMedia()
 const reviewSong = makeMusic('review', '/music/Review.mp3')
 globalThis.__lists.review = [reviewSong]
 globalThis.__states['/music/Review.mp3'] = makeFileState()
+copyModule('core/batchMatch/task.ts', 'task.ts', [
+  ["'./index'", "'./batch.ts'"],
+  ["'@/utils/log'", "'./log.ts'"],
+])
+const task = await load('task')
+const tick = () => new Promise(resolve => setImmediate(resolve))
+const updates = []
+const unsubscribe = task.subscribeBatchTask(() => updates.push(task.getBatchTask()?.view.type))
+const running = task.startBatchTask('review', '原歌单')
+unsubscribe()
+await tick()
+check('扫描中卸载页面仍可进入确认，旧页面不再更新', [updates, task.getBatchTask()?.view.type], [['starting'], 'review'])
+await task.startBatchTask('other', '其他歌单')
+check('切换歌单不重复扫描，仍显示原任务', [listStub.calls, task.getBatchTask()?.listName], [['review'], '原歌单'])
+check('隐藏时等待确认，不联网', Object.values(mediaCalls).flat(), [])
+task.cancelBatchTask()
+await running
+check('等待确认时取消可结束任务', task.getBatchTask()?.view.result?.canceled, true)
+task.dismissBatchResult()
+const second = task.startBatchTask('review', '原歌单')
+await tick()
+task.confirmBatchTask()
+await second
+check('确认后无页面订阅也能完成并保留结果', task.getBatchTask()?.view.result?.processed, 1)
+check('原歌单两项均搜索一次', [mediaCalls.lyricSearch, mediaCalls.coverSearch], [['review'], ['review']])
+task.dismissBatchResult()
+check('关闭结果后恢复空闲', task.getBatchTask(), null)
+resetMediaCalls()
 const declined = await runBatch({
   listId: 'review',
   intervalMs: 0,
