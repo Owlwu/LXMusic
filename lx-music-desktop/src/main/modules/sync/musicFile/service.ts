@@ -9,6 +9,7 @@ import {
   buildPlan,
   computeNextBaseline,
   getActionTargets,
+  isAudioFileName,
   MUSIC_FILE_CHUNK_SIZE,
   normalizeScope,
   seedBaselineFromLegacy,
@@ -154,6 +155,7 @@ export const compare = async(): Promise<LX.Sync.MusicFile.CompareResult> => {
     }
     const notices = needsConfirm ? [LEGACY_BASELINE_NOTICE, backupWarning] : []
     if (!remoteIndex.stagedWriteSupport) notices.push('对端版本较旧，请升级后再上传文件。')
+    else if (!remoteIndex.missingOnlySupport) notices.push('对端版本较旧，请升级后再上传歌词和封面。')
     if (preview.unsupported) notices.push(`对端不支持完整摘要，${preview.unsupported} 首修复相关文件仅按普通规则比较。请更新对端后再核对。`)
     const notice = notices.filter(Boolean).join(' ') || undefined
     log.info('compare', `plan ${JSON.stringify(Object.fromEntries(Object.entries(plan).map(([k, v]) => [k, v.length])))} baseline=${baseline.length} localFiles=${localIndex.files.length} remoteFiles=${remoteIndex.files.length}`)
@@ -200,6 +202,10 @@ export const apply = async(selection: LX.Sync.MusicFile.Selection): Promise<LX.S
     checkSelection(lastPreview, current, actions)
     if (!remoteIndex.stagedWriteSupport && actions.some(action => action.kind === 'upload')) {
       throw new Error('对端不支持安全接收文件，请先升级对端后再上传')
+    }
+    if (!remoteIndex.missingOnlySupport && actions.some(action =>
+      action.kind === 'upload' && (!isAudioFileName(action.path) || action.sidecars.length > 0))) {
+      throw new Error('对端不支持仅补缺写入，请先升级对端后再上传歌词和封面')
     }
     log.info('apply', `actions=${actions.length} ${JSON.stringify(actions.map(a => `${a.kind}:${a.path}+${a.sidecars.length}`).slice(0, 200))}`)
     const totalBytes = sumActionBytes(actions)
@@ -322,7 +328,7 @@ export const getIndex = async(scope: string[]) => {
   const root = localFs.getRootPath()
   log.info('rpc', `getIndex called by peer localRoot=${root} scope=${JSON.stringify(scope ?? [])}`)
   const index = await localFs.scanIndex(root, normalizeScope(scope ?? []))
-  return { ...index, repairDigestSupport: true, stagedWriteSupport: true }
+  return { ...index, repairDigestSupport: true, stagedWriteSupport: true, missingOnlySupport: true }
 }
 
 /** 仅在协商支持后按相对路径核对修复文件，拒绝跨根目录请求。 */

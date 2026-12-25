@@ -425,6 +425,13 @@ console.log('\n== 标签修复：首尾采样相同、文件中间不同 ==')
 
 // 生产发送循环 + 真实磁盘接收端，验证最后一次替换前不触碰旧文件。
 {
+  writeFile(rootA, 'generated.lrc', 12, 5)
+  await checkThrows('保留扫描后生成的歌词', () => localFs.writeFileChunk(rootA, 'generated.lrc', 0, 'YWJj', true))
+  check('已有歌词不变', fs.statSync(path.join(rootA, 'generated.lrc')).size, 12)
+  await localFs.writeFileChunk(rootA, 'generated.jpg', 0, 'YWJj', false)
+  writeFile(rootA, 'generated.png', 9, 6)
+  await checkThrows('保留接收期间生成的另一格式封面', () => localFs.writeFileChunk(rootA, 'generated.jpg', 3, 'YWJj', true))
+  check('不创建多余封面', fs.existsSync(path.join(rootA, 'generated.jpg')), false)
   const name = 'staged.flac'
   const file = path.join(rootA, name)
   const original = Buffer.alloc(4096, 1)
@@ -496,8 +503,9 @@ console.log('\n== 标签修复：首尾采样相同、文件中间不同 ==')
   const rpc = Object.fromEntries(Object.keys(handler).map(key => [key, async(...args: any[]) =>
     handler[key](socket, ...JSON.parse(JSON.stringify(args)))]))
   let legacy = true
+  let missingOnlySupport = false
   const mockPeer = { ...rpc, musicFile_get_index: async(scope: string[]) =>
-    ({ ...await rpc.musicFile_get_index(scope), stagedWriteSupport: !legacy }) }
+    ({ ...await rpc.musicFile_get_index(scope), stagedWriteSupport: !legacy, missingOnlySupport }) }
   const baselines: string[][] = []
   globalThis.lxDataPath = workspace
   const main = load(new URL('service.ts', localFsSource), {
@@ -514,6 +522,10 @@ console.log('\n== 标签修复：首尾采样相同、文件中间不同 ==')
   check('未修改旧端或基线', [fs.existsSync(path.join(phone, song)), baselines.length], [false, 0])
   legacy = false
   await main.compare()
+  await checkThrows('支持暂存但不保证补缺时拒绝上传伴生文件', () => main.apply(selection))
+  check('拒绝上传发生在传输前', fs.existsSync(path.join(phone, song)), false)
+  missingOnlySupport = true
+  await main.compare()
   const result = await main.apply(selection)
   check('跨端 RPC 双向传输', [result.uploaded, result.downloaded, result.errors], [1, 1, []])
   for (const rel of [song, '专辑/测试 %.lrc', other]) {
@@ -521,6 +533,14 @@ console.log('\n== 标签修复：首尾采样相同、文件中间不同 ==')
   }
   check('提交基线', baselines[0].length, 2)
   check('重扫没有重复操作', Object.values((await main.compare()).plan).flat().length, 0)
+  const lyric = '专辑/测试 %.lrc'
+  fs.unlinkSync(path.join(phone, lyric))
+  const before = fs.statSync(path.join(phone, song)).ino
+  const retry = (await main.compare()).plan.localAdded
+  check('中断后仅列出歌词', retry.map(item => item.path), [lyric])
+  const restored = await main.apply({ checked: { ['localAdded:' + lyric]: true }, direction: {} })
+  check('补传成功且不替换音频', [restored.errors, fs.statSync(path.join(phone, song)).ino,
+    fs.readFileSync(path.join(phone, lyric)).equals(fs.readFileSync(path.join(pc, lyric)))], [[], before, true])
   await checkThrows('拒绝在已切换的目录删除', () => rpc.musicFile_delete_file(other, false, pc))
 }
 

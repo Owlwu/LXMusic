@@ -81,6 +81,7 @@ export interface FileIndex {
   coverSupport?: boolean
   repairDigestSupport?: boolean
   stagedWriteSupport?: boolean
+  missingOnlySupport?: boolean
 }
 
 export type RepairComparison = 'equal' | 'repair' | 'undo' | 'diverged'
@@ -600,7 +601,7 @@ export interface ExecutedAction {
 const mergeExecutedBaseline = (prev: readonly string[], executed: readonly ExecutedAction[]) => {
   const next = new Set(prev)
   for (const item of executed) {
-    if (!item.ok) continue
+    if (!item.ok || !isAudioFileName(item.path)) continue
     if (item.kind === 'upload' || item.kind === 'download') next.add(item.path)
     else next.delete(item.path)
   }
@@ -844,7 +845,7 @@ const toCoverSidecars = (path: string, covers: readonly CoverItem[]): SidecarIte
  *   （发现「字节数相同但内容不同」，例如原地解密过的音频）；
  * - 任一端没有签名（旧版本对端、或取样失败）→ 退回只比 size 的旧行为。
  *
- * 伴生文件**不参与**变更判定：只改 `.lrc` / `.jpg` / `.png` 不会产生 PlanItem。
+ * 音频一致时单独列出缺失的伴生文件，默认不勾选。两侧都有时不比较内容。
  * sidecar 列表只表达「跟随哪次传输/删除、且 target 没有才带上」，不会覆盖 target 已有文件。
  */
 export const buildPlan = (
@@ -877,6 +878,31 @@ export const buildPlan = (
   const localStemCount = countStems(localIndex)
   const remoteStemCount = countStems(remoteIndex)
 
+  // 同名的不同格式音频可共享同一份歌词和封面。
+  const offered = new Set<string>()
+  const offerMissing = (group: 'localAdded' | 'remoteAdded', files: SidecarItem[]) => {
+    const local = group === 'localAdded'
+    for (const { path, size, kind } of files) {
+      if (offered.has(path)) continue
+      offered.add(path)
+      groups[group].push({
+        group,
+        path,
+        localSize: local ? size : null,
+        remoteSize: local ? null : size,
+        localHasLyric: local && kind === 'lyric',
+        remoteHasLyric: !local && kind === 'lyric',
+        localHasCover: local && kind === 'cover',
+        remoteHasCover: !local && kind === 'cover',
+        uploadSidecars: [],
+        downloadSidecars: [],
+        localSidecars: [],
+        remoteSidecars: [],
+        defaultChecked: false,
+        defaultDirection: getDefaultDirection(group),
+      })
+    }
+  }
   const paths = new Set<string>([...local.keys(), ...remote.keys()])
   for (const path of Array.from(paths).sort()) {
     const localFile = local.get(path)
@@ -887,14 +913,7 @@ export const buildPlan = (
     let sameSize = false
     const repairComparison = localFile && remoteFile ? repairs?.get(path) : undefined
     if (localFile && remoteFile) {
-      if (repairComparison === 'equal') continue
-      if (localFile.size === remoteFile.size) {
-        const localSig = localFile.sig
-        const remoteSig = remoteFile.sig
-        // 两端都有签名时才做内容比对；签名一致 = 内容一致
-        if (!repairComparison && (!localSig || !remoteSig || localSig === remoteSig)) continue
-        sameSize = true
-      }
+      sameSize = localFile.size === remoteFile.size
       group = 'conflict'
     } else if (localFile) {
       group = inBaseline ? 'remoteDeleted' : 'localAdded'
@@ -932,6 +951,13 @@ export const buildPlan = (
     const downloadSidecars: SidecarItem[] = []
     if (remoteLyricSidecar && !localLyric) downloadSidecars.push({ ...remoteLyricSidecar })
     if (remoteCoverSidecar && !localCover) downloadSidecars.push({ ...remoteCoverSidecar })
+
+    if (localFile && remoteFile && (repairComparison === 'equal' ||
+      (!repairComparison && sameSize && (!localFile.sig || !remoteFile.sig || localFile.sig === remoteFile.sig)))) {
+      offerMissing('localAdded', uploadSidecars)
+      offerMissing('remoteAdded', downloadSidecars)
+      continue
+    }
 
     groups[group].push({
       group,
@@ -994,7 +1020,17 @@ export const buildActions = (
       }
     }
   }
-  return actions
+  // 已勾选的音频可能也携带同一份伴生文件，每个目标只写一次。
+  const scheduled = new Set<string>()
+  for (const action of actions) {
+    if (action.kind !== 'upload' && action.kind !== 'download') continue
+    action.sidecars = action.sidecars.filter(({ path }) => {
+      if (scheduled.has(path)) return false
+      scheduled.add(path)
+      return true
+    })
+  }
+  return actions.filter(action => !scheduled.has(action.path))
 }
 
 /**

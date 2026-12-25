@@ -29,9 +29,27 @@ final class MusicFileStage {
     }
     if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("Cannot create music directory");
     if (target.exists() && !target.isFile()) throw new IOException("Invalid target file");
+    checkMissingSidecar();
     initialSize = target.exists() ? target.length() : -1;
     initialTime = target.lastModified();
     temp = File.createTempFile(".lx-sync-", ".part", parent);
+  }
+
+  private void checkMissingSidecar() throws IOException {
+    String name = target.getName();
+    int dot = name.lastIndexOf('.');
+    if (dot < 0) return;
+    String ext = name.substring(dot);
+    String stem = name.substring(0, dot);
+    String[] suffixes;
+    if (ext.equalsIgnoreCase(".lrc")) suffixes = new String[]{".lrc", ".LRC"};
+    else if (ext.equalsIgnoreCase(".jpg") || ext.equalsIgnoreCase(".png")) suffixes = new String[]{".jpg", ".png"};
+    else return;
+    for (String suffix : suffixes) {
+      if (target.exists() || new File(target.getParentFile(), stem + suffix).exists()) {
+        throw new IOException("Lyrics or cover already exists");
+      }
+    }
   }
 
   void append(byte[] data, long offset) throws IOException {
@@ -64,6 +82,7 @@ final class MusicFileStage {
         (target.exists() ? target.length() : -1) != initialSize || target.lastModified() != initialTime) {
       throw new IOException("Sync target changed");
     }
+    checkMissingSidecar();
     replace.move(temp, target);
   }
 

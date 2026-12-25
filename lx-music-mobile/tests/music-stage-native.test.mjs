@@ -18,6 +18,19 @@ class TestStage {
   static final String sha = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
   public static void main(String[] args) throws Exception {
     Path song = Paths.get(args[0], "音乐 #测试 %.flac");
+    Path lyric = Path.of(args[0], "song.lrc");
+    Files.writeString(lyric, "generated");
+    try {
+      new MusicFileStage(args[0], lyric.toString());
+      throw new AssertionError("existing lyric accepted");
+    } catch (IOException expected) {}
+    MusicFileStage cover = new MusicFileStage(args[0], Path.of(args[0], "song.jpg").toString());
+    cover.append("abc".getBytes(), 0);
+    Files.writeString(Path.of(args[0], "song.png"), "generated");
+    try {
+      cover.commit(3, sha, "", move);
+      throw new AssertionError("second cover accepted");
+    } catch (IOException expected) { cover.discard(); }
     for (int test = 0; test <= 6; test++) {
       Files.writeString(song, "original");
       MusicFileStage stage = new MusicFileStage(args[0], song.toString());

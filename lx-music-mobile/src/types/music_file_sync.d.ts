@@ -60,6 +60,7 @@ declare namespace LX {
         coverSupport?: boolean
         repairDigestSupport?: boolean
         stagedWriteSupport?: boolean
+        missingOnlySupport?: boolean
       }
 
       interface ReadFileResult {

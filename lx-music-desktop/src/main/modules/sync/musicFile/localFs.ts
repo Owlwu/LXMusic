@@ -292,12 +292,24 @@ const digestFile = async(file: string) => {
   return digest.digest('hex')
 }
 
+// 同步只补缺。扫描后后台任务可能已写入歌词，或写入另一种格式的封面。
+const checkMissingSidecar = async(target: string) => {
+  const ext = path.extname(target).toLowerCase()
+  if (!['.lrc', '.jpg', '.png'].includes(ext)) return
+  const stem = target.slice(0, -ext.length)
+  const alternatives = ext === '.lrc' ? ['.lrc', '.LRC', path.extname(target)] : ['.jpg', '.png']
+  for (const suffix of new Set(alternatives)) {
+    if (await stamp(stem + suffix) !== null) throw new Error('歌词或封面已存在，请重新比较')
+  }
+}
+
 const receive = createReceiver(async(target, root) => {
   const dir = path.dirname(target)
   await fsp.mkdir(dir, { recursive: true })
   const relative = path.relative(await fsp.realpath(root), await fsp.realpath(dir))
   if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('超出同步目录')
   const initial = await stamp(target)
+  await checkMissingSidecar(target)
   const temp = path.join(dir, '.lx-sync-' + randomUUID() + '.part')
   const file = await fsp.open(temp, 'wx')
   return {
@@ -313,6 +325,7 @@ const receive = createReceiver(async(target, root) => {
       if ((targetDigest !== undefined && await digestFile(target) !== targetDigest) || await stamp(target) !== initial) {
         throw new Error('接收期间目标文件变化，请重新比较')
       }
+      await checkMissingSidecar(target)
       await fsp.rename(temp, target)
       dirNameCache.delete(dir)
     },

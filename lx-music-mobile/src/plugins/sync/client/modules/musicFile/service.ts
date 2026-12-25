@@ -18,7 +18,7 @@ export const getIndex = async(scope: string[]) => {
   const root = localFs.getRootPath()
   log.info('rpc', `getIndex called by peer localRoot=${root} scope=${JSON.stringify(scope ?? [])}`)
   const index = await localFs.scanIndex(root, normalizeScope(scope ?? []))
-  return { ...index, repairDigestSupport: true, stagedWriteSupport: true }
+  return { ...index, repairDigestSupport: true, stagedWriteSupport: true, missingOnlySupport: true }
 }
 
 /** 仅在协商支持后按相对路径核对修复文件，拒绝跨根目录请求。 */

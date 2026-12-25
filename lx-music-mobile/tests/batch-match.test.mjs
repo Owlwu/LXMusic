@@ -333,7 +333,7 @@ check('任务结束后保留结果供弹窗查看', modalSource.includes('batch_
 check('core 使用 getListMusics 扫描当前列表', coreSource.includes('getListMusics(listId)'), true)
 check('core 使用 state 判定缺失', coreSource.includes('getLocalMusicFileState') && coreSource.includes('getMissingKinds'), true)
 check('core 歌词链路完整', ['searchLyrics', 'getCandidateLyric', 'applyLrcToMusic', "source: 'lrc'"].every(token => coreSource.includes(token)), true)
-check('core 使用 updateMusicLyricSource', coreSource.includes('updateMusicLyricSource({ listId, musicInfo, source: \'lrc\' })'), true)
+check('core 使用 updateMusicLyricSource', coreSource.includes('updateMusicLyricSource({ listId, musicInfo: latest, source: \'lrc\' })'), true)
 check('core 封面链路完整', ['searchCoverCandidates', 'applyCoverCandidate', 'refreshPlayingCover'].every(token => coreSource.includes(token)), true)
 check('core 可取消（AbortSignal）', coreSource.includes('signal?: AbortSignal') && coreSource.includes('signal?.aborted'), true)
 check('core 每首默认 200ms', coreSource.includes('intervalMs = 200'), true)
@@ -550,7 +550,7 @@ check('汇总计数', summary, {
   skipped: 0,
   manual: 0,
 })
-check('只读取一次当前列表', listStub.calls, ['list1'])
+check('扫描和回写前分别读取原歌单', listStub.calls, ['list1', 'list1'])
 check('非本地歌曲不处理', mediaCalls.lyricSearch.includes('online') || mediaCalls.coverSearch.includes('online'), false)
 check('完整歌曲不进入搜索', mediaCalls.lyricSearch.includes('c') || mediaCalls.coverSearch.includes('c'), false)
 check('只对缺失歌词的歌曲搜索歌词（a/b）', mediaCalls.lyricSearch, ['a', 'b'])
@@ -730,6 +730,27 @@ preController.abort()
 const preSummary = await runBatch({ listId: 'list7', signal: preController.signal, intervalMs: 0 })
 check('开始前已取消：不扫描不搜索', [preSummary.canceled, preSummary.localTotal, preSummary.total, mediaCalls.lyricSearch.length], [true, 1, 0, 0])
 
+resetBatchFixtures()
+recordMedia()
+for (const mode of ['edit', 'remove', 'path', 'source']) {
+  resetBatchFixtures()
+  recordMedia()
+  const song = makeMusic('edit', '/music/Edit.mp3')
+  globalThis.__lists.edit = [song]
+  globalThis.__states[song.meta.filePath] = makeFileState({ hasSidecarCover: true })
+  globalThis.__mediaImpl.searchLyrics = async() => [makeLyricCandidate('edit')]
+  globalThis.__mediaImpl.getCandidateLyric = async() => ({ lyric: '[00:03.00]ok', isSynced: true })
+  globalThis.__mediaImpl.applyLrcToMusic = async() => {
+    const latest = { ...song, name: 'new', meta: { ...song.meta, albumName: 'new album' } }
+    if (mode === 'path') latest.meta.filePath = '/music/Other.mp3'
+    if (mode === 'source') latest.meta.lyricSource = 'auto'
+    globalThis.__lists.edit = mode === 'remove' ? [] : [latest]
+  }
+  let saved = null
+  globalThis.__mediaImpl.updateMusicLyricSource = async({ musicInfo }) => { saved = [musicInfo.name, musicInfo.meta.albumName] }
+  await runBatch({ listId: 'edit', intervalMs: 0 })
+  check('后台补全保留歌单编辑 ' + mode, saved, mode === 'edit' ? ['new', 'new album'] : null)
+}
 resetBatchFixtures()
 recordMedia()
 const betweenSong = makeMusic('between', '/music/Between.mp3')

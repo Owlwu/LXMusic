@@ -10,6 +10,7 @@ import {
   buildPlan,
   buildActions,
   buildBaseline,
+  applyExecutedToBaseline,
   buildSignature,
   getSignatureRanges,
   isSafeRelPath,
@@ -228,15 +229,22 @@ check('删除本地时带上歌词+封面', delActions, [{
 }])
 check('动作目标路径 = 音频 + sidecars', getActionTargets(delActions[0]), ['b.flac', 'b.lrc', 'b.png'])
 
-console.log('\n== 只改伴生文件不产生同步项 ==')
+console.log('\n== 音频一致时只补缺失的伴生文件 ==')
 const stableAudio = indexOf(file('keep.flac', 1000))
 const changedSidecars = indexOf(
   file('keep.flac', 1000),
   { path: 'keep.lrc', size: 888, mtime: 999999 },
   cover('keep.flac', 'jpg', 4096),
 )
-check('仅 .lrc/.jpg 变化 → 清单为空', planItemCount(buildPlan(stableAudio, changedSidecars, ['keep.flac'])), 0)
-check('仅删除 .lrc 不产生项', planItemCount(buildPlan(changedSidecars, stableAudio, ['keep.flac'])), 0)
+const missing = buildPlan(stableAudio, { ...changedSidecars, coverSupport: true }, ['keep.flac'])
+check('补传默认不勾选', missing.remoteAdded.map(item => [item.path, item.defaultChecked]), [['keep.lrc', false], ['keep.jpg', false]])
+const retry = buildActions(missing, { 'remoteAdded:keep.lrc': true }, {})
+check('仅下载歌词，不重传音频', retry.flatMap(getActionTargets), ['keep.lrc'])
+check('补传不污染音频基线', applyExecutedToBaseline(['keep.flac'], retry.map(a => ({ ...a, ok: true }))), ['keep.flac'])
+const sharedRetry = buildPlan(indexWithSupport(file('keep.flac', 1000, 22), file('keep.mp3', 300)), stableAudio, [])
+const selectedRetry = buildActions(sharedRetry, { 'localAdded:keep.lrc': true, 'localAdded:keep.mp3': true }, {})
+check('共享歌词只传一次', selectedRetry.flatMap(getActionTargets), ['keep.mp3', 'keep.lrc'])
+check('旧端只补歌词', buildPlan(changedSidecars, stableAudio, []).localAdded.map(item => item.path), ['keep.lrc'])
 
 console.log('\n== 新增歌曲：本地歌词/封面搭车上传 ==')
 const localNewIndex = indexWithSupport(file('new.flac', 300, 30), cover('new.flac', 'jpg', 3000))

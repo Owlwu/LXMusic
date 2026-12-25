@@ -148,7 +148,7 @@ check('删除注释说明封面走通用 deleteFileWithLyric(coverPath,false)', 
 check('图片相对路径通过安全校验（可被通用删除）', isSafeRelPath(getCoverRelPath('a/song.flac', 'jpg')), true)
 check('封面路径不会被误判为不安全（png）', isSafeRelPath('a/song.png'), true)
 
-console.log('\n== B1 只改伴生文件不产生 PlanItem ==')
+console.log('\n== B1 仅补缺失的伴生文件 ==')
 const sidecarOnlyLocal = build(
   audioEntry('a.flac', 100, { lyric: { size: 11 }, jpg: { size: 21 } }),
   audioEntry('b.flac', 200, { lyric: { size: 12 } }),
@@ -159,15 +159,10 @@ const sidecarOnlyRemote = build(
   audioEntry('b.flac', 200),
   audioEntry('c.flac', 300, { jpg: { size: 77 } }),
 )
-const sidecarOnlyPlan = buildPlan(sidecarOnlyLocal, sidecarOnlyRemote, [])
-check('仅伴生差异 -> 全部组为空', Object.fromEntries(Object.keys(sidecarOnlyPlan).map(group => [group, sidecarOnlyPlan[group].length])), {
-  remoteAdded: 0,
-  localAdded: 0,
-  remoteDeleted: 0,
-  localDeleted: 0,
-  conflict: 0,
-})
-check('仅新增本地封面不产生 localAdded', groupPaths(sidecarOnlyPlan, 'localAdded'), [])
+const sidecarOnlyPlan = buildPlan(sidecarOnlyLocal, { ...sidecarOnlyRemote, coverSupport: true }, [])
+check('已有文件不替换，只上传缺失歌词', groupPaths(sidecarOnlyPlan, 'localAdded'), ['b.lrc'])
+check('只下载缺失封面', groupPaths(sidecarOnlyPlan, 'remoteAdded'), ['c.jpg'])
+check('音频一致不产生冲突', sidecarOnlyPlan.conflict, [])
 
 console.log('\n== B2 sidecar 规则：缺什么补什么、target 已有不覆盖 ==')
 const local = build(
@@ -185,7 +180,7 @@ const remote = build(
 remote.coverSupport = true
 const plan = buildPlan(local, remote, ['remote-del.flac', 'local-del.flac'])
 
-check('分组：localAdded', groupPaths(plan, 'localAdded'), ['local-added.flac'])
+check('分组：localAdded', groupPaths(plan, 'localAdded'), ['done.jpg', 'local-added.flac'])
 check('分组：remoteAdded', groupPaths(plan, 'remoteAdded'), ['remote-added.flac'])
 check('分组：conflict', groupPaths(plan, 'conflict'), ['conflict.flac'])
 check('分组：remoteDeleted', groupPaths(plan, 'remoteDeleted'), ['remote-del.flac'])

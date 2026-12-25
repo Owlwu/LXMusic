@@ -275,7 +275,12 @@ const tryMatchLyric = async(musicInfo: LX.Music.MusicInfoLocal, listId: string, 
       return 'fail'
     }
     try {
-      await updateMusicLyricSource({ listId, musicInfo, source: 'lrc' })
+      // 后台任务可能跨越多次歌单编辑，只更新仍指向原文件的最新记录。
+      const latest = (await getListMusics(listId)).find(item => item.id === musicInfo.id)
+      if (latest?.source === 'local' && latest.meta.filePath === musicInfo.meta.filePath &&
+        latest.meta.lyricSource === musicInfo.meta.lyricSource) {
+        await updateMusicLyricSource({ listId, musicInfo: latest, source: 'lrc' })
+      }
     } catch (error: any) {
       // .lrc 已写入成功，来源偏好更新失败不影响补全结果
       log.warn(`batch match update lyric source failed: ${musicInfo.name}\n${error?.message ?? error}`)
